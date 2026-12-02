@@ -334,6 +334,12 @@ footer{max-width:62rem;margin:0 auto;padding:0 1.25rem 2rem;font-size:clamp(.85r
 #tableau .tb-rep{margin:.75rem 0 0;padding-left:1rem;border-left:4px solid var(--rose);white-space:pre-wrap;overflow-wrap:anywhere}
 #tableau .tb-rep b{display:block;font-family:Poppins,"Helvetica Neue",Arial,sans-serif;font-size:.8rem;color:var(--sapin)}
 #tableau .tb-vide{max-width:36rem;margin-top:0;padding:1.5rem;border:2px dashed var(--rose);border-radius:1.25rem}
+#tableau .tb-consignes{padding:.9rem 1.25rem;border:2px solid var(--line);border-radius:1.25rem;background:rgba(var(--miel-rgb),.12)}
+#tableau .tb-consignes[open]{border-color:var(--miel)}
+#tableau .tb-consignes h3{margin:1.25rem 0 .4rem;font-family:Poppins,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:1.05rem;color:var(--sapin)}
+#tableau .tb-consignes p{margin:.4rem 0 0}
+#tableau .tb-consignes ol{margin:.4rem 0 0;padding-left:1.25rem}
+#tableau .tb-consignes li{margin-top:.5rem}
 .reussite{position:fixed;inset:0;z-index:9999;pointer-events:none;overflow:hidden}
 .reussite .rb-halo{position:absolute;left:50%;top:42%;width:min(20rem,80vw);aspect-ratio:1;margin:0;border-radius:50%;background:radial-gradient(circle,rgba(var(--eclat-rgb),.95) 0,rgba(var(--miel-rgb),.45) 38%,rgba(var(--miel-rgb),0) 70%);transform:translate(-50%,-50%) scale(.3);opacity:0;animation:rb-halo 2.8s ease-in-out forwards}
 .reussite .rb-bee{position:absolute;left:50%;top:42%;width:min(8rem,34vw);height:auto;max-width:none;font-size:5rem;line-height:1;transform:translate(-50%,-50%);opacity:0;animation:rb-vol 2.8s ease-in-out forwards,rb-brille .55s ease-in-out infinite alternate}
@@ -1626,6 +1632,18 @@ icone:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAARtUl
   <section id="tableau" class="page jeu">
     <p><a class="back" href="#a-venir">← Avent</a></p>
     <h2>Pensées &amp; Questions</h2>
+    <details class="maison tb-consignes">
+  <summary>Pourquoi ce tableau, et comment ça marche ?</summary>
+  <h3>Pourquoi ce tableau</h3>
+  <p>Jusqu’ici, c’est souvent toi qui amènes les sujets difficiles. Ce tableau sert à ce que je prenne ma part : j’avance vers ces sujets au lieu de te laisser tout porter. Et quand c’est mieux, on peut aussi les aborder ensemble.</p>
+  <h3>Comment ça marche</h3>
+  <ol>
+    <li>Dépose une pensée ou une question, avec tes mots. Aucune n’est trop petite, trop bizarre ou trop difficile.</li>
+    <li>Choisis le besoin qui s’y rattache. Si tu ne sais pas, laisse vide.</li>
+    <li>Ta pensée apparaît avec le statut « À aborder ». C’est moi qui viens t’en parler, sans que tu aies à me relancer, ou bien on choisit ensemble le bon moment.</li>
+    <li>Une fois qu’on en a parlé, la réponse et le retour sont notés dans le tableau, par moi ou écrits à deux, pour qu’on puisse les relire.</li>
+  </ol>
+</details>
     <p>Dépose ici une pensée ou une question : elle est notée dans le tableau, prête à être abordée en face.</p>
     <form class="tb-form" id="tb-form">
       <label for="tb-pensee">Ta pensée ou ta question</label>
