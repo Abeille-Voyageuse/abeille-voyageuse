@@ -682,3 +682,24 @@ nav a .pastille,.menu-liste a .pastille{margin-left:.5rem}
 .a48-boutons [hidden]{display:none}
 #a48-statut{min-height:1.5em;margin:.5rem 0 0}
 @media (prefers-reduced-motion:reduce){.a48-t{transition:none}.a48-t.nv,.a48-t.pop{animation:none}}
+/* ===== Jeu : Le chemin du nectar ===== */
+#chemin-nectar{--sn-w:min(100%,30rem,max(17rem,calc(100vh - 19rem)))}
+@supports (height:100svh){#chemin-nectar{--sn-w:min(100%,30rem,max(17rem,calc(100svh - 19rem)))}}
+.cn-jauge{width:var(--sn-w);height:.65rem;margin-top:.6rem;border:2px solid var(--line);border-radius:999px;overflow:hidden}
+.cn-jauge i{display:block;width:100%;height:100%;background:var(--miel);transition:width .12s linear,background-color .3s}
+.cn-jauge.urgence i{background:#d9534f}
+.cn-plateau{background:rgba(var(--abeille-rgb),.18)}
+.cn-grille{display:grid;grid-template-columns:repeat(var(--cn-cols,5),minmax(0,1fr));grid-template-rows:repeat(var(--cn-rows,5),minmax(0,1fr));width:100%;height:100%;gap:2px;padding:4px;background:var(--line)}
+.cn-c{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:.45rem;background:var(--bg);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .15s}
+.cn-c:hover:not(.fixe){background:rgba(var(--rose-rgb),.22)}
+.cn-c.fixe{cursor:default}
+.cn-c.vide{background:rgba(127,127,127,.06)}
+.cn-c.nectar{background:rgba(var(--miel-rgb),.18)}
+.cn-c.connecte{background:rgba(var(--miel-rgb),.32)}
+.cn-c.sel{outline:3px solid var(--barbie);outline-offset:-3px;z-index:1}
+.cn-c:focus-visible{outline:3px solid var(--barbie);outline-offset:-3px;z-index:2}
+.cn-c svg{display:block;width:100%;height:100%;pointer-events:none}
+.cn-c.tourne svg{animation:cn-rot .18s ease-out}
+@keyframes cn-rot{from{transform:rotate(-75deg) scale(.92)}to{transform:rotate(0) scale(1)}}
+#cn-statut{min-height:1.5em;margin:.5rem 0 0}
+@media (prefers-reduced-motion:reduce){.cn-jauge i,.cn-c{transition:none}.cn-c.tourne svg{animation:none}}
