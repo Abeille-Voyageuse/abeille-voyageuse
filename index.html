@@ -305,6 +305,38 @@ footer{max-width:62rem;margin:0 auto;padding:0 1.25rem 2rem;font-size:clamp(.85r
 .devinette .dev-err{flex:1 0 100%;min-height:1.4em;margin:0;font-size:.9rem;color:#b3261e}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .devinette .dev-err{color:#ffb4ab}}
 :root[data-theme="dark"] .devinette .dev-err{color:#ffb4ab}
+
+/* ===== Case 3 de l’Avent : le tableau partagé ===== */
+#tableau .tb-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem;margin-top:1.5rem}
+#tableau .tb-statut{flex:1 1 12rem;margin:0;min-height:1.4em;font-family:Poppins,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:.9rem;color:var(--sapin)}
+#tableau .tb-statut.sale{color:var(--ink)}
+#tableau .tb-statut.sale::before{content:"●";color:var(--barbie);margin-right:.4rem}
+#tableau .tb-statut.erreur{color:#b3261e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #tableau .tb-statut.erreur{color:#ffb4ab}}
+:root[data-theme="dark"] #tableau .tb-statut.erreur{color:#ffb4ab}
+#tableau .tb-wrap{margin-top:1rem;border:2px solid var(--line);border-radius:1.25rem;overflow-x:auto;background:rgba(var(--miel-rgb),.12)}
+#tableau .tb{width:100%;border-collapse:collapse}
+#tableau .tb th{padding:.75rem .9rem;text-align:left;white-space:nowrap;font-family:Poppins,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:.9rem;color:var(--sapin);background:rgba(var(--miel-rgb),.35);border-bottom:2px solid var(--line)}
+#tableau .tb td{padding:.3rem .4rem;border-bottom:1px solid var(--line);vertical-align:middle}
+#tableau .tb tbody tr:last-child td{border-bottom:0}
+#tableau .tb input{width:100%;min-width:7rem;min-height:2.5rem;padding:.3rem .7rem;font:inherit;font-size:max(16px,1rem);color:var(--ink);background:transparent;border:2px solid transparent;border-radius:.75rem}
+#tableau .tb input:hover{border-color:var(--line)}
+#tableau .tb input:focus-visible{outline:3px solid var(--barbie);outline-offset:1px;background:var(--bg)}
+#tableau .tb td.tb-act{width:1%;text-align:center}
+#tableau .tb-sup{display:inline-flex;align-items:center;justify-content:center;min-width:2.75rem;min-height:2.75rem;padding:0;border:2px solid transparent;border-radius:999px;background:transparent;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+#tableau .tb-sup:hover{border-color:var(--rose);background:rgba(var(--rose-rgb),.35)}
+#tableau .tb-sup:focus-visible{outline:3px solid var(--barbie);outline-offset:2px}
+#tableau .tb-vide{max-width:36rem;margin-top:1rem;padding:1.5rem;border:2px dashed var(--rose);border-radius:1.25rem}
+#tableau .tb-vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:39.99rem){
+  #tableau .tb-wrap{border:0;background:none;overflow:visible}
+  #tableau .tb thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  #tableau .tb,#tableau .tb tbody,#tableau .tb tr,#tableau .tb td{display:block;width:100%}
+  #tableau .tb tr{margin:0 0 .75rem;padding:.6rem .6rem .3rem;border:2px solid var(--line);border-radius:1.25rem;background:rgba(var(--miel-rgb),.12)}
+  #tableau .tb td{border:0;padding:.2rem 0}
+  #tableau .tb td[data-label]::before{content:attr(data-label);display:block;padding-left:.7rem;font-family:Poppins,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:.8rem;color:var(--sapin)}
+  #tableau .tb td.tb-act{width:100%;text-align:right}
+}
 .reussite{position:fixed;inset:0;z-index:9999;pointer-events:none;overflow:hidden}
 .reussite .rb-halo{position:absolute;left:50%;top:42%;width:min(20rem,80vw);aspect-ratio:1;margin:0;border-radius:50%;background:radial-gradient(circle,rgba(var(--eclat-rgb),.95) 0,rgba(var(--miel-rgb),.45) 38%,rgba(var(--miel-rgb),0) 70%);transform:translate(-50%,-50%) scale(.3);opacity:0;animation:rb-halo 2.8s ease-in-out forwards}
 .reussite .rb-bee{position:absolute;left:50%;top:42%;width:min(8rem,34vw);height:auto;max-width:none;font-size:5rem;line-height:1;transform:translate(-50%,-50%);opacity:0;animation:rb-vol 2.8s ease-in-out forwards,rb-brille .55s ease-in-out infinite alternate}
@@ -1594,6 +1626,20 @@ icone:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAARtUl
     </div>
   </section>
 
+  <section id="tableau" class="page jeu">
+    <p><a class="back" href="#a-venir">← Avent</a></p>
+    <h2>Le tableau d’Ines</h2>
+    <p>Un carnet à deux : remplis les cases, ajoute des lignes, puis enregistre. Tout est synchronisé avec le Google Sheets.</p>
+    <div class="tb-bar">
+      <button type="button" class="sn-btn" id="tb-save" disabled>Enregistrer</button>
+      <button type="button" class="sd-btn" id="tb-add" disabled>Ajouter une ligne</button>
+      <button type="button" class="sd-btn" id="tb-reload">Actualiser</button>
+      <p class="tb-statut" id="tb-statut" role="status" aria-live="polite">Chargement du tableau…</p>
+    </div>
+    <div id="tb-zone"></div>
+    <p class="suite"><a class="back" href="#a-venir">← Retour au calendrier</a></p>
+  </section>
+
   <section id="a-venir" class="page">
     <h2>Avent</h2>
     <p>Quelque chose se prépare ici. Bzzz a glissé une énigme pour toi.</p>
@@ -1631,7 +1677,7 @@ icone:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAARtUl
 <div id="pm-toast" role="status" aria-live="polite"></div>
 <script>
 (function(){
-  var ids=["accueil","theatre","acte-1","acte-2", "acte-3", "acte-4", "acte-5", "acte-6", "acte-7", "acte-8", "acte-9", "acte-10", "jeux", "snake", "sudoku", "juste-miel", "miel-fleche", "memory", "bzzz-en-vol", "abeille-2048", "pots-de-miel", "petales", "sapin", "archives", "a-venir"];
+  var ids=["accueil","theatre","acte-1","acte-2", "acte-3", "acte-4", "acte-5", "acte-6", "acte-7", "acte-8", "acte-9", "acte-10", "jeux", "snake", "sudoku", "juste-miel", "miel-fleche", "memory", "bzzz-en-vol", "abeille-2048", "pots-de-miel", "petales", "sapin", "tableau", "archives", "a-venir"];
   var premier=true;
   var mBtn=document.getElementById("menu-btn"),mListe=document.getElementById("menu-liste"),mLabel=document.getElementById("menu-label");
   function mFermer(){if(!mBtn)return;mListe.hidden=true;mBtn.setAttribute("aria-expanded","false");}
@@ -1716,7 +1762,7 @@ icone:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAARtUl
     raf=requestAnimationFrame(frame);
   }
   var JEUX_NAV=["snake","sudoku","juste-miel","miel-fleche","memory","bzzz-en-vol","abeille-2048","pots-de-miel"];
-  function cleNav(h){return h.indexOf("acte-")===0?"theatre":(h==="petales"||h==="sapin")?"a-venir":(JEUX_NAV.indexOf(h)>=0?"jeux":h);}
+  function cleNav(h){return h.indexOf("acte-")===0?"theatre":(h==="petales"||h==="sapin"||h==="tableau")?"a-venir":(JEUX_NAV.indexOf(h)>=0?"jeux":h);}
   function show(){
     var h=(location.hash||"").replace("#","");
     if(ids.indexOf(h)<0)h="accueil";
@@ -2934,7 +2980,7 @@ icone:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAARtUl
     var n=num(li);
     li.className="case ouverte";
     li.removeAttribute("title");
-    li.innerHTML=n===2?'<a href="#petales" aria-label="Case 2 : un jeu t’attend">2</a>':n===1?'<a href="#sapin" aria-label="Case 1 : un jeu t’attend">1</a>':'<span>'+n+'</span>';
+    li.innerHTML=n===3?'<a href="#tableau" aria-label="Case 3 : le tableau d’Ines t’attend">3</a>':n===2?'<a href="#petales" aria-label="Case 2 : un jeu t’attend">2</a>':n===1?'<a href="#sapin" aria-label="Case 1 : un jeu t’attend">1</a>':'<span>'+n+'</span>';
   }
   function surveiller(){
     lireHeure().then(function(b){
@@ -2960,6 +3006,7 @@ icone:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAARtUl
       if(window.abeilleSucces)abeilleSucces("avent",{n:n});
       if(n===2)location.hash="#petales";
       if(n===1)location.hash="#sapin";
+      if(n===3)location.hash="#tableau";
     });
   });
   var msg=document.querySelector("#a-venir .msg"),devine=false;
@@ -4952,6 +4999,103 @@ icone:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAARtUl
     $("sp-palette").appendChild(f);
   });
   dessinerTronc();rendre();
+})();
+</script>
+<script>
+/* Case 3 : tableau Google Sheets partagé (lecture et écriture via un Google Apps Script).
+   Le script doit répondre en JSON : GET ?cle=… → {"values":[[en-têtes],[ligne],…]} ; POST {cle,values} → {"ok":true}. */
+(function(){
+  var sec=document.getElementById("tableau");if(!sec)return;
+  var URL_SCRIPT="https://script.google.com/macros/s/AKfycbxJjjrPgMamMTf0Pj4KJroRcaOfi-KxrnfVA9N0TQ_VvgJC7SHO5IrV_g2R16T6_idq9A/exec",
+      CLE_SCRIPT="Abeille31&64";
+  var $=function(i){return document.getElementById(i);};
+  var zone=$("tb-zone"),st=$("tb-statut"),bSave=$("tb-save"),bAdd=$("tb-add"),bRel=$("tb-reload");
+  var tete=[],lignes=[],sale=false,occupe=false;
+  function statut(t,cl){st.textContent=t;st.className="tb-statut"+(cl?" "+cl:"");}
+  function maj(){
+    bSave.disabled=occupe||!sale||!tete.length;bAdd.disabled=occupe||!tete.length;bRel.disabled=occupe;
+    if(sale&&!occupe)statut("Modifications non enregistrées","sale");
+  }
+  function txt(v){return v==null?"":String(v);}
+  function lireGrille(d){
+    if(d&&d.error)throw new Error(d.error==="cle"?"Clé refusée par le script":String(d.error));
+    var g=Array.isArray(d)?d:(d&&(d.values||d.rows||d.data));
+    if(!Array.isArray(g))throw new Error("Format inattendu");
+    if(g.length&&g[0]&&!Array.isArray(g[0])&&typeof g[0]==="object"){ /* tableau d’objets */
+      var ks=Object.keys(g[0]);g=[ks].concat(g.map(function(o){return ks.map(function(k){return o[k];});}));
+    }
+    return g.map(function(r){return (Array.isArray(r)?r:[r]).map(txt);});
+  }
+  function charger(){
+    if(occupe)return;
+    if(sale&&!window.confirm("Les modifications non enregistrées seront perdues. Actualiser quand même ?"))return;
+    occupe=true;maj();statut("Chargement du tableau…");
+    fetch(URL_SCRIPT+"?cle="+encodeURIComponent(CLE_SCRIPT)+"&t="+Date.now(),{cache:"no-store"})
+      .then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.json();})
+      .then(function(d){
+        var g=lireGrille(d);
+        tete=g.length?g[0]:[];lignes=g.slice(1);
+        sale=false;occupe=false;dessiner();maj();
+        statut(tete.length?"Tableau à jour":"Le tableau est vide");
+      })
+      .catch(function(e){occupe=false;maj();statut("Impossible de joindre le tableau ("+e.message+"). Réessaie avec « Actualiser ».","erreur");});
+  }
+  function dessiner(){
+    zone.textContent="";
+    if(!tete.length){
+      var v=document.createElement("p");v.className="tb-vide";
+      v.textContent="Le Google Sheets est vide. Écris les titres des colonnes sur sa première ligne, puis actualise.";
+      zone.appendChild(v);return;
+    }
+    var wrap=document.createElement("div");wrap.className="tb-wrap";
+    var tb=document.createElement("table");tb.className="tb";
+    var cap=document.createElement("caption");cap.className="tb-vh";cap.textContent="Tableau partagé : une ligne par entrée, modifiable.";tb.appendChild(cap);
+    var th=document.createElement("thead"),tr=document.createElement("tr");
+    tete.forEach(function(h,i){var c=document.createElement("th");c.scope="col";c.textContent=h||("Colonne "+(i+1));tr.appendChild(c);});
+    var ca=document.createElement("th");ca.scope="col";var vh=document.createElement("span");vh.className="tb-vh";vh.textContent="Supprimer";ca.appendChild(vh);tr.appendChild(ca);
+    th.appendChild(tr);tb.appendChild(th);
+    var body=document.createElement("tbody");
+    lignes.forEach(function(l,li){
+      var r=document.createElement("tr");
+      tete.forEach(function(h,ci){
+        var td=document.createElement("td"),nom=h||("Colonne "+(ci+1));
+        td.setAttribute("data-label",nom);
+        var inp=document.createElement("input");inp.type="text";inp.value=txt(l[ci]);inp.autocomplete="off";
+        inp.setAttribute("aria-label",nom+", ligne "+(li+1));
+        inp.addEventListener("input",function(){l[ci]=inp.value;if(!sale){sale=true;maj();}});
+        td.appendChild(inp);r.appendChild(td);
+      });
+      var ta=document.createElement("td");ta.className="tb-act";
+      var x=document.createElement("button");x.type="button";x.className="tb-sup";x.textContent="✕";
+      x.setAttribute("aria-label","Supprimer la ligne "+(li+1));
+      x.addEventListener("click",function(){lignes.splice(li,1);sale=true;dessiner();maj();});
+      ta.appendChild(x);r.appendChild(ta);body.appendChild(r);
+    });
+    tb.appendChild(body);wrap.appendChild(tb);zone.appendChild(wrap);
+  }
+  function ajouter(){
+    var l=tete.map(function(){return "";});lignes.push(l);sale=true;dessiner();maj();
+    var ins=zone.querySelectorAll("tbody tr:last-child input");if(ins.length)ins[0].focus();
+  }
+  function enregistrer(){
+    if(occupe||!sale)return;
+    var util=lignes.filter(function(l){return l.some(function(c){return txt(c).trim()!=="";});});
+    var grille=[tete].concat(util.map(function(l){return tete.map(function(h,i){return txt(l[i]);});}));
+    occupe=true;maj();statut("Enregistrement…");
+    fetch(URL_SCRIPT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({cle:CLE_SCRIPT,values:grille})})
+      .then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.json();})
+      .then(function(d){
+        if(!d||d.ok!==true)throw new Error(d&&d.error==="cle"?"Clé refusée par le script":"réponse inattendue");
+        lignes=util;sale=false;occupe=false;dessiner();maj();
+        var n=new Date();statut("Enregistré à "+("0"+n.getHours()).slice(-2)+":"+("0"+n.getMinutes()).slice(-2)+" ✓");
+      })
+      .catch(function(e){occupe=false;maj();statut("Échec de l’enregistrement ("+e.message+"). Tes modifications sont toujours là : réessaie.","erreur");});
+  }
+  bSave.addEventListener("click",enregistrer);bAdd.addEventListener("click",ajouter);bRel.addEventListener("click",charger);
+  window.addEventListener("beforeunload",function(e){if(sale){e.preventDefault();e.returnValue="";}});
+  var dejaCharge=false;
+  function entrer(){if(location.hash==="#tableau"&&!dejaCharge){dejaCharge=true;charger();}}
+  window.addEventListener("hashchange",entrer);entrer();
 })();
 </script>
 <script>
