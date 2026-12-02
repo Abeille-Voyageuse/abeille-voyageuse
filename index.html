@@ -472,6 +472,7 @@
       <li><a class="carte-acte" href="#bzzz-en-vol"><b>Bzzz en vol</b><span>Évite les ronces, butine les fleurs.</span></a></li>
       <li><a class="carte-acte" href="#abeille-2048"><b>2048 Abeille<span class="pastille" data-nouveau="abeille-2048">Nouveau</span></b><span>Fusionne les œufs jusqu’à la reine des abeilles.</span></a></li>
       <li><a class="carte-acte" href="#pots-de-miel"><b>Pots de Miel<span class="pastille" data-nouveau="pots-de-miel">Nouveau</span></b><span>Des succès à collectionner, pot après pot.</span></a></li>
+      <li><a class="carte-acte" href="#chemin-nectar"><b>Le chemin du nectar</b><span>Relie les fleurs à la ruche avant la fin du temps.</span></a></li>
     </ul>
   </section>
 
@@ -831,6 +832,28 @@
     </div>
     <p class="suite"><a class="back" href="#jeux">← Retour aux jeux</a></p>
   </section>
+  <section id="chemin-nectar" class="page jeu">
+    <p><a class="back" href="#jeux">← Jeux</a></p>
+    <h2>Le chemin du nectar</h2>
+    <div class="sn-cols">
+    <div class="sn-jeu">
+    <div class="jeu-score" role="group" aria-label="Score"><span>Niveau <b id="cn-niv">1</b></span><span>Fleurs <b id="cn-fleurs">0/1</b></span><span>Temps <b id="cn-temps">0:45</b></span><span>Record <b id="cn-best">1</b></span></div>
+    <div class="cn-jauge" aria-hidden="true"><i id="cn-barre"></i></div>
+    <div class="sd-actions"><button type="button" class="sd-btn" id="cn-rejouer">Recommencer le niveau</button><button type="button" class="sd-btn" id="cn-nouv">Niveau 1</button></div>
+    <div class="sn-plateau cn-plateau" role="group" aria-label="Plateau du Chemin du nectar : touche un tuyau pour le faire pivoter">
+      <div class="cn-grille" id="cn-grille"></div>
+      <div class="sn-voile" id="cn-voile" aria-live="polite">
+        <div class="sn-titre" id="cn-vtitre">Prête à guider le nectar ?</div>
+        <div class="sn-texte" id="cn-vtexte">Fais pivoter les tuyaux pour relier toutes les fleurs à la ruche avant la fin du chrono.</div>
+        <button type="button" class="sn-btn" id="cn-vbtn">Jouer</button>
+      </div>
+    </div>
+    <p class="sn-aide" id="cn-statut" aria-live="polite"></p>
+    <p class="sn-aide">Touche ou clique sur un tuyau pour le faire pivoter d’un quart de tour (ou utilise les flèches / ZQSD et Espace). Le nectar doré s’écoule dès qu’un conduit est relié à une fleur.</p>
+    </div>
+    </div>
+    <p class="suite"><a class="back" href="#jeux">← Retour aux jeux</a></p>
+  </section>
 
   <section id="pots-de-miel" class="page jeu">
     <p><a class="back" href="#jeux">← Jeux</a></p>
@@ -970,6 +993,7 @@
 <script src="js/pollinisation-visuelle.js" defer></script>
 <script src="js/pots-de-miel.js" defer></script>
 <script src="js/jeux/2048-abeille.js" defer></script>
+<script src="js/jeux/chemin-nectar.js" defer></script>
 <script src="js/calendrier/calendrier-sapin.js" defer></script>
 <script src="js/calendrier/calendrier-pensees-questions.js" defer></script>
 <script src="js/nettoyage-ancienne-pwa.js" defer></script>
