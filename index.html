@@ -306,37 +306,34 @@ footer{max-width:62rem;margin:0 auto;padding:0 1.25rem 2rem;font-size:clamp(.85r
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .devinette .dev-err{color:#ffb4ab}}
 :root[data-theme="dark"] .devinette .dev-err{color:#ffb4ab}
 
-/* ===== Case 3 de l’Avent : le tableau partagé ===== */
-#tableau .tb-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem;margin-top:1.5rem}
-#tableau .tb-statut{flex:1 1 12rem;margin:0;min-height:1.4em;font-family:Poppins,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:.9rem;color:var(--sapin)}
-#tableau .tb-statut.sale{color:var(--ink)}
-#tableau .tb-statut.sale::before{content:"●";color:var(--barbie);margin-right:.4rem}
+/* ===== Case 3 de l’Avent : Pensées & Questions (Google Sheets) ===== */
+#tableau .tb-form{max-width:36rem;margin-top:1.5rem;display:flex;flex-direction:column;gap:.5rem}
+#tableau .tb-form label{font-family:Poppins,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:.95rem;color:var(--sapin)}
+#tableau textarea,#tableau select{width:100%;padding:.7rem 1rem;font:inherit;font-size:max(16px,1rem);color:var(--ink);background:transparent;border:2px solid var(--line);border-radius:1.25rem}
+#tableau textarea{min-height:7rem;resize:vertical}
+#tableau select{min-height:2.75rem;padding:.3rem 1rem;border-radius:999px}
+#tableau select option{background:var(--bg);color:var(--ink)}
+#tableau textarea:hover,#tableau select:hover{border-color:var(--rose)}
+#tableau textarea:focus-visible,#tableau select:focus-visible{outline:3px solid var(--barbie);outline-offset:3px}
+#tableau .tb-ligne{display:flex;flex-wrap:wrap;align-items:flex-end;gap:.75rem}
+#tableau .tb-champ{flex:1 1 14rem;display:flex;flex-direction:column;gap:.25rem}
+#tableau .tb-champ[hidden]{display:none}
+#tableau .sn-btn:disabled{opacity:.55;cursor:default}
+#tableau .tb-statut{margin:0;min-height:1.4em;font-family:Poppins,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:.9rem;color:var(--sapin)}
 #tableau .tb-statut.erreur{color:#b3261e}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #tableau .tb-statut.erreur{color:#ffb4ab}}
 :root[data-theme="dark"] #tableau .tb-statut.erreur{color:#ffb4ab}
-#tableau .tb-wrap{margin-top:1rem;border:2px solid var(--line);border-radius:1.25rem;overflow-x:auto;background:rgba(var(--miel-rgb),.12)}
-#tableau .tb{width:100%;border-collapse:collapse}
-#tableau .tb th{padding:.75rem .9rem;text-align:left;white-space:nowrap;font-family:Poppins,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:.9rem;color:var(--sapin);background:rgba(var(--miel-rgb),.35);border-bottom:2px solid var(--line)}
-#tableau .tb td{padding:.3rem .4rem;border-bottom:1px solid var(--line);vertical-align:middle}
-#tableau .tb tbody tr:last-child td{border-bottom:0}
-#tableau .tb input{width:100%;min-width:7rem;min-height:2.5rem;padding:.3rem .7rem;font:inherit;font-size:max(16px,1rem);color:var(--ink);background:transparent;border:2px solid transparent;border-radius:.75rem}
-#tableau .tb input:hover{border-color:var(--line)}
-#tableau .tb input:focus-visible{outline:3px solid var(--barbie);outline-offset:1px;background:var(--bg)}
-#tableau .tb td.tb-act{width:1%;text-align:center}
-#tableau .tb-sup{display:inline-flex;align-items:center;justify-content:center;min-width:2.75rem;min-height:2.75rem;padding:0;border:2px solid transparent;border-radius:999px;background:transparent;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
-#tableau .tb-sup:hover{border-color:var(--rose);background:rgba(var(--rose-rgb),.35)}
-#tableau .tb-sup:focus-visible{outline:3px solid var(--barbie);outline-offset:2px}
-#tableau .tb-vide{max-width:36rem;margin-top:1rem;padding:1.5rem;border:2px dashed var(--rose);border-radius:1.25rem}
-#tableau .tb-vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-@media (max-width:39.99rem){
-  #tableau .tb-wrap{border:0;background:none;overflow:visible}
-  #tableau .tb thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-  #tableau .tb,#tableau .tb tbody,#tableau .tb tr,#tableau .tb td{display:block;width:100%}
-  #tableau .tb tr{margin:0 0 .75rem;padding:.6rem .6rem .3rem;border:2px solid var(--line);border-radius:1.25rem;background:rgba(var(--miel-rgb),.12)}
-  #tableau .tb td{border:0;padding:.2rem 0}
-  #tableau .tb td[data-label]::before{content:attr(data-label);display:block;padding-left:.7rem;font-family:Poppins,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:.8rem;color:var(--sapin)}
-  #tableau .tb td.tb-act{width:100%;text-align:right}
-}
+#tableau .tb-entete{display:flex;align-items:center;justify-content:space-between;gap:.75rem;max-width:36rem;margin-top:2.5rem}
+#tableau .tb-h3{margin:0;font-family:Poppins,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:1.25rem;color:var(--sapin)}
+#tableau .tb-liste{list-style:none;margin:1rem 0 0;padding:0;max-width:36rem;display:flex;flex-direction:column;gap:.75rem}
+#tableau .tb-carte{padding:1.1rem 1.25rem;border:2px solid var(--line);border-radius:1.25rem;background:rgba(var(--miel-rgb),.12)}
+#tableau .tb-meta{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .6rem;font-family:Poppins,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:.8rem;color:var(--sapin)}
+#tableau .tb-chip{padding:.05rem .6rem;border-radius:999px;border:2px solid var(--line);font-size:.72rem;line-height:1.6}
+#tableau .tb-chip.aborder{background:var(--barbie);border-color:var(--barbie);color:#142b05}
+#tableau .tb-pensee{margin:.6rem 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+#tableau .tb-rep{margin:.75rem 0 0;padding-left:1rem;border-left:4px solid var(--rose);white-space:pre-wrap;overflow-wrap:anywhere}
+#tableau .tb-rep b{display:block;font-family:Poppins,"Helvetica Neue",Arial,sans-serif;font-size:.8rem;color:var(--sapin)}
+#tableau .tb-vide{max-width:36rem;margin-top:0;padding:1.5rem;border:2px dashed var(--rose);border-radius:1.25rem}
 .reussite{position:fixed;inset:0;z-index:9999;pointer-events:none;overflow:hidden}
 .reussite .rb-halo{position:absolute;left:50%;top:42%;width:min(20rem,80vw);aspect-ratio:1;margin:0;border-radius:50%;background:radial-gradient(circle,rgba(var(--eclat-rgb),.95) 0,rgba(var(--miel-rgb),.45) 38%,rgba(var(--miel-rgb),0) 70%);transform:translate(-50%,-50%) scale(.3);opacity:0;animation:rb-halo 2.8s ease-in-out forwards}
 .reussite .rb-bee{position:absolute;left:50%;top:42%;width:min(8rem,34vw);height:auto;max-width:none;font-size:5rem;line-height:1;transform:translate(-50%,-50%);opacity:0;animation:rb-vol 2.8s ease-in-out forwards,rb-brille .55s ease-in-out infinite alternate}
@@ -1628,15 +1625,25 @@ icone:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAARtUl
 
   <section id="tableau" class="page jeu">
     <p><a class="back" href="#a-venir">← Avent</a></p>
-    <h2>Le tableau d’Ines</h2>
-    <p>Un carnet à deux : remplis les cases, ajoute des lignes, puis enregistre. Tout est synchronisé avec le Google Sheets.</p>
-    <div class="tb-bar">
-      <button type="button" class="sn-btn" id="tb-save" disabled>Enregistrer</button>
-      <button type="button" class="sd-btn" id="tb-add" disabled>Ajouter une ligne</button>
+    <h2>Pensées &amp; Questions</h2>
+    <p>Dépose ici une pensée ou une question : elle est notée dans le tableau, prête à être abordée en face.</p>
+    <form class="tb-form" id="tb-form">
+      <label for="tb-pensee">Ta pensée ou ta question</label>
+      <textarea id="tb-pensee" rows="4" maxlength="2000" required></textarea>
+      <div class="tb-ligne">
+        <div class="tb-champ" id="tb-champ" hidden>
+          <label for="tb-besoin">Besoin associé</label>
+          <select id="tb-besoin"></select>
+        </div>
+        <button type="submit" class="sn-btn" id="tb-envoyer">Déposer</button>
+      </div>
+      <p class="tb-statut" id="tb-statut" role="status" aria-live="polite"></p>
+    </form>
+    <div class="tb-entete">
+      <h3 class="tb-h3">Le tableau</h3>
       <button type="button" class="sd-btn" id="tb-reload">Actualiser</button>
-      <p class="tb-statut" id="tb-statut" role="status" aria-live="polite">Chargement du tableau…</p>
     </div>
-    <div id="tb-zone"></div>
+    <div id="tb-liste" aria-live="polite"></div>
     <p class="suite"><a class="back" href="#a-venir">← Retour au calendrier</a></p>
   </section>
 
@@ -5002,99 +5009,78 @@ icone:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAARtUl
 })();
 </script>
 <script>
-/* Case 3 : tableau Google Sheets partagé (lecture et écriture via un Google Apps Script).
-   Le script doit répondre en JSON : GET ?cle=… → {"values":[[en-têtes],[ligne],…]} ; POST {cle,values} → {"ok":true}. */
+/* Case 3 : « Pensées & Questions », relié au Google Sheets par un Google Apps Script.
+   GET ?cle=… → {ok,options,lignes:[{date,pensee,besoin,reponse,statut,retour}]} ; POST {cle,pensee,besoin} → {ok} */
 (function(){
   var sec=document.getElementById("tableau");if(!sec)return;
   var URL_SCRIPT="https://script.google.com/macros/s/AKfycbxJjjrPgMamMTf0Pj4KJroRcaOfi-KxrnfVA9N0TQ_VvgJC7SHO5IrV_g2R16T6_idq9A/exec",
       CLE_SCRIPT="Abeille31&64";
   var $=function(i){return document.getElementById(i);};
-  var zone=$("tb-zone"),st=$("tb-statut"),bSave=$("tb-save"),bAdd=$("tb-add"),bRel=$("tb-reload");
-  var tete=[],lignes=[],sale=false,occupe=false;
+  var f=$("tb-form"),ta=$("tb-pensee"),sel=$("tb-besoin"),champ=$("tb-champ"),btn=$("tb-envoyer"),st=$("tb-statut"),liste=$("tb-liste"),rel=$("tb-reload");
+  var envoi=false,lecture=false;
   function statut(t,cl){st.textContent=t;st.className="tb-statut"+(cl?" "+cl:"");}
-  function maj(){
-    bSave.disabled=occupe||!sale||!tete.length;bAdd.disabled=occupe||!tete.length;bRel.disabled=occupe;
-    if(sale&&!occupe)statut("Modifications non enregistrées","sale");
+  function jour(s){
+    var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||"");if(!m)return s||"";
+    return new Date(Date.UTC(+m[1],+m[2]-1,+m[3])).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
   }
-  function txt(v){return v==null?"":String(v);}
-  function lireGrille(d){
-    if(d&&d.error)throw new Error(d.error==="cle"?"Clé refusée par le script":String(d.error));
-    var g=Array.isArray(d)?d:(d&&(d.values||d.rows||d.data));
-    if(!Array.isArray(g))throw new Error("Format inattendu");
-    if(g.length&&g[0]&&!Array.isArray(g[0])&&typeof g[0]==="object"){ /* tableau d’objets */
-      var ks=Object.keys(g[0]);g=[ks].concat(g.map(function(o){return ks.map(function(k){return o[k];});}));
-    }
-    return g.map(function(r){return (Array.isArray(r)?r:[r]).map(txt);});
+  function el(tag,cl,t){var e=document.createElement(tag);if(cl)e.className=cl;if(t!=null)e.textContent=t;return e;}
+  function options(opts){
+    var cur=sel.value;sel.textContent="";
+    var o0=el("option",null,"Choisir un besoin (facultatif)");o0.value="";sel.appendChild(o0);
+    opts.forEach(function(x){var o=el("option",null,x);o.value=x;sel.appendChild(o);});
+    if(opts.indexOf(cur)>=0)sel.value=cur;
+    champ.hidden=!opts.length;
+  }
+  function dessiner(l){
+    liste.textContent="";
+    if(!l.length){liste.appendChild(el("p","tb-vide","Rien dans le tableau pour l’instant."));return;}
+    var ul=el("ul","tb-liste");
+    l.slice().reverse().forEach(function(x){
+      var li=el("li","tb-carte"),meta=el("div","tb-meta");
+      if(x.date)meta.appendChild(el("span",null,jour(x.date)));
+      if(x.besoin)meta.appendChild(el("span","tb-chip",x.besoin));
+      if(x.statut)meta.appendChild(el("span","tb-chip"+(x.statut.trim().toLowerCase()==="à aborder"?" aborder":""),x.statut));
+      li.appendChild(meta);
+      li.appendChild(el("p","tb-pensee",x.pensee));
+      if(x.reponse){var r=el("p","tb-rep");r.appendChild(el("b",null,"Réponse"));r.appendChild(document.createTextNode(x.reponse));li.appendChild(r);}
+      if(x.retour){var q=el("p","tb-rep");q.appendChild(el("b",null,"Retour"));q.appendChild(document.createTextNode(x.retour));li.appendChild(q);}
+      ul.appendChild(li);
+    });
+    liste.appendChild(ul);
   }
   function charger(){
-    if(occupe)return;
-    if(sale&&!window.confirm("Les modifications non enregistrées seront perdues. Actualiser quand même ?"))return;
-    occupe=true;maj();statut("Chargement du tableau…");
-    fetch(URL_SCRIPT+"?cle="+encodeURIComponent(CLE_SCRIPT)+"&t="+Date.now(),{cache:"no-store"})
+    if(lecture)return;lecture=true;rel.disabled=true;
+    if(!liste.firstChild)liste.appendChild(el("p","tb-vide","Chargement du tableau…"));
+    return fetch(URL_SCRIPT+"?cle="+encodeURIComponent(CLE_SCRIPT)+"&t="+Date.now(),{cache:"no-store"})
       .then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.json();})
       .then(function(d){
-        var g=lireGrille(d);
-        tete=g.length?g[0]:[];lignes=g.slice(1);
-        sale=false;occupe=false;dessiner();maj();
-        statut(tete.length?"Tableau à jour":"Le tableau est vide");
+        if(!d||d.ok!==true)throw new Error("accès refusé par le script");
+        options(Array.isArray(d.options)?d.options:[]);dessiner(Array.isArray(d.lignes)?d.lignes:[]);
+        lecture=false;rel.disabled=false;
       })
-      .catch(function(e){occupe=false;maj();statut("Impossible de joindre le tableau ("+e.message+"). Réessaie avec « Actualiser ».","erreur");});
-  }
-  function dessiner(){
-    zone.textContent="";
-    if(!tete.length){
-      var v=document.createElement("p");v.className="tb-vide";
-      v.textContent="Le Google Sheets est vide. Écris les titres des colonnes sur sa première ligne, puis actualise.";
-      zone.appendChild(v);return;
-    }
-    var wrap=document.createElement("div");wrap.className="tb-wrap";
-    var tb=document.createElement("table");tb.className="tb";
-    var cap=document.createElement("caption");cap.className="tb-vh";cap.textContent="Tableau partagé : une ligne par entrée, modifiable.";tb.appendChild(cap);
-    var th=document.createElement("thead"),tr=document.createElement("tr");
-    tete.forEach(function(h,i){var c=document.createElement("th");c.scope="col";c.textContent=h||("Colonne "+(i+1));tr.appendChild(c);});
-    var ca=document.createElement("th");ca.scope="col";var vh=document.createElement("span");vh.className="tb-vh";vh.textContent="Supprimer";ca.appendChild(vh);tr.appendChild(ca);
-    th.appendChild(tr);tb.appendChild(th);
-    var body=document.createElement("tbody");
-    lignes.forEach(function(l,li){
-      var r=document.createElement("tr");
-      tete.forEach(function(h,ci){
-        var td=document.createElement("td"),nom=h||("Colonne "+(ci+1));
-        td.setAttribute("data-label",nom);
-        var inp=document.createElement("input");inp.type="text";inp.value=txt(l[ci]);inp.autocomplete="off";
-        inp.setAttribute("aria-label",nom+", ligne "+(li+1));
-        inp.addEventListener("input",function(){l[ci]=inp.value;if(!sale){sale=true;maj();}});
-        td.appendChild(inp);r.appendChild(td);
+      .catch(function(e){
+        lecture=false;rel.disabled=false;
+        liste.textContent="";var p=el("p","tb-vide","Impossible de lire le tableau ("+e.message+"). Réessaie avec « Actualiser ».");p.setAttribute("role","alert");liste.appendChild(p);
       });
-      var ta=document.createElement("td");ta.className="tb-act";
-      var x=document.createElement("button");x.type="button";x.className="tb-sup";x.textContent="✕";
-      x.setAttribute("aria-label","Supprimer la ligne "+(li+1));
-      x.addEventListener("click",function(){lignes.splice(li,1);sale=true;dessiner();maj();});
-      ta.appendChild(x);r.appendChild(ta);body.appendChild(r);
-    });
-    tb.appendChild(body);wrap.appendChild(tb);zone.appendChild(wrap);
   }
-  function ajouter(){
-    var l=tete.map(function(){return "";});lignes.push(l);sale=true;dessiner();maj();
-    var ins=zone.querySelectorAll("tbody tr:last-child input");if(ins.length)ins[0].focus();
-  }
-  function enregistrer(){
-    if(occupe||!sale)return;
-    var util=lignes.filter(function(l){return l.some(function(c){return txt(c).trim()!=="";});});
-    var grille=[tete].concat(util.map(function(l){return tete.map(function(h,i){return txt(l[i]);});}));
-    occupe=true;maj();statut("Enregistrement…");
-    fetch(URL_SCRIPT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({cle:CLE_SCRIPT,values:grille})})
-      .then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.json();})
+  f.addEventListener("submit",function(e){
+    e.preventDefault();
+    var p=ta.value.trim();if(!p||envoi)return;
+    envoi=true;btn.disabled=true;statut("Envoi…");
+    fetch(URL_SCRIPT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({cle:CLE_SCRIPT,pensee:p,besoin:sel.value})})
+      .then(function(r){if(!r.ok)throw new Error("http");return r.json();})
       .then(function(d){
-        if(!d||d.ok!==true)throw new Error(d&&d.error==="cle"?"Clé refusée par le script":"réponse inattendue");
-        lignes=util;sale=false;occupe=false;dessiner();maj();
-        var n=new Date();statut("Enregistré à "+("0"+n.getHours()).slice(-2)+":"+("0"+n.getMinutes()).slice(-2)+" ✓");
+        if(!d||d.ok!==true)throw new Error(d&&d.erreur==="besoin"?"Ce besoin n’existe pas dans la liste.":d&&d.erreur==="vide"?"Écris d’abord ta pensée.":"Le script a refusé l’envoi.");
+        ta.value="";sel.value="";envoi=false;btn.disabled=false;
+        statut("Pensée déposée ✓");charger();
       })
-      .catch(function(e){occupe=false;maj();statut("Échec de l’enregistrement ("+e.message+"). Tes modifications sont toujours là : réessaie.","erreur");});
-  }
-  bSave.addEventListener("click",enregistrer);bAdd.addEventListener("click",ajouter);bRel.addEventListener("click",charger);
-  window.addEventListener("beforeunload",function(e){if(sale){e.preventDefault();e.returnValue="";}});
-  var dejaCharge=false;
-  function entrer(){if(location.hash==="#tableau"&&!dejaCharge){dejaCharge=true;charger();}}
+      .catch(function(err){
+        envoi=false;btn.disabled=false;
+        statut((err.message==="http"||err.name==="TypeError"?"Envoi impossible pour le moment.":err.message)+" Ta pensée est toujours là : réessaie.","erreur");
+      });
+  });
+  rel.addEventListener("click",charger);
+  function entrer(){if(location.hash==="#tableau")charger();}
   window.addEventListener("hashchange",entrer);entrer();
 })();
 </script>
