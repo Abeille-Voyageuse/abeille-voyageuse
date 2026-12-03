@@ -923,6 +923,41 @@
     <p class="suite"><a class="back" href="#a-venir">← Retour au calendrier</a></p>
   </section>
 
+  <section id="livre-audio" class="page jeu">
+    <p><a class="back" href="#a-venir">← Avent</a></p>
+    <h2>Trévor et la salade de fruits</h2>
+    <div class="la-texte">
+      <p>Chère Inès,</p>
+      <p>Nous sommes le 4 décembre. Aujourd’hui, pas de jeu ni de tableau : je te raconte une histoire. C’est ma voix que tu vas entendre, pour que tu puisses l’écouter quand tu veux, tranquillement.</p>
+      <p>La légende raconte qu’il existe un exemplaire unique de ce récit. Il est ici, et il est pour toi.</p>
+      <p>Prends ton temps : l’enregistrement dure un peu moins de sept minutes. Tu peux le mettre en pause, reculer ou avancer de dix secondes, et même le ralentir ou l’accélérer.</p>
+      <p class="la-signature">Loik</p>
+    </div>
+    <div class="la-lecteur" id="la-lecteur" role="group" aria-label="Lecteur du livre audio">
+      <audio id="la-audio" preload="metadata" src="pj/trevor-et-la-salade-de-fruits.m4a"></audio>
+      <div class="la-piste" id="la-piste">
+        <input type="range" class="la-seek" id="la-seek" min="0" max="1000" step="1" value="0" aria-label="Position dans l’enregistrement" disabled>
+        <div class="la-rail" aria-hidden="true">
+          <div class="la-miel"></div>
+          <img class="la-abeille" id="la-abeille" alt="" width="360" height="274">
+        </div>
+      </div>
+      <div class="la-temps" aria-hidden="true"><span id="la-cur">0:00</span><span id="la-dur">–:––</span></div>
+      <div class="la-ctrl">
+        <button type="button" class="sd-btn" id="la-moins" aria-label="Reculer de 10 secondes">−10 s</button>
+        <button type="button" class="sd-btn la-play" id="la-play" aria-pressed="false">Écouter</button>
+        <button type="button" class="sd-btn" id="la-plus" aria-label="Avancer de 10 secondes">+10 s</button>
+      </div>
+      <div class="la-vitesse" role="group" aria-label="Vitesse de lecture">
+        <button type="button" class="sd-btn" data-v="0.5" aria-pressed="false" aria-label="Vitesse ×0,5, deux fois plus lent">×0,5</button>
+        <button type="button" class="sd-btn" data-v="1" aria-pressed="true" aria-label="Vitesse normale">×1</button>
+        <button type="button" class="sd-btn" data-v="2" aria-pressed="false" aria-label="Vitesse ×2, deux fois plus rapide">×2</button>
+      </div>
+      <p class="sn-aide la-statut" id="la-statut" role="status" aria-live="polite"></p>
+    </div>
+    <p class="suite"><a class="back" href="#a-venir">← Retour au calendrier</a></p>
+  </section>
+
   <section id="a-venir" class="page">
     <h2>Avent</h2>
     <p>Quelque chose se prépare ici. Bzzz a glissé une énigme pour toi.</p>
@@ -972,6 +1007,7 @@
 <script src="js/jeux/2048-abeille.js" defer></script>
 <script src="js/calendrier/calendrier-sapin.js" defer></script>
 <script src="js/calendrier/calendrier-pensees-questions.js" defer></script>
+<script src="js/calendrier/calendrier-livre-audio.js" defer></script>
 <script src="js/nettoyage-ancienne-pwa.js" defer></script>
 </body>
 </html>
