@@ -50,8 +50,14 @@
     var p;
     try{p=audio.play();}catch(e){p=null;}
     if(p&&p.catch)p.catch(function(e){
-      if(e&&e.name==="AbortError")return;
-      statut("La lecture n’a pas pu démarrer. Touche « Écouter » pour réessayer.");
+      var nom=e&&e.name?e.name:"";
+      if(nom==="AbortError")return;
+      if(nom==="NotAllowedError")statut("La lecture n’a pas pu démarrer. Touche « Écouter » pour réessayer.");
+      else{
+        /* fichier introuvable ou illisible : le navigateur refuse alors de lancer le son */
+        var code=audio.error?audio.error.code:"";
+        statut("L’enregistrement n’a pas pu être chargé (fichier introuvable ou illisible"+(code?", code "+code:nom?", "+nom:"")+"). Recharge la page.");
+      }
     });
   }
   function basculer(){if(audio.paused||audio.ended){statut("");lire();}else audio.pause();}
