@@ -360,7 +360,7 @@
     var n=num(li);
     li.className="case ouverte";
     li.removeAttribute("title");
-    li.innerHTML=n===3?'<a href="#tableau" aria-label="Case 3 : le tableau d’Ines t’attend">3</a>':n===2?'<a href="#petales" aria-label="Case 2 : un jeu t’attend">2</a>':n===1?'<a href="#sapin" aria-label="Case 1 : un jeu t’attend">1</a>':'<span>'+n+'</span>';
+    li.innerHTML=n===4?'<a href="#livre-audio" aria-label="Case 4 : une histoire t’attend">4</a>':n===3?'<a href="#tableau" aria-label="Case 3 : le tableau d’Ines t’attend">3</a>':n===2?'<a href="#petales" aria-label="Case 2 : un jeu t’attend">2</a>':n===1?'<a href="#sapin" aria-label="Case 1 : un jeu t’attend">1</a>':'<span>'+n+'</span>';
   }
   function surveiller(){
     lireHeure().then(function(b){
@@ -387,6 +387,7 @@
       if(n===2)location.hash="#petales";
       if(n===1)location.hash="#sapin";
       if(n===3)location.hash="#tableau";
+      if(n===4)location.hash="#livre-audio";
     });
   });
   var msg=document.querySelector("#a-venir .msg"),devine=false;
