@@ -8,7 +8,6 @@
 - `js/calendrier/` : scripts des cases du calendrier.
 
 ## Important
-- Le dossier `pj/` n’est volontairement pas inclus dans cette archive : conserve celui qui existe déjà à la racine de ton dépôt GitHub.
 - Les chemins des pièces jointes e-Miel qui pointent vers `pj/` doivent rester inchangés.
 - Les scripts sont conservés en JavaScript classique (pas en modules) et chargés avec `defer`, dans leur ordre d’origine.
 - `index.html` doit rester à la racine du dépôt GitHub pour GitHub Pages.
