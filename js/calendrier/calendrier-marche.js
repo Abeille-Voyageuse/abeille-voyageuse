@@ -1,5 +1,5 @@
 /* Case 5 du calendrier de l’Avent : « Le marché de Noël d’Ines », mini-jeu de gestion.
-   Au centre de la place : le sapin de la case 1, relu (en lecture seule) dans localStorage « abeille-sapin ».
+   Au centre de la place : le sapin de la case 1, copié en lecture seule depuis les dessins de sa page (état gardé dans « abeille-sapin »).
    On construit jusqu’à 6 chalets différents, on les améliore, on décore la place, puis on « ouvre le marché » 40 s :
    les visiteurs demandent un produit, on touche le chalet qui le vend (ou la touche 1 à 6) avant qu’ils s’impatientent.
    Progression gardée sur l’appareil (clé « abeille-marche »). L’ouverture de la case (date, clic) est gérée par js/jeux/miel-fleche.js. */
@@ -7,17 +7,36 @@
   var sec=document.getElementById("marche");if(!sec)return;
   var $=function(i){return document.getElementById(i);},CLE="abeille-marche",SV=$("mc-svg"),NS="http://www.w3.org/2000/svg";
   /* ----- données (modifiables ici) ----- */
-  var CH={miel:{n:"Miel & Cire",e:"🍯"},choco:{n:"Chocolat chaud",e:"☕"},basque:{n:"Gâteau basque",e:"🥧"},marron:{n:"Marrons grillés",e:"🌰"},trefle:{n:"Trèfle d’Irlande",e:"🍀"},peluche:{n:"Peluches",e:"🧸"}},ORD=Object.keys(CH);
-  var TOITS=["#e8523f","#1f4d3a","#d16fd6","#3f63a8"],SL=[[70,205],[150,250],[70,300],[450,205],[370,250],[450,300]],VX=[150,205,260,315,370],PRIX=30,DUREE=40000;
-  var DECO={lum:{n:"Guirlandes lumineuses",e:"💡",p:25},neige:{n:"Neige qui tombe (+1 pot par vente)",e:"❄️",p:15},bzzz:{n:"Bzzz en renfort",e:"🐝",p:35}};
-  var GENS=["🧑","👩","👨","🧒","👵","🧓","👧","🧑‍🎄"];
-  /* sapin de la case 1 (mêmes essences, pots, LED, ornements) */
-  var ESS={vert:["#2e6b4c","#1f4d3a"],givre:["#9fd0c0","#6fa898"],rose:["#f4a6b8","#e07f9c"],bleu:["#3f63a8","#2b467f"],neige:["#eef4fa","#c3d3e6"],violet:["#b07cd6","#8c55b8"],or:["#e6bf4f","#c49a2c"],rouge:["#e8523f","#b8372b"]};
-  var POT={miel:["#f7c531","#d16fd6"],rose:["#f4a6b8","#1f4d3a"],bois:["#b9835a","#8a5a38"],coccinelle:["#e8352b","#2b2416"],delft:["#f8fbff","#1f4fb0"],or:["#e6bf4f","#b8860b"],violet:["#b07cd6","#f7c531"]};
-  var LED={multi:["#f4a6b8","#f7dc5b","#00dcf9","#d16fd6","#8bd96b"],chaud:["#ffe9a8","#ffd36b","#fff3c9"],rose:["#f4a6b8","#ff7fa8","#ffc4d6"],glace:["#bfeaff","#7fd0ff","#e6f7ff","#8fb4ff"],feu:["#ff5a44","#ffb030","#f7dc5b"]};
-  var SOM={etoile:"⭐",coeur:"❤️",flocon:"❄️",abeille:"🐝",coccinelle:"🐞"};
-  var ORN={abeille:"🐝",coccinelle:"🐞",flocon:"❄️",marguerite:"🌼",champignon:"🍄",pomme:"🌰",canne:"🍬",pain:"🍪",miel:"🍯",coeur:"❤️",etoile:"⭐",cloche:"🔔",noeud:"🎀",cadeau:"🎁",bonnet:"🎅"};
-  var BOULES={rouge:"#e8352b",doree:"#f7c531",bleue:"#3b7de0",rose:"#f4a6b8",violette:"#d16fd6",argent:"#dfe4ec"};
+  var INK="#142b05";
+  var CH={miel:{n:"Miel & Cire"},choco:{n:"Chocolat chaud"},basque:{n:"Gâteau basque"},marron:{n:"Marrons grillés"},trefle:{n:"Trèfle d’Irlande"},peluche:{n:"Peluches"}},ORD=Object.keys(CH);
+  var TOITS=["#e8523f","#1f4d3a","#d16fd6","#3f63a8"];
+  /* emplacements des 6 chalets : [x, y du sol, échelle] ; devant à l’extérieur, au fond près du sapin */
+  var SL=[[66,350,1],[186,308,.84],[66,240,.66],[574,350,1],[454,308,.84],[574,240,.66]],VX=[150,235,320,405,490],PRIX=30,DUREE=40000;
+  var DECO={lum:{n:"Guirlandes lumineuses",p:25},neige:{n:"Neige qui tombe (+1 pot par vente)",p:15},bzzz:{n:"Bzzz en renfort",p:35}};
+  var LEDC=["#f4a6b8","#f7dc5b","#00dcf9","#d16fd6","#8bd96b"];
+  var VENDEURS=["#d16fd6","#3f63a8","#e8523f","#2e6b4c","#f7c531","#f4a6b8"];
+  /* visiteurs : manteau, bonnet/écharpe, peau */
+  var GENS=[{c:"#3f63a8",h:"#e8523f",s:"#f3c9a0"},{c:"#d16fd6",h:"#f7c531",s:"#d9a273"},{c:"#e8523f",h:"#1f4d3a",s:"#f7d6b5"},{c:"#1f4d3a",h:"#f4a6b8",s:"#a8714a"},{c:"#f4a6b8",h:"#3f63a8",s:"#f3c9a0"},{c:"#f7c531",h:"#d16fd6",s:"#d9a273"},{c:"#8a5a38",h:"#e8352b",s:"#f7d6b5"},{c:"#2e6b4c",h:"#f7dc5b",s:"#a8714a"}];
+  /* ----- dessins SVG, dans le style du sapin de la case 1 (aplats, contour encre) ----- */
+  function si(c,w){return ' fill="'+c+'" stroke="'+INK+'" stroke-width="'+(w||2.2)+'" stroke-linejoin="round"';}
+  var FLOCON="M0 -15V15M-13 -7.5L13 7.5M-13 7.5L13 -7.5";
+  var ICO={
+    miel:function(){return '<path d="M-13 -7Q-16 7 -12 13Q0 17 12 13Q16 7 13 -7Z"'+si("#f7c531")+'/><rect x="-14" y="-16" width="28" height="9" rx="3"'+si("#d16fd6")+'/><ellipse cx="0" cy="4" rx="7" ry="5" fill="#fff6a8" stroke="'+INK+'" stroke-width="1.2"/>';},
+    choco:function(){return '<path d="M10 -4H14Q19 -4 19 2Q19 8 10 8" fill="none" stroke="'+INK+'" stroke-width="2.4" stroke-linecap="round"/><path d="M-12 -8H10V8Q10 14 4 14H-6Q-12 14 -12 8Z"'+si("#f3f4e7")+'/><rect x="-10" y="-8" width="18" height="5" fill="#8a5a38"/><path d="M-6 -12Q-9 -15 -6 -18M2 -12Q-1 -15 2 -18" stroke="'+INK+'" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".55"/>';},
+    basque:function(){return '<ellipse cx="0" cy="4" rx="15" ry="9"'+si("#b8860b")+'/><ellipse cx="0" cy="0" rx="15" ry="9"'+si("#e6bf4f")+'/><path d="M-8 -5L8 5M-3 -7L11 1M-11 -1L3 7M8 -5L-8 5M3 -7L-11 1M11 -1L-3 7" stroke="#b8860b" stroke-width="1.4" fill="none"/>';},
+    marron:function(){return '<path d="M0 -13C-11 -11-14 5-8 11Q0 15 8 11C14 5 11 -11 0 -13Z"'+si("#8a5a38")+'/><path d="M-5 -2C-6 4-4 9 0 10" stroke="#b9835a" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M-3.5 -11.5Q0 -16 3.5 -11.5Q0 -9.5 -3.5 -11.5Z"'+si("#e6bf4f",1.6)+'/>';},
+    trefle:function(){var l="",r;for(r=0;r<360;r+=90)l+='<path d="M0 0C-10 -6-8 -16 0 -11C8 -16 10 -6 0 0Z" transform="rotate('+r+')"'+si("#8bd96b",1.8)+'/>';return '<path d="M0 0Q3 9 9 14" stroke="'+INK+'" stroke-width="2.2" fill="none" stroke-linecap="round"/>'+l;},
+    peluche:function(){return '<circle cx="-10" cy="-10" r="5.5"'+si("#b9835a",2)+'/><circle cx="10" cy="-10" r="5.5"'+si("#b9835a",2)+'/><circle cx="0" cy="-2" r="12"'+si("#b9835a")+'/><ellipse cx="0" cy="3" rx="6" ry="4.6" fill="#f3d3b0" stroke="'+INK+'" stroke-width="1.4"/><ellipse cx="0" cy="1" rx="2" ry="1.4" fill="'+INK+'"/><circle cx="-4.6" cy="-4.6" r="1.4" fill="'+INK+'"/><circle cx="4.6" cy="-4.6" r="1.4" fill="'+INK+'"/><path d="M0 12L-8 18L-8 8ZM0 12L8 18L8 8Z"'+si("#d16fd6",1.8)+'/>';}
+  };
+  function ico(t,px,cl){return '<svg class="mc-ico'+(cl?" "+cl:"")+'" viewBox="-20 -20 40 40" width="'+px+'" height="'+px+'" aria-hidden="true" focusable="false">'+ICO[t]()+'</svg>';}
+  function pot(){return ico("miel",20,"mc-pot");}
+  function icoDeco(k){
+    var im=window.POLLEN&&POLLEN.orig,c;
+    if(k==="lum")c='<path d="M-3 -16H3" stroke="'+INK+'" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="0" cy="-3" rx="9" ry="11"'+si("#f7dc5b")+'/><rect x="-5" y="7" width="10" height="7" rx="1.5"'+si("#cfcabb",2)+'/>';
+    else if(k==="neige")c='<g fill="none" stroke-linecap="round"><path d="'+FLOCON+'" stroke="'+INK+'" stroke-width="6"/><path d="'+FLOCON+'" stroke="#bfe6ff" stroke-width="3"/></g>';
+    else c=im?'<image href="'+im+'" x="-20" y="-15.2" width="40" height="30.4"/>':'<ellipse cx="0" cy="2" rx="9" ry="11"'+si("#f7c531")+'/><path d="M-8 0Q0 4 8 0" stroke="'+INK+'" stroke-width="3" fill="none"/><circle cx="0" cy="-10" r="6.5"'+si("#f7c531")+'/>';
+    return '<svg class="mc-ico" viewBox="-20 -20 40 40" width="22" height="22" aria-hidden="true" focusable="false">'+c+'</svg>';
+  }
   /* ----- état ----- */
   var etat={p:80,j:1,ch:{},de:{},sv:0},jeu=null,timer=0,dernier=0,confirme=0;
   try{
@@ -34,68 +53,118 @@
   function etoiles(){return Math.min(5,Math.floor(etat.sv/25));}
   function slotDe(t){for(var s=0;s<SL.length;s++)if(etat.ch[s]&&etat.ch[s].t===t)return s;return -1;}
   function libre(){for(var s=0;s<SL.length;s++)if(!etat.ch[s])return s;return -1;}
-  /* ----- le sapin de la case 1, relu ----- */
-  function lireSapin(){
-    var S={t:3,e:"vert",p:"miel",s:"etoile",g:false,l:false,lp:"multi",o:[]};
-    try{
-      var a=JSON.parse(localStorage.getItem("abeille-sapin")||"null");
-      if(a&&typeof a==="object"){
-        if(a.t>=2&&a.t<=6)S.t=a.t|0;if(ESS[a.e])S.e=a.e;if(POT[a.p])S.p=a.p;
-        if(SOM[a.s]||a.s==="aucun")S.s=a.s;else if(a.s===false)S.s="aucun";
-        if(a.g===true){S.g=true;if(a.l===true)S.l=true;}if(LED[a.lp])S.lp=a.lp;
-        if(Array.isArray(a.o))a.o.slice(0,40).forEach(function(v){if(v&&(ORN[v.k]||/^boule-/.test(v.k))&&isFinite(v.x)&&isFinite(v.y))S.o.push({k:v.k,x:+v.x,y:+v.y});});
-      }
-    }catch(e){}
-    return S;
-  }
+  /* ----- le sapin de la case 1 : on copie, en lecture seule, les dessins déjà construits par sa page (celui enregistré sur l’appareil) ----- */
   function chemin(i,moitie){
     var base=290-i*34,apex=base-74,w=214-i*30,r=150+w/2,k=4,seg=w/k,n=moitie?k/2:k,x0,x1,j,d="M150 "+apex+"L"+r+" "+(base-6);
     for(j=0;j<n;j++){x0=r-j*seg;x1=r-(j+1)*seg;d+="Q"+((x0+x1)/2)+" "+(base+12)+" "+x1+" "+(base-6);}
     return d+"Z";
   }
-  function sapinSvg(S){
-    var E=ESS[S.e],P=POT[S.p],cols=LED[S.lp],idx=0,i,j,base,y0,hw,sag,x0,x2,cy,n,t,u,x,y,h='<rect x="138" y="292" width="24" height="24" fill="#8a5a38" stroke="#142b05" stroke-width="2.5"/>';
-    for(i=0;i<S.t;i++)h+='<path d="'+chemin(i)+'" fill="'+E[0]+'"/><path d="'+chemin(i,1)+'" fill="'+E[1]+'" opacity=".5"/><path d="'+chemin(i)+'" fill="none" stroke="#142b05" stroke-width="2.5"/>';
-    h+='<path d="M100 320L108 352L192 352L200 320Z" fill="'+P[0]+'" stroke="#142b05" stroke-width="2.5"/><rect x="92" y="306" width="116" height="15" rx="5" fill="'+P[1]+'" stroke="#142b05" stroke-width="2.5"/>';
-    if(S.g)for(i=0;i<S.t;i++){
-      base=290-i*34;y0=base-22;hw=((214-i*30)/2)*((y0-(base-74))/68)*.92;sag=9+hw*.08;x0=150-hw;x2=150+hw;cy=y0+2*sag;n=Math.max(3,Math.round(hw*2/20));
-      for(j=0;j<n;j++){t=(j+.5)/n;u=1-t;x=u*u*x0+2*u*t*150+t*t*x2;y=u*u*y0+2*u*t*cy+t*t*y0;
-        h+='<circle cx="'+x.toFixed(1)+'" cy="'+(y+4).toFixed(1)+'" r="4.4" fill="'+(S.l?cols[idx++%cols.length]:"#cfcabb")+'" stroke="#142b05" stroke-width="1.3"'+(S.l?' class="mc-lamp"':'')+'/>';}
-    }
-    S.o.forEach(function(o){
-      if(/^boule-/.test(o.k))h+='<circle cx="'+o.x+'" cy="'+(o.y+24)+'" r="12" fill="'+(BOULES[o.k.slice(6)]||"#e8352b")+'" stroke="#142b05" stroke-width="2"/>';
-      else h+='<text x="'+o.x+'" y="'+(o.y+30)+'" text-anchor="middle" font-size="26">'+ORN[o.k]+'</text>';
+  function sapinSecours(){
+    var h='<rect x="138" y="292" width="24" height="24"'+si("#8a5a38",2.5)+'/>',i;
+    for(i=0;i<3;i++)h+='<path d="'+chemin(i)+'"'+si("#2e6b4c",2.5)+'/>';
+    return h+'<path d="M100 320L108 352L192 352L200 320Z"'+si("#f7c531",2.5)+'/><rect x="92" y="306" width="116" height="15" rx="5"'+si("#d16fd6",2.5)+'/>';
+  }
+  function sapinCopie(){
+    var ids=["sp-tronc","sp-arbre","sp-pot","sp-cadeaux","sp-guir2","sp-deco","sp-ornements","sp-etoile"],h="",d="",vu=false,df=$("sp-svg")&&$("sp-svg").querySelector("defs");
+    ids.forEach(function(id){
+      var s=$(id),c;if(!s)return;
+      if(s.firstChild)vu=true;
+      c=s.cloneNode(true);
+      [c].concat([].slice.call(c.querySelectorAll("*"))).forEach(function(e){
+        ["id","tabindex","role","aria-label"].forEach(function(a){e.removeAttribute(a);});
+        if(e.classList)["sp-orn","sp-sel","sp-nouv","sp-cad"].forEach(function(k){e.classList.remove(k);});
+      });
+      h+=c.outerHTML;
     });
-    if(S.s!=="aucun")h+='<text x="150" y="'+(290-(S.t-1)*34-74+8)+'" text-anchor="middle" font-size="34">'+SOM[S.s]+'</text>';
+    if(df)[].slice.call(df.children).forEach(function(e){if(e.tagName.toLowerCase()!=="filter")d+=e.outerHTML;});
+    function ren(t){return t.replace(/sp-flou/g,"mc-flou").replace(/sp-i-/g,"mc-i-").replace(/sp-fl-/g,"mc-fl-");}
+    return vu?{h:ren(h),d:ren(d)}:null;
+  }
+  /* ----- le décor : nuit, maisons, lampadaires, neige ----- */
+  function etoile5(cx,cy,R,r){var p=[],i,a,q;for(i=0;i<10;i++){a=-Math.PI/2+i*Math.PI/5;q=i%2?r:R;p.push((cx+q*Math.cos(a)).toFixed(1)+","+(cy+q*Math.sin(a)).toFixed(1));}return p.join(" ");}
+  function ampoule(x,y,i){return '<ellipse class="mc-lamp" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" rx="3" ry="4" fill="'+LEDC[i%5]+'" stroke="'+INK+'" stroke-width="1.2" style="animation-delay:-'+((i%4)*.45).toFixed(2)+'s"/>';}
+  function lampe(x){
+    return '<circle cx="'+x+'" cy="112" r="28" fill="rgba(247,220,91,.15)"/><path d="M'+x+' 120V250" stroke="'+INK+'" stroke-width="8" stroke-linecap="round"/><path d="M'+x+' 120V250" stroke="#4a5b80" stroke-width="3.5" stroke-linecap="round"/>'
+      +'<polygon points="'+(x-11)+',102 '+x+',92 '+(x+11)+',102"'+si("#2b3d66",2.2)+'/><rect x="'+(x-7)+'" y="101" width="14" height="19" rx="3"'+si("#f7dc5b",2.2)+'/>';
+  }
+  function decor(){
+    var h='',i,c,r,x,y,t;
+    [[40,30],[120,70],[200,25],[330,38],[420,22],[500,76],[590,30],[260,14],[160,120],[470,130],[610,100],[30,110]].forEach(function(q){h+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="2" fill="#fff6a8" opacity=".8"/>';});
+    h+='<path d="M557.9 26.1A22 22 0 1 0 576.0 57.1A18 18 0 1 1 557.9 26.1Z"'+si("#f7dc5b",2.5)+'/>';
+    /* maisons de la ville, en silhouette, fenêtres allumées */
+    [[0,62,98],[58,52,80],[106,70,118],[172,56,92],[224,70,104],[290,60,76],[346,70,100],[412,56,88],[464,72,120],[532,50,84],[578,62,106]].forEach(function(m,k){
+      var top=238-m[2],cols=Math.floor((m[1]-12)/18),rows=Math.floor((m[2]-16)/26);
+      h+='<rect x="'+m[0]+'" y="'+top+'" width="'+m[1]+'" height="'+m[2]+'" fill="'+(k%2?"#243a70":"#1b2d5c")+'" stroke="#0d1b38" stroke-width="2.5"/>';
+      h+=k%2?'<polygon points="'+(m[0]-2)+','+top+' '+(m[0]+m[1]/2)+','+(top-14)+' '+(m[0]+m[1]+2)+','+top+'" fill="#16264a" stroke="#0d1b38" stroke-width="2.5" stroke-linejoin="round"/>'
+            :'<polygon points="'+(m[0]-3)+','+top+' '+(m[0]+m[1]/2)+','+(top-26)+' '+(m[0]+m[1]+3)+','+top+'" fill="#16264a" stroke="#0d1b38" stroke-width="2.5" stroke-linejoin="round"/>';
+      for(r=0;r<rows;r++)for(c=0;c<cols;c++)h+='<rect x="'+(m[0]+10+c*18)+'" y="'+(top+12+r*26)+'" width="9" height="13" fill="'+(((m[0]+c*7+r*3)%3)?"#f7c531":"#2f4a82")+'" stroke="#0d1b38" stroke-width="1.4"/>';
+    });
+    h+=lampe(16)+lampe(624);
+    /* la neige au sol */
+    h+='<path d="M0 238Q90 226 180 236T360 234T540 236T640 230V380H0Z" fill="#f4f8ff" stroke="'+INK+'" stroke-width="2.5"/><path d="M0 306Q160 292 320 304T640 300V380H0Z" fill="#e3edfa"/>';
+    if(etat.de.lum){
+      h+='<path d="M16 112Q320 196 624 112" fill="none" stroke="#fff6a8" stroke-width="1.5" opacity=".6"/>';
+      for(i=0;i<17;i++){t=i/16;x=16+608*t;y=112+168*t*(1-t);h+=ampoule(x,y+5,i);}
+    }
     return h;
   }
-  /* ----- la scène ----- */
-  function chalet(s){
-    var c=etat.ch[s],C=CH[c.t],p=SL[s];
-    return '<g class="mc-ch" data-s="'+s+'" tabindex="0" role="button" aria-label="Chalet '+(s+1)+' : '+C.n+', niveau '+c.n+'. Servir un visiteur." transform="translate('+p[0]+' '+p[1]+')">'
-      +'<rect x="-34" y="-46" width="68" height="46" fill="#8a5a38" stroke="#142b05" stroke-width="2.5"/><rect x="-27" y="-40" width="54" height="24" rx="2" fill="#fff6a8" stroke="#142b05" stroke-width="2"/>'
-      +'<rect x="-34" y="-16" width="68" height="7" fill="#6b4328" stroke="#142b05" stroke-width="2"/><text y="-21" text-anchor="middle" font-size="19">'+C.e+'</text>'
-      +'<polygon points="-42,-46 0,-78 42,-46" fill="'+TOITS[c.r]+'" stroke="#142b05" stroke-width="2.5" stroke-linejoin="round"/>'
-      +'<text y="-54" text-anchor="middle" font-size="11" fill="#fff6a8">'+"★".repeat(c.n)+'</text>'
-      +'<circle cx="-34" cy="-46" r="9" fill="#fffdf3" stroke="#142b05" stroke-width="2"/><text x="-34" y="-42" text-anchor="middle" font-size="11" font-weight="700" fill="#142b05">'+(s+1)+'</text></g>';
+  function barrique(x,y){
+    return '<g transform="translate('+x+' '+y+')" aria-hidden="true"><path d="M-11 -26Q-15 -13 -11 0H11Q15 -13 11 -26Z"'+si("#b9835a",2.2)+'/><path d="M-13 -18H13M-13 -8H13" stroke="'+INK+'" stroke-width="2.2"/><ellipse cx="0" cy="-26" rx="11" ry="3.5"'+si("#8a5a38",2)+'/></g>';
   }
-  function vide(s){var p=SL[s];return '<g transform="translate('+p[0]+' '+p[1]+')" aria-hidden="true"><rect x="-34" y="-46" width="68" height="46" rx="6" fill="none" stroke="#bfd0ea" stroke-width="2" stroke-dasharray="5 5" opacity=".6"/><text y="-17" text-anchor="middle" font-size="22" fill="#bfd0ea" opacity=".7">＋</text></g>';}
+  /* ----- les chalets ----- */
+  function chalet(s){
+    var c=etat.ch[s],C=CH[c.t],p=SL[s],rt=TOITS[c.r],i,x,h;
+    h='<g class="mc-ch" data-s="'+s+'" tabindex="0" role="button" aria-label="Chalet '+(s+1)+' : '+C.n+', niveau '+c.n+'. Servir un visiteur." transform="translate('+p[0]+' '+p[1]+') scale('+p[2]+')">'
+      +'<ellipse cx="0" cy="2" rx="54" ry="6" fill="#dbe6f5"/>'
+      +'<rect x="-40" y="-66" width="80" height="66"'+si("#b9835a",2.5)+'/>'
+      +'<rect x="-30" y="-58" width="60" height="38" fill="#fff6a8" stroke="'+INK+'" stroke-width="2"/>'
+      /* vendeur au bonnet de Noël */
+      +'<path d="M-9 -20Q-9 -34 0 -34Q9 -34 9 -20Z"'+si(VENDEURS[ORD.indexOf(c.t)%VENDEURS.length],2)+'/><circle cx="0" cy="-40" r="6.5"'+si("#f3c9a0",2)+'/>'
+      +'<path d="M-7 -42Q-5 -53 5 -51Q8 -46 7 -42Z"'+si("#e8352b",1.6)+'/><rect x="-8" y="-43" width="16" height="4" rx="2"'+si("#f3f4e7",1.4)+'/><circle cx="5" cy="-52" r="2.6"'+si("#f3f4e7",1.3)+'/>'
+      +'<circle cx="-2.4" cy="-38.5" r=".9" fill="'+INK+'"/><circle cx="2.4" cy="-38.5" r=".9" fill="'+INK+'"/>'
+      /* produits sur le comptoir */
+      +'<g transform="translate(-20 -30) scale(.52)">'+ICO[c.t]()+'</g><g transform="translate(20 -30) scale(.52)">'+ICO[c.t]()+'</g>'
+      +'<rect x="-42" y="-22" width="84" height="22"'+si("#8a5a38",2.2)+'/><path d="M-21 -22V0M21 -22V0" stroke="#6b4328" stroke-width="1.4"/>'
+      +'<circle cx="0" cy="-11" r="8"'+si("#fffdf3",2)+'/><text x="0" y="-7" text-anchor="middle" font-size="11" font-weight="700" fill="'+INK+'">'+(s+1)+'</text>';
+    /* auvent rayé */
+    for(i=0;i<7;i++){x=-42+i*12;h+='<path d="M'+x+' -64H'+(x+12)+'V-56Q'+(x+6)+' -49 '+x+' -56Z"'+si(i%2?"#fffdf3":rt,1.8)+'/>';}
+    /* toit, couvert de neige */
+    h+='<polygon points="-52,-62 0,-100 52,-62"'+si(rt,2.5)+'/>'
+      +'<path d="M-47 -65L0 -97L47 -65" fill="none" stroke="'+INK+'" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M-47 -65L0 -97L47 -65" fill="none" stroke="#f4f8ff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>';
+    for(i=0;i<c.n;i++)h+='<polygon points="'+etoile5((i-(c.n-1)/2)*14,-74,6,2.8)+'"'+si("#f7c531",1.5)+'/>';
+    if(etat.de.lum)for(i=0;i<9;i++){x=-44+i*11;h+=ampoule(x,-97+.68*Math.abs(x)+10,i);}
+    return h+'</g>';
+  }
+  function vide(s){
+    var p=SL[s];
+    return '<g transform="translate('+p[0]+' '+p[1]+') scale('+p[2]+')" aria-hidden="true" opacity=".8"><path d="M-48 -62L0 -98L48 -62V0H-48Z" fill="rgba(191,208,234,.08)" stroke="#bfd0ea" stroke-width="2.5" stroke-dasharray="6 5" stroke-linejoin="round"/><path d="M0 -50V-26M-12 -38H12" stroke="#bfd0ea" stroke-width="3.5" stroke-linecap="round"/></g>';
+  }
   function scene(){
-    var h='<ellipse cx="260" cy="340" rx="290" ry="62" fill="#f4f8ff"/>',i,p,im=window.POLLEN&&POLLEN.orig;
-    [[40,30],[120,60],[200,25],[330,40],[420,20],[490,70],[260,12]].forEach(function(q){h+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="2" fill="#fff6a8" opacity=".8"/>';});
-    [0,3,1,4,2,5].forEach(function(s){h+=etat.ch[s]?chalet(s):vide(s);});
-    h+='<g aria-hidden="true" transform="translate(260 262) scale(.55) translate(-150 -352)">'+sapinSvg(lireSapin())+'</g>';
-    if(etat.de.lum){h+='<path d="M10 90Q260 150 510 90" fill="none" stroke="#fff6a8" stroke-width="1.5" opacity=".6" aria-hidden="true"/>';
-      for(i=0;i<15;i++){p=i/14;h+='<circle class="mc-lamp" cx="'+(10+500*p).toFixed(1)+'" cy="'+(90+60*p*(1-p)*2+2).toFixed(1)+'" r="4.5" fill="'+LED.multi[i%5]+'" style="animation-delay:-'+((i%4)*.45).toFixed(2)+'s"/>';}}
-    if(etat.de.neige)for(i=0;i<30;i++)h+='<circle class="sp-flo" cx="'+((i*89)%520+4)+'" cy="0" r="'+(1.5+(i%3)*.8).toFixed(1)+'" fill="#fff" style="animation-duration:'+(6+(i%5)*1.8).toFixed(1)+'s;animation-delay:-'+((i*1.3)%9).toFixed(1)+'s;transform:translateY('+((i*83)%340)+'px)"/>';
-    if(etat.de.bzzz&&im)h+='<image class="mc-bzzz" href="'+im+'" x="400" y="40" width="46" height="35"/>';
+    var h=decor(),i,x,y,t,im=window.POLLEN&&POLLEN.orig,sap=sapinCopie(),d='<filter id="mc-flou" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3.2"/></filter>';
+    [2,5,1,4].forEach(function(s){h+=etat.ch[s]?chalet(s):vide(s);});
+    h+=barrique(230,340);
+    if(sap){d+=sap.d;h+='<g aria-hidden="true" transform="translate(320 340) scale(.72) translate(-150 -352)">'+sap.h+'</g>';}
+    else h+='<g aria-hidden="true" transform="translate(320 340) scale(.72) translate(-150 -352)">'+sapinSecours()+'</g>';
+    [0,3].forEach(function(s){h+=etat.ch[s]?chalet(s):vide(s);});
+    if(etat.de.neige)for(i=0;i<34;i++)h+='<circle class="sp-flo" cx="'+((i*89)%640+4)+'" cy="0" r="'+(1.5+(i%3)*.8).toFixed(1)+'" fill="#fff" stroke="rgba(90,140,200,.6)" stroke-width=".8" style="animation-duration:'+(6+(i%5)*1.8).toFixed(1)+'s;animation-delay:-'+((i*1.3)%9).toFixed(1)+'s;transform:translateY('+((i*83)%380)+'px)"/>';
+    if(etat.de.bzzz&&im)h+='<image class="mc-bzzz" href="'+im+'" x="470" y="60" width="46" height="35"/>';
+    $("mc-defs").innerHTML=d;
     $("mc-fixe").innerHTML=h;
     SV.setAttribute("aria-label","Marché de Noël : "+Object.keys(etat.ch).length+" chalet(s) autour du sapin");
   }
+  function personne(G,k){
+    return '<g transform="scale('+k+')"><rect x="-7" y="-10" width="5.5" height="10" rx="1.5"'+si("#2b2416",1.6)+'/><rect x="1.5" y="-10" width="5.5" height="10" rx="1.5"'+si("#2b2416",1.6)+'/>'
+      +'<path d="M-10 -9Q-12 -30 0 -32Q12 -30 10 -9Z"'+si(G.c)+'/><rect x="-7" y="-33" width="14" height="5" rx="2.5"'+si(G.h,1.6)+'/>'
+      +'<circle cx="0" cy="-40" r="7"'+si(G.s)+'/><path d="M-7.5 -42Q-7 -53 0 -53Q7 -53 7.5 -42Z"'+si(G.h,2)+'/><circle cx="0" cy="-54" r="2.8"'+si("#f3f4e7",1.5)+'/>'
+      +'<circle cx="-2.4" cy="-39.5" r=".9" fill="'+INK+'"/><circle cx="2.4" cy="-39.5" r=".9" fill="'+INK+'"/></g>';
+  }
   function visiteurs(){
     $("mc-vis").innerHTML=jeu?jeu.vis.map(function(v){
-      var f=Math.max(0,v.reste/v.total);
-      return '<g transform="translate('+VX[v.pos]+' 322)"><text text-anchor="middle" font-size="26">'+v.g+'</text><rect x="-17" y="-56" width="34" height="24" rx="8" fill="#fffdf3" stroke="#142b05" stroke-width="2"/><text text-anchor="middle" y="-39" font-size="16">'+CH[v.w].e+'</text><rect x="-15" y="-28" width="30" height="4" rx="2" fill="rgba(0,0,0,.3)"/><rect x="-15" y="-28" width="'+(30*f).toFixed(1)+'" height="4" rx="2" fill="'+(f>.5?"#8bd96b":f>.25?"#f7c531":"#e8523f")+'"/></g>';
+      var f=Math.max(0,v.reste/v.total),k=(v.g===3||v.g===7)?.82:1;
+      return '<g transform="translate('+VX[v.pos]+' 372)">'+personne(GENS[v.g],k)
+        +'<path d="M-4 -64H4L0 -58Z"'+si("#fffdf3",2)+'/><rect x="-18" y="-92" width="36" height="29" rx="9"'+si("#fffdf3",2)+'/><path d="M-3 -64.5H3" stroke="#fffdf3" stroke-width="3"/>'
+        +'<g transform="translate(0 -78) scale(.62)">'+ICO[v.w]()+'</g>'
+        +'<rect x="-15" y="-101" width="30" height="4" rx="2" fill="rgba(0,0,0,.3)"/><rect x="-15" y="-101" width="'+(30*f).toFixed(1)+'" height="4" rx="2" fill="'+(f>.5?"#8bd96b":f>.25?"#f7c531":"#e8523f")+'"/></g>';
     }).join(""):"";
   }
   /* ----- panneau ----- */
@@ -109,13 +178,13 @@
     var run=!!jeu,h="",l=libre();
     ORD.forEach(function(t){
       var s=slotDe(t),c=s>=0?etat.ch[s]:null,pr;
-      if(!c)h+='<div class="mc-rang"><span>'+CH[t].e+" "+CH[t].n+'</span><button type="button" class="sd-btn" data-a="b" data-t="'+t+'"'+(run||l<0||etat.p<PRIX?" disabled":"")+'>Construire · '+PRIX+' 🍯</button></div>';
+      if(!c)h+='<div class="mc-rang"><span>'+ico(t,28)+" "+CH[t].n+'</span><button type="button" class="sd-btn" data-a="b" data-t="'+t+'"'+(run||l<0||etat.p<PRIX?" disabled":"")+'>Construire · '+PRIX+" "+pot()+'</button></div>';
       else{pr=c.n<3?20+c.n*20:0;
-        h+='<div class="mc-rang"><span>'+CH[t].e+" "+CH[t].n+" · n°"+(s+1)+" · "+"★".repeat(c.n)+'</span><button type="button" class="sd-btn" data-a="u" data-s="'+s+'"'+(run||!pr||etat.p<pr?" disabled":"")+'>'+(pr?"Améliorer · "+pr+" 🍯":"Niveau max")+'</button><button type="button" class="sd-btn" data-a="r" data-s="'+s+'"'+(run?" disabled":"")+' aria-label="Changer la couleur du toit du chalet '+(s+1)+'">Toit</button></div>';}
+        h+='<div class="mc-rang"><span>'+ico(t,28)+" "+CH[t].n+" · n°"+(s+1)+" · "+"★".repeat(c.n)+'</span><button type="button" class="sd-btn" data-a="u" data-s="'+s+'"'+(run||!pr||etat.p<pr?" disabled":"")+'>'+(pr?"Améliorer · "+pr+" "+pot():"Niveau max")+'</button><button type="button" class="sd-btn" data-a="r" data-s="'+s+'"'+(run?" disabled":"")+' aria-label="Changer la couleur du toit du chalet '+(s+1)+'">Toit</button></div>';}
     });
     $("mc-chalets").innerHTML=h;h="";
     Object.keys(DECO).forEach(function(k){var d=DECO[k],on=!!etat.de[k];
-      h+='<button type="button" class="sd-btn" data-a="d" data-k="'+k+'" aria-pressed="'+(on?"true":"false")+'"'+(on||run||etat.p<d.p?" disabled":"")+'>'+d.e+" "+d.n+(on?" ✓":" · "+d.p+" 🍯")+'</button>';});
+      h+='<button type="button" class="sd-btn" data-a="d" data-k="'+k+'" aria-pressed="'+(on?"true":"false")+'"'+(on||run||etat.p<d.p?" disabled":"")+'>'+icoDeco(k)+" "+d.n+(on?" ✓":" · "+d.p+" "+pot())+'</button>';});
     $("mc-deco").innerHTML=h;scores();
   }
   function refaire(){scene();panneau();visiteurs();}
@@ -127,7 +196,7 @@
     ORD.forEach(function(t){var k=slotDe(t)>=0?3:1;while(k--)pool.push(t);});
     w=pool[Math.floor(Math.random()*pool.length)];
     t=9000*(etat.de.lum?1.3:1)*(.85+Math.random()*.3);
-    jeu.vis.push({pos:libres[Math.floor(Math.random()*libres.length)],w:w,g:GENS[Math.floor(Math.random()*GENS.length)],reste:t,total:t});
+    jeu.vis.push({pos:libres[Math.floor(Math.random()*libres.length)],w:w,g:Math.floor(Math.random()*GENS.length),reste:t,total:t});
   }
   function servir(s,auto){
     var c=etat.ch[s],cible=null,g;
@@ -136,7 +205,7 @@
     if(!cible){if(!auto)msg("Personne ne demande « "+CH[c.t].n+" » pour l’instant.");return false;}
     g=5+3*c.n+(etat.de.neige?1:0)+(!auto&&cible.reste>cible.total*.5?2:0);
     jeu.vis.splice(jeu.vis.indexOf(cible),1);jeu.serv++;jeu.gain+=g;etat.p+=g;sauver();
-    msg((auto?"Bzzz a servi un visiteur : +":"Servi ! +")+g+" 🍯");scores();visiteurs();return true;
+    msg((auto?"Bzzz a servi un visiteur : +":"Servi ! +")+g+(g>1?" pots":" pot"));scores();visiteurs();return true;
   }
   function aider(){
     var l=jeu.vis.slice().sort(function(a,b){return a.reste-b.reste;}),i,s;
@@ -157,7 +226,7 @@
     var b=jeu,avant=etoiles();
     clearInterval(timer);timer=0;jeu=null;
     etat.sv+=b.serv;etat.j++;sauver();
-    msg("Jour "+(etat.j-1)+" terminé : "+b.serv+" visiteur"+(b.serv>1?"s":"")+" servi"+(b.serv>1?"s":"")+", "+b.manq+" reparti"+(b.manq>1?"s":"")+" déçu"+(b.manq>1?"s":"")+", +"+b.gain+" 🍯."+(etoiles()>avant?" Une étoile de plus pour ton marché !":"")+" Construis, améliore ou décore, puis rouvre.");
+    msg("Jour "+(etat.j-1)+" terminé : "+b.serv+" visiteur"+(b.serv>1?"s":"")+" servi"+(b.serv>1?"s":"")+", "+b.manq+" reparti"+(b.manq>1?"s":"")+" déçu"+(b.manq>1?"s":"")+", +"+b.gain+(b.gain>1?" pots.":" pot.")+(etoiles()>avant?" Une étoile de plus pour ton marché !":"")+" Construis, améliore ou décore, puis rouvre.");
     if(etoiles()>avant&&window.abeilleReussite)abeilleReussite();
     refaire();
   }
@@ -215,6 +284,7 @@
   }
   window.addEventListener("hashchange",entrer);
   document.addEventListener("visibilitychange",function(){if(document.hidden)pause();else if(actif())reprendre();});
-  SV.innerHTML='<g id="mc-fixe"></g><g id="mc-vis" pointer-events="none" aria-hidden="true"></g>';
+  SV.setAttribute("viewBox","0 0 640 380");SV.style.setProperty("--ink",INK);
+  SV.innerHTML='<defs id="mc-defs"></defs><g id="mc-fixe"></g><g id="mc-vis" pointer-events="none" aria-hidden="true"></g>';
   refaire();entrer();
 })();
