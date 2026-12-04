@@ -6,6 +6,40 @@
 (function(){
   var sec=document.getElementById("marche");if(!sec)return;
   var $=function(i){return document.getElementById(i);},CLE="abeille-marche",SV=$("mc-svg"),NS="http://www.w3.org/2000/svg";
+  /* ----- panneau à onglets (même principe que le sapin de la case 1) ----- */
+  (function(){
+    var pan=sec.querySelector(".mc-panneau");if(!pan)return;
+    pan.innerHTML='<div class="mc-panneau-in">'
+      +'<div class="jeu-score" role="group" aria-label="Ton marché"><span>Pots <b id="mc-pots">80</b></span><span>Jour <b id="mc-jour">1</b></span><span>Étoiles <b id="mc-etoiles">☆☆☆☆☆</b></span></div>'
+      +'<div class="mc-haut"><button type="button" class="sn-btn" id="mc-go">Ouvrir le marché</button><div class="jeu-score" role="group" aria-label="Journée en cours"><span>Temps <b id="mc-temps">–</b></span><span>Servis <b id="mc-servis">–</b></span></div></div>'
+      +'<p class="sp-phrase" id="mc-msg" aria-live="polite"></p>'
+      +'<div class="sp-onglets" role="tablist" aria-label="Catégories du marché">'
+      +'<button type="button" role="tab" class="sp-onglet" id="mc-t-chalets" aria-controls="mc-v-chalets" aria-selected="true">Chalets</button>'
+      +'<button type="button" role="tab" class="sp-onglet" id="mc-t-deco" aria-controls="mc-v-deco" aria-selected="false" tabindex="-1">Décos</button>'
+      +'<button type="button" role="tab" class="sp-onglet" id="mc-t-regles" aria-controls="mc-v-regles" aria-selected="false" tabindex="-1">Règles</button></div>'
+      +'<div class="sp-vues">'
+      +'<div class="sp-vue" role="tabpanel" id="mc-v-chalets" aria-labelledby="mc-t-chalets"><div id="mc-chalets"></div></div>'
+      +'<div class="sp-vue" role="tabpanel" id="mc-v-deco" aria-labelledby="mc-t-deco" hidden><div class="sp-ligne" id="mc-deco"></div></div>'
+      +'<div class="sp-vue" role="tabpanel" id="mc-v-regles" aria-labelledby="mc-t-regles" hidden><p class="sn-aide">Ouvre le marché pendant 40 secondes : les visiteurs demandent un produit, touche le bon chalet (ou la touche 1 à 6 de ton clavier) avant qu’ils ne s’impatientent. Plus ton chalet est amélioré, plus il rapporte. Ton sapin de la case 1 trône au milieu de la place.</p><div class="sp-bas"><button type="button" class="sd-btn" id="mc-recom">Recommencer</button></div></div>'
+      +'</div></div>';
+    var TAB=["chalets","deco","regles"];
+    function onglet(n,focus){
+      TAB.forEach(function(k){
+        var t=$("mc-t-"+k),v=$("mc-v-"+k),on=k===n;
+        t.setAttribute("aria-selected",on?"true":"false");t.setAttribute("tabindex",on?"0":"-1");v.hidden=!on;
+      });
+      if(focus)$("mc-t-"+n).focus();
+    }
+    TAB.forEach(function(k,i){
+      var t=$("mc-t-"+k);
+      t.addEventListener("click",function(){onglet(k,false);});
+      t.addEventListener("keydown",function(e){
+        var j=e.key==="ArrowRight"?(i+1)%TAB.length:e.key==="ArrowLeft"?(i+TAB.length-1)%TAB.length:e.key==="Home"?0:e.key==="End"?TAB.length-1:-1;
+        if(j<0)return;
+        e.preventDefault();onglet(TAB[j],true);
+      });
+    });
+  })();
   /* ----- données (modifiables ici) ----- */
   var INK="#142b05";
   var CH={miel:{n:"Miel & Cire"},choco:{n:"Chocolat chaud"},basque:{n:"Gâteau basque"},marron:{n:"Marrons grillés"},trefle:{n:"Trèfle d’Irlande"},peluche:{n:"Peluches"}},ORD=Object.keys(CH);
@@ -180,7 +214,7 @@
       var s=slotDe(t),c=s>=0?etat.ch[s]:null,pr;
       if(!c)h+='<div class="mc-rang"><span>'+ico(t,28)+" "+CH[t].n+'</span><button type="button" class="sd-btn" data-a="b" data-t="'+t+'"'+(run||l<0||etat.p<PRIX?" disabled":"")+'>Construire · '+PRIX+" "+pot()+'</button></div>';
       else{pr=c.n<3?20+c.n*20:0;
-        h+='<div class="mc-rang"><span>'+ico(t,28)+" "+CH[t].n+" · n°"+(s+1)+" · "+"★".repeat(c.n)+'</span><button type="button" class="sd-btn" data-a="u" data-s="'+s+'"'+(run||!pr||etat.p<pr?" disabled":"")+'>'+(pr?"Améliorer · "+pr+" "+pot():"Niveau max")+'</button><button type="button" class="sd-btn" data-a="r" data-s="'+s+'"'+(run?" disabled":"")+' aria-label="Changer la couleur du toit du chalet '+(s+1)+'">Toit</button></div>';}
+        h+='<div class="mc-rang mc-b"><span>'+ico(t,28)+" "+CH[t].n+" · n°"+(s+1)+" · "+"★".repeat(c.n)+'</span><button type="button" class="sd-btn" data-a="u" data-s="'+s+'"'+(run||!pr||etat.p<pr?" disabled":"")+'>'+(pr?"Améliorer · "+pr+" "+pot():"Niveau max")+'</button><button type="button" class="sd-btn" data-a="r" data-s="'+s+'"'+(run?" disabled":"")+' aria-label="Changer la couleur du toit du chalet '+(s+1)+'">Toit</button></div>';}
     });
     $("mc-chalets").innerHTML=h;h="";
     Object.keys(DECO).forEach(function(k){var d=DECO[k],on=!!etat.de[k];
