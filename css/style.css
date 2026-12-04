@@ -741,5 +741,7 @@ nav a .pastille,.menu-liste a .pastille{margin-left:.5rem}
   .mc-cols{position:relative;left:50%;transform:translateX(-50%);width:min(calc(100vw - 3rem),90rem);flex-direction:row;align-items:stretch;gap:2rem}
   .mc-scene{flex:1 1 0;width:auto;align-self:flex-start;max-width:calc((100vh - 9rem)*1.684);max-width:calc((100svh - 9rem)*1.684)}
   .mc-panneau{flex:none;position:relative;align-self:stretch;width:24rem}
-  .mc-panneau-in{position:absolute;inset:0;box-sizing:border-box}
+  /* l’en-tête du panneau prend presque toute la hauteur de la scène : le panneau grandit selon son contenu (la page défile) et les onglets gardent leur taille */
+  .mc-panneau-in{box-sizing:border-box}
+  .mc-panneau-in>.sp-vues{flex:none;min-height:auto;overflow:visible}
 }
