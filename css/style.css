@@ -709,12 +709,16 @@ nav a .pastille,.menu-liste a .pastille{margin-left:.5rem}
 
 /* ===== Case 5 de l’Avent : le marché de Noël (réutilise .sp-phrase, .sp-ligne, .sp-opt, .sp-bas et les flocons .sp-flo de la case 1) ===== */
 .mc-cols{display:flex;flex-direction:column;gap:1.25rem;margin-top:1.25rem}
-.mc-scene{position:relative;width:min(100%,40rem);aspect-ratio:520/340;border:2px solid var(--line);border-radius:1.25rem;overflow:hidden;background:linear-gradient(#0d1b38,#223763)}
+.mc-scene{position:relative;width:min(100%,40rem);aspect-ratio:640/380;border:2px solid var(--line);border-radius:1.25rem;overflow:hidden;background:linear-gradient(#0d1b38,#223763)}
 .mc-scene svg{display:block;width:100%;height:100%}
 .mc-panneau{display:flex;flex-direction:column;gap:.5rem;width:min(100%,34rem);padding:.9rem;border:2px solid var(--line);border-radius:1.25rem}
 .mc-panneau .jeu-score{width:auto;margin-top:0}
 .mc-panneau .sp-phrase{margin-top:.25rem}
 .mc-ch{cursor:pointer}
+.mc-ico{display:inline-block;flex:none;vertical-align:-.5em}
+.mc-pot{vertical-align:-.4em}
+.mc-rang .sd-btn,#mc-deco .sd-btn{display:inline-flex;align-items:center;justify-content:center;gap:.35rem}
+.mc-rang>span{display:flex;align-items:center;gap:.35rem}
 .mc-ch:focus-visible{outline:3px solid var(--barbie);outline-offset:3px}
 .mc-rang{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin-top:.5rem}
 .mc-rang>span{flex:1 1 100%;font-family:Poppins,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:.9rem;color:var(--sapin)}
@@ -727,6 +731,6 @@ nav a .pastille,.menu-liste a .pastille{margin-left:.5rem}
 @media (prefers-reduced-motion:reduce){.mc-lamp,.mc-bzzz,#mc-svg .sp-flo{animation:none}}
 @media (min-width:62rem){
   .mc-cols{position:relative;left:50%;transform:translateX(-50%);width:min(calc(100vw - 3rem),90rem);flex-direction:row;align-items:flex-start;gap:2rem}
-  .mc-scene{flex:1 1 0;width:auto;max-width:calc((100vh - 9rem)*1.53);max-width:calc((100svh - 9rem)*1.53)}
+  .mc-scene{flex:1 1 0;width:auto;max-width:calc((100vh - 9rem)*1.684);max-width:calc((100svh - 9rem)*1.684)}
   .mc-panneau{flex:none;width:24rem}
 }
