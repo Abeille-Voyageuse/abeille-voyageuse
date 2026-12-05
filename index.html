@@ -974,6 +974,65 @@
     <p class="suite"><a class="back" href="#a-venir">← Retour au calendrier</a></p>
   </section>
 
+  <section id="yahtzee" class="page jeu">
+    <p><a class="back" href="#a-venir">← Avent</a></p>
+    <h2>Yahtzee contre Bzzz</h2>
+    <div class="yz-intro">
+      <p>Bzzz a déniché cinq dés au fond de la ruche, et il a très envie de jouer avec toi. Il t’a prévenue : il joue sérieusement.</p>
+      <p>Cinq dés, trois lancers par tour, treize cases à remplir. Celui qui totalise le plus de points à la fin gagne. Si tu bats Bzzz, une surprise t’attend.</p>
+    </div>
+    <details class="yz-regles">
+      <summary>Les règles, en bref</summary>
+      <ul>
+        <li>À ton tour, tu lances les cinq dés. Tu peux en garder certains (touche-les) et relancer les autres, deux fois au maximum.</li>
+        <li>Ensuite, tu dois inscrire ton résultat dans une case libre de ta colonne, même si elle vaut zéro. Chaque case ne sert qu’une fois.</li>
+        <li><b>Haut de la feuille</b> : As, Deux… Six comptent la somme des dés de cette valeur. Avec 63 points ou plus en haut, tu gagnes un bonus de 35.</li>
+        <li><b>Bas de la feuille</b> : brelan et carré (somme des dés), full 25, petite suite 30, grande suite 40, Yahtzee (cinq dés identiques) 50, chance (somme des dés).</li>
+        <li><b>Yahtzee bonus</b> : un nouveau Yahtzee alors que la case Yahtzee contient 50 rapporte 100 points de plus. Règle du joker : tu dois alors remplir la case du haut correspondante si elle est libre ; sinon une case du bas (le full et les suites valent leur total) ; sinon une case du haut à zéro.</li>
+        <li>Au clavier : les touches 1 à 5 gardent ou libèrent un dé, la touche R lance les dés.</li>
+      </ul>
+    </details>
+    <div id="yz-surprise-haut"></div>
+    <div class="yz-accueil" id="yz-accueil">
+      <p class="sn-titre">Prête à défier Bzzz ?</p>
+      <p class="sn-texte">Une partie dure une dizaine de minutes. Tu peux la quitter : elle sera là à ton retour.</p>
+      <button type="button" class="sn-btn" id="yz-commencer">Commencer la partie</button>
+    </div>
+    <div class="yz-fin" id="yz-fin" role="region" aria-labelledby="yz-fin-titre" hidden>
+      <h3 id="yz-fin-titre"></h3>
+      <p class="yz-fin-scores" id="yz-fin-scores"></p>
+      <div id="yz-fin-texte"></div>
+      <div id="yz-fin-surprise"></div>
+      <button type="button" class="sn-btn" id="yz-rejouer">Rejouer</button>
+    </div>
+    <div class="yz-cols" id="yz-jeu" hidden>
+      <div class="yz-table-jeu">
+        <div class="yz-bzzz">
+          <img class="yz-abeille" id="yz-abeille" alt="" width="360" height="274">
+          <p class="msg yz-parole"><span class="n bzz">BZZZ</span> : <span id="yz-texte" role="status" aria-live="polite"></span></p>
+        </div>
+        <p class="yz-tour" id="yz-tour"></p>
+        <div class="yz-des" id="yz-des" role="group" aria-label="Les cinq dés"></div>
+        <div class="yz-actions-jeu">
+          <button type="button" class="sn-btn" id="yz-lancer">Lancer les dés</button>
+        </div>
+        <div class="sd-actions yz-secondaires">
+          <button type="button" class="sd-btn" id="yz-vite" aria-pressed="false">Accélérer Bzzz</button>
+          <button type="button" class="sd-btn" id="yz-nouveau">Recommencer</button>
+        </div>
+      </div>
+      <div class="yz-feuille">
+        <table class="yz-table">
+          <caption class="case-vh">Feuille de score : la colonne d’Inès et celle de Bzzz</caption>
+          <thead><tr><th scope="col">Case</th><th scope="col">Inès</th><th scope="col">Bzzz</th></tr></thead>
+          <tbody id="yz-corps"></tbody>
+        </table>
+      </div>
+    </div>
+    <p class="jeu-score yz-bilan" id="yz-bilan" hidden></p>
+    <p class="suite"><a class="back" href="#a-venir">← Retour au calendrier</a></p>
+  </section>
+
   <section id="a-venir" class="page">
     <h2>Avent</h2>
     <p>Quelque chose se prépare ici. Bzzz a glissé une énigme pour toi.</p>
@@ -1025,6 +1084,7 @@
 <script src="js/calendrier/calendrier-pensees-questions.js" defer></script>
 <script src="js/calendrier/calendrier-livre-audio.js" defer></script>
 <script src="js/calendrier/calendrier-marche.js" defer></script>
+<script src="js/calendrier/calendrier-yahtzee.js" defer></script>
 <script src="js/nettoyage-ancienne-pwa.js" defer></script>
 </body>
 </html>
