@@ -962,19 +962,14 @@
     <p><a class="back" href="#a-venir">← Avent</a></p>
     <h2>Le marché de Noël d’Ines</h2>
     <div class="mc-cols">
-      <div class="mc-scene">
-        <svg id="mc-svg" viewBox="0 0 520 340" preserveAspectRatio="xMidYMid slice" role="group" aria-label="Marché de Noël" focusable="false"></svg>
+      <div class="mc-scene-col">
+        <div class="mc-nav" id="mc-nav" role="group" aria-label="Places du marché"></div>
+        <div class="mc-scene">
+          <svg id="mc-svg" viewBox="0 0 640 380" preserveAspectRatio="xMidYMid slice" role="group" aria-label="Marché de Noël" focusable="false"></svg>
+        </div>
+        <div class="mc-hud" id="mc-hud"></div>
       </div>
-      <div class="mc-panneau">
-        <div class="jeu-score" role="group" aria-label="Ton marché"><span>Pots <b id="mc-pots">80</b></span><span>Jour <b id="mc-jour">1</b></span><span>Étoiles <b id="mc-etoiles">☆☆☆☆☆</b></span></div>
-        <div class="jeu-score" role="group" aria-label="Journée en cours"><span>Temps <b id="mc-temps">–</b></span><span>Servis <b id="mc-servis">–</b></span></div>
-        <p class="sp-phrase" id="mc-msg" aria-live="polite"></p>
-        <div class="sp-ligne"><button type="button" class="sn-btn" id="mc-go">Ouvrir le marché</button></div>
-        <fieldset class="sp-opt"><legend>Chalets (6 emplacements)</legend><div id="mc-chalets"></div></fieldset>
-        <fieldset class="sp-opt"><legend>Décorations</legend><div class="sp-ligne" id="mc-deco"></div></fieldset>
-        <p class="sn-aide">Ouvre le marché pendant 40 secondes : les visiteurs demandent un produit, touche le bon chalet (ou la touche 1 à 6 de ton clavier) avant qu’ils ne s’impatientent. Plus ton chalet est amélioré, plus il rapporte. Ton sapin de la case 1 trône au milieu de la place.</p>
-        <div class="sp-bas"><button type="button" class="sd-btn" id="mc-recom">Recommencer</button></div>
-      </div>
+      <div class="mc-panneau"></div>
     </div>
     <p class="suite"><a class="back" href="#a-venir">← Retour au calendrier</a></p>
   </section>
