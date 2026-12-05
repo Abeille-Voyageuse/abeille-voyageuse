@@ -850,7 +850,8 @@ nav a .pastille,.menu-liste a .pastille{margin-left:.5rem}
 .yz-actions-jeu .sn-btn{width:100%}
 .yz-actions-jeu .sn-btn:disabled{opacity:.55;cursor:default}
 .yz-actions-jeu[hidden],.yz-actions-jeu .sn-btn[hidden]{display:none}
-.yz-secondaires{width:100%}
+.yz-secondaires{width:100%;flex-wrap:wrap}
+.yz-secondaires .sd-btn{flex:1 1 9rem}
 .yz-feuille{width:100%;overflow-x:auto}
 .yz-table{width:100%;border-collapse:collapse;font-size:.95rem}
 .yz-table th,.yz-table td{padding:.3rem .5rem;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;vertical-align:middle}
