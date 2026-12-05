@@ -285,14 +285,15 @@
   }
   function sonPose(){note(190,0,.09,"triangle",.16,120);clac(0,.22,1500);}
   function sonTenir(on){note(on?560:420,0,.07,"triangle",.14,on?700:340);}
-  function sonBzzz(dur){
+  /* Même bourdonnement que celui de Bzzz sur le marché de Noël (case 5) : mêmes réglages, durée fixe d’environ 0,4 s. */
+  function sonBzzz(){
     var c=audio();if(!c)return;
-    var t=c.currentTime,o=c.createOscillator(),g=c.createGain(),lfo=c.createOscillator(),lg=c.createGain(),f=c.createBiquadFilter();
-    o.type="sawtooth";o.frequency.setValueAtTime(150,t);o.frequency.linearRampToValueAtTime(190,t+dur*.5);o.frequency.linearRampToValueAtTime(140,t+dur);
-    lfo.frequency.value=28;lg.gain.value=14;lfo.connect(lg);lg.connect(o.frequency);
-    f.type="lowpass";f.frequency.value=950;
-    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(.09,t+.06);g.gain.setValueAtTime(.09,t+dur-.1);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-    o.connect(f);f.connect(g);g.connect(MAITRE);o.start(t);lfo.start(t);o.stop(t+dur+.03);lfo.stop(t+dur+.03);
+    var t=c.currentTime,o=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter(),l=c.createOscillator(),lg=c.createGain();
+    o.type="sawtooth";o.frequency.setValueAtTime(190,t);o.frequency.linearRampToValueAtTime(235,t+.18);o.frequency.linearRampToValueAtTime(170,t+.36);
+    f.type="lowpass";f.frequency.value=900;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.045,t+.04);g.gain.setValueAtTime(.045,t+.28);g.gain.linearRampToValueAtTime(0,t+.4);
+    l.frequency.value=34;lg.gain.value=.025;l.connect(lg);lg.connect(g.gain);
+    o.connect(f);f.connect(g);g.connect(MAITRE);o.start(t);l.start(t);o.stop(t+.45);l.stop(t+.45);
   }
   function sonCase(pts){
     if(pts===0){note(247,0,.16,"triangle",.17,185);note(185,.14,.26,"triangle",.17,140);return;}
@@ -556,7 +557,7 @@
     occupe=true;
     V.des=[0,0,0,0,0];V.tenus=[false,false,false,false,false];
     rendreTout();
-    dire(au(T_DEBUT_BOT));sonBzzz(.45);
+    dire(au(T_DEBUT_BOT));sonBzzz();
     if(!await att(900,tk))return;
     for(n=0;n<t.rolls.length;n++){
       var idx=[];
