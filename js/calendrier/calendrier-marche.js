@@ -1,6 +1,6 @@
 /* Case 5 du calendrier de l’Avent : « Le marché de Noël d’Ines », mini-jeu de gestion.
    Au centre de la place : le sapin de la case 1, copié en lecture seule depuis les dessins de sa page (état gardé dans « abeille-sapin »).
-   On construit jusqu’à 6 chalets, on les améliore, on décore la place, puis on « ouvre le marché » 40 s :
+   On construit jusqu’à 6 chalets par place (places supplémentaires achetées en pots, chalets déplaçables), on les améliore, on décore la place, puis on « ouvre le marché » 40 s :
    les visiteurs arrivent à pied, demandent un produit, on touche le chalet qui le vend (ou la touche 1 à 6) avant qu’ils s’impatientent.
    Nouveautés : visiteurs particuliers (famille, généreux, patient), petits événements (coup de foule, pluie de flocons),
    nouveaux produits à débloquer avec les étoiles du marché, mode « détente » sans chrono, son discret facultatif,
@@ -10,31 +10,37 @@
   var sec=document.getElementById("marche");if(!sec)return;
   var $=function(i){return document.getElementById(i);},CLE="abeille-marche",SV=$("mc-svg"),NS="http://www.w3.org/2000/svg";
   var reduit=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
-  /* ----- panneau à onglets (même principe que le sapin de la case 1) ----- */
+  /* ----- barre de jeu (sous la scène), sélecteur de places (au-dessus) et menu à onglets (même principe que le sapin de la case 1) ----- */
+  var ONGLET=function(){};
   (function(){
-    var pan=sec.querySelector(".mc-panneau");if(!pan)return;
-    pan.innerHTML='<div class="mc-panneau-in">'
-      +'<div class="jeu-score" role="group" aria-label="Ton marché"><span>Pots <b id="mc-pots">80</b></span><span>Jour <b id="mc-jour">1</b></span><span>Étoiles <b id="mc-etoiles">☆☆☆☆☆</b></span></div>'
+    var pan=sec.querySelector(".mc-panneau"),hud=$("mc-hud");if(!pan||!hud)return;
+    hud.innerHTML='<div class="jeu-score" role="group" aria-label="Ton marché"><span>Pots <b id="mc-pots">80</b></span><span>Jour <b id="mc-jour">1</b></span><span>Étoiles <b id="mc-etoiles">☆☆☆☆☆</b></span></div>'
       +'<div class="mc-prog"><span id="mc-prog-t"></span><div class="mc-barre" id="mc-barre" role="progressbar" aria-labelledby="mc-prog-t" aria-valuemin="0" aria-valuemax="25" aria-valuenow="0"><i id="mc-barre-i"></i></div></div>'
       +'<div class="mc-haut"><button type="button" class="sn-btn" id="mc-go">Ouvrir le marché</button><div class="jeu-score" role="group" aria-label="Journée en cours"><span>Temps <b id="mc-temps">–</b></span><span>Servis <b id="mc-servis">–</b></span><span>Record <b id="mc-rec">0</b></span></div></div>'
-      +'<div class="sp-ligne mc-opts"><button type="button" class="sd-btn" id="mc-detente" aria-pressed="false">Mode détente</button><button type="button" class="sd-btn" id="mc-son" aria-pressed="false">Son</button></div>'
-      +'<p class="sp-phrase" id="mc-msg" aria-live="polite"></p>'
-      +'<div class="sp-onglets" role="tablist" aria-label="Catégories du marché">'
+      +'<p class="sp-phrase" id="mc-msg" aria-live="polite"></p>';
+    pan.innerHTML='<div class="mc-panneau-in">'
+      +'<div class="jeu-score mc-pan-haut" role="group" aria-label="Tes pots"><span>Pots <b class="mc-pc">80</b></span></div>'
+      +'<div class="sp-onglets" role="tablist" aria-label="Menu du marché">'
       +'<button type="button" role="tab" class="sp-onglet" id="mc-t-chalets" aria-controls="mc-v-chalets" aria-selected="true">Chalets</button>'
+      +'<button type="button" role="tab" class="sp-onglet" id="mc-t-places" aria-controls="mc-v-places" aria-selected="false" tabindex="-1">Places</button>'
       +'<button type="button" role="tab" class="sp-onglet" id="mc-t-deco" aria-controls="mc-v-deco" aria-selected="false" tabindex="-1">Décos</button>'
-      +'<button type="button" role="tab" class="sp-onglet" id="mc-t-regles" aria-controls="mc-v-regles" aria-selected="false" tabindex="-1">Règles</button></div>'
+      +'<button type="button" role="tab" class="sp-onglet" id="mc-t-options" aria-controls="mc-v-options" aria-selected="false" tabindex="-1">Options</button></div>'
       +'<div class="sp-vues">'
       +'<div class="sp-vue" role="tabpanel" id="mc-v-chalets" aria-labelledby="mc-t-chalets"><div id="mc-chalets"></div></div>'
+      +'<div class="sp-vue" role="tabpanel" id="mc-v-places" aria-labelledby="mc-t-places" hidden><div id="mc-places"></div></div>'
       +'<div class="sp-vue" role="tabpanel" id="mc-v-deco" aria-labelledby="mc-t-deco" hidden><div class="sp-ligne" id="mc-deco"></div></div>'
-      +'<div class="sp-vue" role="tabpanel" id="mc-v-regles" aria-labelledby="mc-t-regles" hidden>'
-      +'<p class="sn-aide">Ouvre le marché pendant 40 secondes : les visiteurs arrivent à pied et demandent un produit. Touche le bon chalet (ou la touche 1 à 6 de ton clavier) avant qu’ils ne s’impatientent. Plus ton chalet est amélioré, plus il rapporte. Ton sapin de la case 1 trône au milieu de la place.</p>'
+      +'<div class="sp-vue" role="tabpanel" id="mc-v-options" aria-labelledby="mc-t-options" hidden>'
+      +'<div class="sp-ligne mc-opts"><button type="button" class="sd-btn" id="mc-detente" aria-pressed="false">Mode détente</button><button type="button" class="sd-btn" id="mc-son" aria-pressed="false">Son</button></div>'
+      +'<p class="sn-aide">Ouvre le marché pendant 40 secondes : les visiteurs arrivent à pied et demandent un produit. Touche le bon chalet (ou la touche 1 à 6 de ton clavier : les numéros de la place affichée) avant qu’ils ne s’impatientent. Plus ton chalet est amélioré, plus il rapporte. Ton sapin de la case 1 trône au milieu de la première place.</p>'
+      +'<p class="sn-aide"><b>Places</b> : chaque place a ses 6 emplacements. Tu peux en débloquer de nouvelles avec des pots (onglet Places). Une journée se joue sur la place affichée : les visiteurs n’y demandent que les produits de ses chalets, et tu changes de place entre deux journées.</p>'
+      +'<p class="sn-aide"><b>Déplacer un chalet</b> : bouton « Déplacer » sur le chalet, puis touche un emplacement dans la scène. Libre, le chalet s’y installe ; occupé, les deux chalets s’échangent. Tu peux changer de place avant de toucher l’emplacement. C’est gratuit.</p>'
       +'<p class="sn-aide"><b>Visiteurs particuliers</b> : la famille commande deux produits et laisse un bonus, le généreux (haut-de-forme) laisse un pourboire, le grand-père à la barbe blanche est très patient.</p>'
-      +'<p class="sn-aide"><b>Étoiles</b> : chaque tranche de 25 visiteurs servis donne une étoile et débloque de nouveaux produits (vin chaud, nougat, bougies, boules de verre, chalet Bzzz, MielMory, carte à gratter). Tu n’as que 6 emplacements : tu peux démolir un chalet pour en construire un autre.</p>'
+      +'<p class="sn-aide"><b>Étoiles</b> : chaque tranche de 25 visiteurs servis donne une étoile et débloque de nouveaux produits (vin chaud, nougat, bougies, boules de verre, chalet Bzzz, MielMory, carte à gratter). Chaque place a ses 6 emplacements : tu peux démolir un chalet pour en construire un autre.</p>'
       +'<p class="sn-aide"><b>Mode détente</b> : pas de chrono, personne ne s’impatiente, tu fermes le marché quand tu veux. Les pots et les étoiles comptent quand même.</p>'
       +'<p class="sn-aide"><b>Petits secrets</b> : touche le sommet du sapin, la lune, ou Bzzz quand il se pose sur un toit.</p>'
       +'<div class="sp-bas"><button type="button" class="sd-btn" id="mc-recom">Recommencer</button></div></div>'
       +'</div></div>';
-    var TAB=["chalets","deco","regles"];
+    var TAB=["chalets","places","deco","options"];
     function onglet(n,focus){
       TAB.forEach(function(k){
         var t=$("mc-t-"+k),v=$("mc-v-"+k),on=k===n;
@@ -42,6 +48,7 @@
       });
       if(focus)$("mc-t-"+n).focus();
     }
+    ONGLET=onglet;
     TAB.forEach(function(k,i){
       var t=$("mc-t-"+k);
       t.addEventListener("click",function(){onglet(k,false);});
@@ -64,7 +71,14 @@
   },ORD=Object.keys(CH);
   var TOITS=["#e8523f","#1f4d3a","#d16fd6","#3f63a8"];
   /* emplacements des 6 chalets : [x, y du sol, échelle] ; devant à l’extérieur, au fond près du sapin */
-  var SL=[[66,350,1],[186,308,.84],[66,240,.66],[574,350,1],[454,308,.84],[574,240,.66]],VX=[150,235,320,405,490],DUREE=40000,VIT=150,JOURS_NEIGE=10;
+  var SL=[[66,350,1],[186,308,.84],[66,240,.66],[574,350,1],[454,308,.84],[574,240,.66]],VX=[150,235,320,405,490],DUREE=40000,VIT=150,JOURS_NEIGE=10,NSL=6;
+  /* places du marché : n : nom · p : prix en pots (0 = acquise) · ciel : dégradé du fond · m : couleurs des maisons. Chaque place a NSL emplacements (les 6 ci-dessus). Prix modifiables ici. */
+  var PL=[
+    {n:"Place du sapin",p:0,ciel:["#0d1b38","#223763"],m:["#243a70","#1b2d5c"]},
+    {n:"Allée du bonhomme de neige",p:200,ciel:["#1c1240","#3d2d68"],m:["#3a2c72","#2b2060"]},
+    {n:"Patinoire",p:350,ciel:["#0a2c3c","#1f5d70"],m:["#1f5a78","#174a64"]},
+    {n:"Fontaine de miel",p:500,ciel:["#2b1708","#6e4220"],m:["#7a4a2a","#5e3820"]}
+  ];
   var DECO={lum:{n:"Guirlandes lumineuses",p:25},neige:{n:"Neige qui tombe (+1 pot par vente)",p:15},bzzz:{n:"Bzzz en renfort",p:35}};
   var LEDC=["#f4a6b8","#f7dc5b","#00dcf9","#d16fd6","#8bd96b"];
   var VENDEURS=["#d16fd6","#3f63a8","#e8523f","#2e6b4c","#f7c531","#f4a6b8"];
@@ -110,14 +124,15 @@
     return '<svg class="mc-ico" viewBox="-20 -20 40 40" width="22" height="22" aria-hidden="true" focusable="false">'+c+'</svg>';
   }
   /* ----- état ----- */
-  var etat={p:80,j:1,ch:{},de:{},sv:0,dt:false,so:false,rec:0,cj:0},jeu=null,foule=[],raf=0,dernier=0,confirme=0,cadeau=null,traineau=null,pluieG=null;
+  var etat={p:80,j:1,ch:{},de:{},sv:0,dt:false,so:false,rec:0,cj:0,pl:1,cp:0},dep=null,jeu=null,foule=[],raf=0,dernier=0,confirme=0,cadeau=null,traineau=null,pluieG=null;
   try{
     var b=JSON.parse(localStorage.getItem(CLE)||"null");
     if(b&&typeof b==="object"){
       if(isFinite(b.p))etat.p=Math.max(0,b.p|0);if(b.j>=1)etat.j=b.j|0;if(b.sv>=0)etat.sv=b.sv|0;
       if(b.rec>=0)etat.rec=b.rec|0;if(b.cj>=0)etat.cj=b.cj|0;
+      if(b.pl>=1)etat.pl=Math.min(PL.length,b.pl|0);if(b.cp>=0)etat.cp=Math.min(etat.pl-1,b.cp|0);
       etat.dt=b.dt===true;etat.so=b.so===true;
-      if(b.ch&&typeof b.ch==="object")Object.keys(b.ch).forEach(function(k){var c=b.ch[k];if(SL[k]&&c&&CH[c.t])etat.ch[k]={t:c.t,r:(c.r|0)%4,n:Math.min(3,Math.max(1,(c.n|0)||1))};});
+      if(b.ch&&typeof b.ch==="object")Object.keys(b.ch).forEach(function(k){var c=b.ch[k];if(k>=0&&k<etat.pl*NSL&&c&&CH[c.t])etat.ch[k]={t:c.t,r:(c.r|0)%4,n:Math.min(3,Math.max(1,(c.n|0)||1))};});
       if(b.de)Object.keys(DECO).forEach(function(k){if(b.de[k]===true)etat.de[k]=true;});
     }
   }catch(e){}
@@ -126,8 +141,13 @@
   function actif(){return location.hash==="#marche";}
   function etoiles(){return Math.min(5,Math.floor(etat.sv/25));}
   function debloque(t){return etoiles()>=CH[t].e;}
-  function slotDe(t){for(var s=0;s<SL.length;s++)if(etat.ch[s]&&etat.ch[s].t===t)return s;return -1;}
-  function libre(){for(var s=0;s<SL.length;s++)if(!etat.ch[s])return s;return -1;}
+  /* emplacements : numéro global s = place × 6 + numéro local (0 à 5) ; une sauvegarde d’avant les places reste valable (tout est sur la place 1) */
+  function loc(s){return s%NSL;}
+  function plc(s){return Math.floor(s/NSL);}
+  function slotDe(t,p){var s,b=(p===undefined?etat.cp:p)*NSL;for(s=b;s<b+NSL;s++)if(etat.ch[s]&&etat.ch[s].t===t)return s;return -1;}
+  function libre(p){var s,b=(p===undefined?etat.cp:p)*NSL;for(s=b;s<b+NSL;s++)if(!etat.ch[s])return s;return -1;}
+  function nbCh(p){var n=0,s;for(s=p*NSL;s<(p+1)*NSL;s++)if(etat.ch[s])n++;return n;}
+  function dupli(t,p,ex){var s;for(s=p*NSL;s<(p+1)*NSL;s++)if(ex.indexOf(s)<0&&etat.ch[s]&&etat.ch[s].t===t)return true;return false;}
   function epaisseur(){return Math.min(1,(etat.j-1)/JOURS_NEIGE);}
   function s1(n){return n>1?"s":"";}
   /* ----- son discret, facultatif (synthétisé, rien à télécharger) ----- */
@@ -247,7 +267,7 @@
     /* maisons de la ville, en silhouette, fenêtres allumées ; la neige s’accumule sur leurs toits au fil des jours */
     [[0,62,98],[58,52,80],[106,70,118],[172,56,92],[224,70,104],[290,60,76],[346,70,100],[412,56,88],[464,72,120],[532,50,84],[578,62,106]].forEach(function(m,k){
       var top=238-m[2],cols=Math.floor((m[1]-12)/18),rows=Math.floor((m[2]-16)/26),pt;
-      h+='<rect x="'+m[0]+'" y="'+top+'" width="'+m[1]+'" height="'+m[2]+'" fill="'+(k%2?"#243a70":"#1b2d5c")+'" stroke="#0d1b38" stroke-width="2.5"/>';
+      h+='<rect x="'+m[0]+'" y="'+top+'" width="'+m[1]+'" height="'+m[2]+'" fill="'+(k%2?PL[etat.cp].m[0]:PL[etat.cp].m[1])+'" stroke="#0d1b38" stroke-width="2.5"/>';
       pt=k%2?(m[0]-2)+','+top+' '+(m[0]+m[1]/2)+','+(top-14)+' '+(m[0]+m[1]+2)+','+top:(m[0]-3)+','+top+' '+(m[0]+m[1]/2)+','+(top-26)+' '+(m[0]+m[1]+3)+','+top;
       h+='<polygon points="'+pt+'" fill="#16264a" stroke="#0d1b38" stroke-width="2.5" stroke-linejoin="round"/>';
       h+='<polyline points="'+pt+'" fill="none" stroke="#f4f8ff" stroke-width="'+nw+'" stroke-linecap="round" stroke-linejoin="round" opacity=".92"/>';
@@ -267,8 +287,8 @@
   }
   /* ----- les chalets ----- */
   function chalet(s){
-    var c=etat.ch[s],C=CH[c.t],p=SL[s],rt=TOITS[c.r],i,x,h,ep=epaisseur(),ex=ep*7,w,yl;
-    h='<g class="mc-ch" data-s="'+s+'" tabindex="0" role="button" aria-label="Chalet '+(s+1)+' : '+C.n+', niveau '+c.n+'. Servir un visiteur." transform="translate('+p[0]+' '+p[1]+') scale('+p[2]+')">'
+    var c=etat.ch[s],C=CH[c.t],p=SL[loc(s)],rt=TOITS[c.r],i,x,h,ep=epaisseur(),ex=ep*7,w,yl;
+    h='<g class="mc-ch'+(dep===s?' mc-src':'')+'" data-s="'+s+'" tabindex="0" role="button" aria-label="Chalet '+(loc(s)+1)+' : '+C.n+', niveau '+c.n+'. Servir un visiteur." transform="translate('+p[0]+' '+p[1]+') scale('+p[2]+')">'
       +'<ellipse cx="0" cy="2" rx="54" ry="6" fill="#dbe6f5"/>'
       +'<rect x="-40" y="-66" width="80" height="66"'+si("#b9835a",2.5)+'/>'
       +'<rect x="-30" y="-58" width="60" height="38" fill="#fff6a8" stroke="'+INK+'" stroke-width="2"/>'
@@ -279,7 +299,7 @@
       /* produits sur le comptoir */
       +'<g transform="translate(-20 -30) scale(.52)">'+ICO[c.t]()+'</g><g transform="translate(20 -30) scale(.52)">'+ICO[c.t]()+'</g>'
       +'<rect x="-42" y="-22" width="84" height="22"'+si("#8a5a38",2.2)+'/><path d="M-21 -22V0M21 -22V0" stroke="#6b4328" stroke-width="1.4"/>'
-      +'<circle cx="0" cy="-11" r="8"'+si("#fffdf3",2)+'/><text x="0" y="-7" text-anchor="middle" font-size="11" font-weight="700" fill="'+INK+'">'+(s+1)+'</text>';
+      +'<circle cx="0" cy="-11" r="8"'+si("#fffdf3",2)+'/><text x="0" y="-7" text-anchor="middle" font-size="11" font-weight="700" fill="'+INK+'">'+(loc(s)+1)+'</text>';
     /* auvent rayé */
     for(i=0;i<7;i++){x=-42+i*12;h+='<path d="M'+x+' -64H'+(x+12)+'V-56Q'+(x+6)+' -49 '+x+' -56Z"'+si(i%2?"#fffdf3":rt,1.8)+'/>';}
     /* toit, couvert de neige : de plus en plus épaisse au fil des jours, même sans la décoration « neige » */
@@ -290,22 +310,48 @@
     if(etat.de.lum)for(i=0;i<9;i++){x=-44+i*11;h+=ampoule(x,-97+.68*Math.abs(x)+10,i);}
     return h+'</g>';
   }
+  /* ----- le centre de chaque place : le sapin (place 1), puis un bonhomme de neige, une patinoire, une fontaine de miel ----- */
+  function centre(i){
+    var h;
+    if(i===1)h='<g transform="translate(320 340) scale(1.4)" aria-hidden="true"><ellipse cx="0" cy="2" rx="40" ry="6" fill="#dbe6f5"/>'
+      +'<path d="M-16 -62L-31 -50M16 -62L31 -52" stroke="#8a5a38" stroke-width="3" stroke-linecap="round"/>'
+      +'<circle cx="0" cy="-20" r="22"'+si("#fffdf3",2.5)+'/><circle cx="0" cy="-54" r="16"'+si("#fffdf3",2.5)+'/><circle cx="0" cy="-78" r="12"'+si("#fffdf3",2.4)+'/>'
+      +'<rect x="-14" y="-73" width="28" height="6" rx="3"'+si("#e8523f",2)+'/>'
+      +'<rect x="-9" y="-103" width="18" height="14" rx="2"'+si("#2b2416",2.2)+'/><rect x="-14" y="-91" width="28" height="4" rx="2"'+si("#2b2416",2.2)+'/><rect x="-9" y="-96" width="18" height="3.5" fill="#d16fd6"/>'
+      +'<circle cx="-4" cy="-80" r="1.5" fill="'+INK+'"/><circle cx="4" cy="-80" r="1.5" fill="'+INK+'"/><path d="M0 -77L12 -74L0 -72Z"'+si("#f3a33a",1.4)+'/>'
+      +'<circle cx="0" cy="-60" r="1.8" fill="'+INK+'"/><circle cx="0" cy="-50" r="1.8" fill="'+INK+'"/><circle cx="0" cy="-26" r="2" fill="'+INK+'"/><circle cx="0" cy="-16" r="2" fill="'+INK+'"/></g>';
+    else if(i===2)h='<g transform="translate(320 340)" aria-hidden="true"><ellipse cx="0" cy="-2" rx="84" ry="16"'+si("#9fd8f2",2.5)+'/><ellipse cx="0" cy="-3" rx="70" ry="11" fill="#d6f1fb"/>'
+      +'<path d="M-50 -4Q-10 -12 40 -6M-30 3Q10 -2 56 -3" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".9"/>'
+      +'<g transform="translate(-26 -4)">'+personne(GENS[2],.95,"n")+'</g><g transform="translate(26 0)">'+personne(GENS[4],.85,"n")+'</g></g>';
+    else h='<g transform="translate(320 340)" aria-hidden="true"><ellipse cx="0" cy="2" rx="58" ry="10"'+si("#cfcabb",2.5)+'/><path d="M-54 -6V2Q0 14 54 2V-6Z"'+si("#b9b4a2",2.2)+'/>'
+      +'<ellipse cx="0" cy="-6" rx="54" ry="9"'+si("#cfcabb",2.4)+'/><ellipse cx="0" cy="-6" rx="44" ry="6.5" fill="#f7c531"/>'
+      +'<rect x="-7" y="-52" width="14" height="46"'+si("#cfcabb",2.2)+'/><ellipse cx="0" cy="-54" rx="24" ry="6"'+si("#cfcabb",2.2)+'/><ellipse cx="0" cy="-55" rx="19" ry="4" fill="#f7c531"/>'
+      +'<path d="M0 -58Q-30 -80 -38 -40M0 -58Q30 -80 38 -40M0 -58V-86" stroke="'+INK+'" stroke-width="5.4" fill="none" stroke-linecap="round"/>'
+      +'<path d="M0 -58Q-30 -80 -38 -40M0 -58Q30 -80 38 -40M0 -58V-86" stroke="#f7c531" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="0" cy="-88" r="4"'+si("#f7c531",1.6)+'/></g>';
+    return h;
+  }
+  /* emplacement libre ; pendant un déplacement, il devient une cible à toucher */
   function vide(s){
-    var p=SL[s];
-    return '<g transform="translate('+p[0]+' '+p[1]+') scale('+p[2]+')" aria-hidden="true" opacity=".8"><path d="M-48 -62L0 -98L48 -62V0H-48Z" fill="rgba(191,208,234,.08)" stroke="#bfd0ea" stroke-width="2.5" stroke-dasharray="6 5" stroke-linejoin="round"/><path d="M0 -50V-26M-12 -38H12" stroke="#bfd0ea" stroke-width="3.5" stroke-linecap="round"/></g>';
+    var p=SL[loc(s)],d=dep!==null,n=loc(s)+1;
+    return '<g class="mc-vide'+(d?' mc-cible':'')+'" data-s="'+s+'"'+(d?' tabindex="0" role="button" aria-label="Emplacement n°'+n+' libre : y déplacer le chalet"':' aria-hidden="true"')+' transform="translate('+p[0]+' '+p[1]+') scale('+p[2]+')" opacity="'+(d?1:.8)+'">'
+      +'<path d="M-48 -62L0 -98L48 -62V0H-48Z" fill="'+(d?'rgba(247,220,91,.2)':'rgba(191,208,234,.08)')+'" stroke="'+(d?'#f7dc5b':'#bfd0ea')+'" stroke-width="2.5" stroke-dasharray="6 5" stroke-linejoin="round"/>'
+      +(d?'<text x="0" y="-30" text-anchor="middle" font-size="20" font-weight="700" fill="#f7dc5b" stroke="'+INK+'" stroke-width="3" paint-order="stroke">'+n+'</text>':'<path d="M0 -50V-26M-12 -38H12" stroke="#bfd0ea" stroke-width="3.5" stroke-linecap="round"/>')+'</g>';
   }
   function scene(){
-    var h=decor(),i,im=window.POLLEN&&POLLEN.orig,S=lireSapin(),sap=sapinCopie(S),d='<filter id="mc-flou" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3.2"/></filter>',TR='<g transform="translate(320 340) scale(.72) translate(-150 -352)">';
-    [2,5,1,4].forEach(function(s){h+=etat.ch[s]?chalet(s):vide(s);});
+    var cp=etat.cp,base=cp*NSL,h=decor(),i,im=window.POLLEN&&POLLEN.orig,S=cp===0?lireSapin():null,sap=cp===0?sapinCopie(S):null,d='<filter id="mc-flou" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3.2"/></filter>',TR='<g transform="translate(320 340) scale(.72) translate(-150 -352)">';
+    [2,5,1,4].forEach(function(l){var s=base+l;h+=etat.ch[s]?chalet(s):vide(s);});
     h+=barrique(230,340);
-    if(sap){d+=sap.d;h+=TR+sap.h+'</g>';}
+    if(cp>0)h+=centre(cp);
+    else if(sap){d+=sap.d;h+=TR+sap.h+'</g>';}
     else h+=TR+sapinSecours(S)+'</g>';
-    [0,3].forEach(function(s){h+=etat.ch[s]?chalet(s):vide(s);});
+    [0,3].forEach(function(l){var s=base+l;h+=etat.ch[s]?chalet(s):vide(s);});
     if(etat.de.neige)for(i=0;i<34;i++)h+='<circle class="sp-flo" cx="'+((i*89)%640+4)+'" cy="0" r="'+(1.5+(i%3)*.8).toFixed(1)+'" fill="#fff" stroke="rgba(90,140,200,.6)" stroke-width=".8" style="animation-duration:'+(6+(i%5)*1.8).toFixed(1)+'s;animation-delay:-'+((i*1.3)%9).toFixed(1)+'s;transform:translateY('+((i*83)%380)+'px)"/>';
     if(etat.de.bzzz)h+=im?'<image class="mc-bzzz" href="'+im+'" x="470" y="60" width="46" height="35"/>':'<g transform="translate(490 76)"><g class="mc-bzzz">'+abeilleVec()+'</g></g>';
     $("mc-defs").innerHTML=d;
     $("mc-fixe").innerHTML=h;
-    SV.setAttribute("aria-label","Marché de Noël : "+Object.keys(etat.ch).length+" chalet(s) autour du sapin");
+    SV.classList.toggle("mc-depmode",dep!==null);
+    SV.parentNode.style.background="linear-gradient("+PL[cp].ciel[0]+","+PL[cp].ciel[1]+")";
+    SV.setAttribute("aria-label","Marché de Noël, place "+(cp+1)+" : "+PL[cp].n+", "+nbCh(cp)+" chalet(s)");
   }
   /* ----- les visiteurs : de vrais petits personnages, créés une fois puis déplacés à chaque image ----- */
   function personne(G,k,type){
@@ -400,7 +446,7 @@
   }
   /* le vendeur réagit à une vente : un petit saut, ou un cœur qui s’envole du comptoir (les deux pour les grosses ventes) */
   function reaction(s,gros){
-    var p=SL[s],v=SV.querySelector('.mc-ch[data-s="'+s+'"] .mc-vend'),sauter=gros||Math.random()<.5,cr=gros||!sauter;
+    var p=SL[loc(s)],v=SV.querySelector('.mc-ch[data-s="'+s+'"] .mc-vend'),sauter=gros||Math.random()<.5,cr=gros||!sauter;
     if(sauter&&v&&!reduit){v.classList.remove("mc-saut");void v.getBoundingClientRect();v.classList.add("mc-saut");}
     if(cr)coeur(p[0]+(Math.random()*16-8)*p[2],p[1]-52*p[2]);
   }
@@ -413,7 +459,7 @@
   }
   function scores(){
     var n=etoiles(),rest=etat.sv-25*n,go=$("mc-go");
-    $("mc-pots").textContent=etat.p;$("mc-jour").textContent=etat.j;$("mc-etoiles").textContent="★".repeat(n)+"☆".repeat(5-n);
+    $("mc-pots").textContent=etat.p;[].forEach.call(sec.querySelectorAll(".mc-pc"),function(e){e.textContent=etat.p;});$("mc-jour").textContent=etat.j;$("mc-etoiles").textContent="★".repeat(n)+"☆".repeat(5-n);
     $("mc-temps").textContent=jeu?(etat.dt?"∞":Math.max(0,Math.ceil(jeu.reste/1000))+" s"):"–";$("mc-servis").textContent=jeu?jeu.serv:"–";$("mc-rec").textContent=etat.rec|0;
     $("mc-prog-t").textContent=prochaine();
     $("mc-barre-i").style.width=(n>=5?100:rest/25*100)+"%";$("mc-barre").setAttribute("aria-valuenow",n>=5?25:rest);
@@ -425,18 +471,90 @@
     $("mc-son").setAttribute("aria-pressed",etat.so?"true":"false");$("mc-son").textContent=etat.so?"Son : oui":"Son : non";
   }
   function panneau(){
-    var run=!!jeu,h="",l=libre();
-    ORD.forEach(function(t){
-      var s=slotDe(t),c=s>=0?etat.ch[s]:null,pr,C=CH[t];
-      if(!c&&!debloque(t))h+='<div class="mc-rang mc-lock"><span>'+ico(t,28,"mc-grise")+" "+C.n+'</span><span class="mc-verrou">🔒 '+C.e+' ★</span></div>';
-      else if(!c)h+='<div class="mc-rang"><span>'+ico(t,28)+" "+C.n+'</span><button type="button" class="sd-btn" data-a="b" data-t="'+t+'"'+(run||l<0||etat.p<C.prix?" disabled":"")+'>Construire · '+C.prix+" "+pot()+'</button></div>';
-      else{pr=c.n<3?20+c.n*20:0;
-        h+='<div class="mc-rang mc-b"><span>'+ico(t,28)+" "+C.n+" · n°"+(s+1)+" · "+"★".repeat(c.n)+'</span><button type="button" class="sd-btn" data-a="u" data-s="'+s+'"'+(run||!pr||etat.p<pr?" disabled":"")+'>'+(pr?"Améliorer · "+pr+" "+pot():"Niveau max")+'</button><button type="button" class="sd-btn" data-a="r" data-s="'+s+'"'+(run?" disabled":"")+' aria-label="Changer la couleur du toit du chalet '+(s+1)+'">Toit</button><button type="button" class="sd-btn" data-a="x" data-s="'+s+'"'+(run?" disabled":"")+' aria-label="Démolir le chalet '+(s+1)+' et récupérer '+Math.floor(C.prix/2)+' pots">Démolir · +'+Math.floor(C.prix/2)+'</button></div>';}
+    var run=!!jeu,h="",l=libre(),base=etat.cp*NSL,i,s,c,t,C,pr,cd,n=nbCh(etat.cp),any=false,verr=[];
+    if(dep!==null&&!etat.ch[dep])dep=null;
+    if(dep!==null){cd=etat.ch[dep];h+='<div class="mc-dep-b" role="status"><span>Déplacer « '+CH[cd.t].n+' » (place '+(plc(dep)+1)+', n°'+(loc(dep)+1)+') : touche un emplacement dans la scène. S’il est occupé, les deux chalets s’échangent.</span><button type="button" class="sd-btn" data-a="c">Annuler</button></div>';}
+    h+='<p class="mc-titre">'+PL[etat.cp].n+' · '+n+'/'+NSL+' chalets</p>';
+    for(i=0;i<NSL;i++){
+      s=base+i;c=etat.ch[s];if(!c)continue;
+      t=c.t;C=CH[t];pr=c.n<3?20+c.n*20:0;
+      h+='<div class="mc-rang mc-b"><span>'+ico(t,28)+" "+C.n+" · n°"+(i+1)+" · "+"★".repeat(c.n)+'</span><div class="mc-acts">'
+        +'<button type="button" class="sd-btn" data-a="u" data-s="'+s+'"'+(run||!pr||etat.p<pr?" disabled":"")+'>'+(pr?"Améliorer · "+pr+" "+pot():"Niveau max")+'</button>'
+        +'<button type="button" class="sd-btn" data-a="r" data-s="'+s+'"'+(run?" disabled":"")+' aria-label="Changer la couleur du toit du chalet '+(i+1)+'">Toit</button>'
+        +'<button type="button" class="sd-btn" data-a="m" data-s="'+s+'" aria-pressed="'+(dep===s?"true":"false")+'"'+(run?" disabled":"")+' aria-label="'+(dep===s?"Annuler le déplacement du":"Déplacer le")+' chalet '+(i+1)+'">'+(dep===s?"Annuler":"Déplacer")+'</button>'
+        +'<button type="button" class="sd-btn" data-a="x" data-s="'+s+'"'+(run?" disabled":"")+' aria-label="Démolir le chalet '+(i+1)+' et récupérer '+Math.floor(C.prix/2)+' pots">Démolir · +'+Math.floor(C.prix/2)+'</button></div></div>';
+    }
+    if(!n)h+='<p class="sn-aide">Aucun chalet sur cette place : construis le premier ci-dessous.</p>';
+    h+='<p class="mc-titre">Construire</p>';
+    if(l<0)h+='<p class="sn-aide">Cette place est pleine. Démolis ou déplace un chalet, ou passe sur une autre place.</p>';
+    else ORD.forEach(function(t){
+      var C=CH[t];
+      if(!debloque(t)){verr.push(C.n+" ("+C.e+"★)");return;}
+      if(slotDe(t)>=0)return;
+      any=true;
+      h+='<div class="mc-rang"><span>'+ico(t,28)+" "+C.n+'</span><button type="button" class="sd-btn" data-a="b" data-t="'+t+'"'+(run||etat.p<C.prix?" disabled":"")+'>Construire · '+C.prix+" "+pot()+'</button></div>';
     });
+    if(l>=0&&!any)h+='<p class="sn-aide">Tous les produits débloqués sont déjà sur cette place.</p>';
+    if(verr.length)h+='<p class="sn-aide">🔒 À débloquer avec les étoiles : '+verr.join(", ")+'.</p>';
     $("mc-chalets").innerHTML=h;h="";
     Object.keys(DECO).forEach(function(k){var d=DECO[k],on=!!etat.de[k];
       h+='<button type="button" class="sd-btn" data-a="d" data-k="'+k+'" aria-pressed="'+(on?"true":"false")+'"'+(on||run||etat.p<d.p?" disabled":"")+'>'+icoDeco(k)+" "+d.n+(on?" ✓":" · "+d.p+" "+pot())+'</button>';});
-    $("mc-deco").innerHTML=h;scores();
+    $("mc-deco").innerHTML=h;
+    panneauPlaces();nav();scores();
+  }
+  function panneauPlaces(){
+    var h="",run=!!jeu;
+    PL.forEach(function(pl,i){
+      if(i<etat.pl)h+='<div class="mc-rang"><span>Place '+(i+1)+' · '+pl.n+' · '+nbCh(i)+'/'+NSL+'</span><button type="button" class="sd-btn" data-a="go" data-p="'+i+'"'+(run||i===etat.cp?" disabled":"")+'>'+(i===etat.cp?"Affichée":"Y aller")+'</button></div>';
+      else if(i===etat.pl)h+='<div class="mc-rang"><span>Place '+(i+1)+' · '+pl.n+'</span><button type="button" class="sd-btn" data-a="buy" data-p="'+i+'"'+(run||etat.p<pl.p?" disabled":"")+'>Débloquer · '+pl.p+" "+pot()+'</button></div>';
+      else h+='<div class="mc-rang mc-lock"><span>Place '+(i+1)+' · '+pl.n+'</span><span class="mc-verrou">🔒 après la place '+i+'</span></div>';
+    });
+    h+='<p class="sn-aide">Chaque place a ses 6 emplacements et son décor. Les visiteurs d’une journée ne demandent que les produits des chalets de la place affichée ; on change de place entre deux journées.</p>';
+    $("mc-places").innerHTML=h;
+  }
+  /* sélecteur de places, au-dessus de la scène (le « ＋ » mène à l’achat de la prochaine place) */
+  function nav(){
+    var h="",i,a=document.activeElement,f=a&&a.closest&&a.closest("#mc-nav")?a.getAttribute("data-p"):null,b;
+    for(i=0;i<PL.length;i++){
+      if(i<etat.pl)h+='<button type="button" class="mc-pb" data-p="'+i+'" aria-pressed="'+(i===etat.cp?"true":"false")+'" aria-label="Place '+(i+1)+' : '+PL[i].n+'"'+(jeu&&i!==etat.cp?" disabled":"")+'>'+(i+1)+'</button>';
+      else if(i===etat.pl)h+='<button type="button" class="mc-pb" data-p="'+i+'" aria-label="Débloquer la place '+(i+1)+' : '+PL[i].p+' pots"'+(jeu?" disabled":"")+'>＋</button>';
+      else h+='<button type="button" class="mc-pb" disabled aria-label="Place '+(i+1)+' verrouillée">🔒</button>';
+    }
+    $("mc-nav").innerHTML='<span class="mc-pn">'+PL[etat.cp].n+'</span><div class="mc-pbs">'+h+'</div>';
+    if(f!==null){b=$("mc-nav").querySelector('[data-p="'+f+'"]');if(b&&!b.disabled)b.focus();}
+  }
+  function aller(p){
+    if(jeu||p<0||p>=etat.pl||p===etat.cp)return;
+    etat.cp=p;
+    foule.forEach(function(v){if(v.el.parentNode)v.el.parentNode.removeChild(v.el);});foule=[];
+    clearTimeout(B.tm);cacherAbeille();if(actif())planAbeille(3500+Math.random()*3500);
+    sauver();
+    msg(PL[p].n+" : "+nbCh(p)+" chalet"+s1(nbCh(p))+" sur "+NSL+".");
+    refaire();
+  }
+  function acheterPlace(){
+    var p=etat.pl;
+    if(jeu||p>=PL.length||etat.p<PL[p].p)return;
+    etat.p-=PL[p].p;etat.pl++;sauver();
+    aller(p);
+    msg("Nouvelle place débloquée : "+PL[p].n+" ! Construis ses chalets, puis ouvre le marché.");
+  }
+  /* déplacer un chalet : vers un emplacement libre, ou échange avec un chalet (même place ou place affichée) */
+  function poser(b){
+    var a=dep,ca=etat.ch[a],cb=etat.ch[b],pa,pb,nom;
+    if(a===null||!ca||jeu)return;
+    if(a===b){dep=null;msg("Déplacement annulé.");refaire();return;}
+    pa=plc(a);pb=plc(b);nom=CH[ca.t].n;
+    if(!cb){
+      if(dupli(ca.t,pb,[a,b])){msg("« "+nom+" » existe déjà sur cette place : un même produit ne s’installe qu’une fois par place.");return;}
+      etat.ch[b]=ca;delete etat.ch[a];
+      msg("« "+nom+" » est installé sur l’emplacement n°"+(loc(b)+1)+(pa!==pb?" de la place "+(pb+1):"")+".");
+    }else{
+      if(dupli(ca.t,pb,[a,b])||dupli(cb.t,pa,[a,b])){msg("Échange impossible : un même produit ne peut pas se trouver deux fois sur une place.");return;}
+      etat.ch[a]=cb;etat.ch[b]=ca;
+      msg("« "+nom+" » et « "+CH[cb.t].n+" » ont échangé leur emplacement.");
+    }
+    dep=null;sauver();refaire();
   }
   function refaire(){scene();panneau();majV();}
   /* ----- le jeu ----- */
@@ -484,7 +602,7 @@
     }
     g+=bonus;
     jeu.gain+=g;etat.p+=g;
-    p=SL[s];
+    p=SL[loc(s)];
     flotte("+"+g,p[0],p[1]-60*p[2],bonus?"#f7dc5b":"#fff6a8",Math.round(Math.random()*10-5));
     reaction(s,!!bonus);
     if(bonus&&cible.type==="g"){etincelles(cible.x,300,6,"#f7c531");sonPourboire();}else sonVente();
@@ -568,7 +686,8 @@
   }
   function lancer(){
     if(jeu)return;
-    if(!Object.keys(etat.ch).length){msg("Construis d’abord un chalet.");return;}
+    if(!nbCh(etat.cp)){msg("Construis d’abord un chalet sur cette place.");return;}
+    dep=null;
     jeu={reste:etat.dt?1:DUREE,dt:etat.dt,proch:600,serv:0,manq:0,gain:0,aide:6000,ecoule:0,rush:0,pluie:0,cl:9000,etoile:false,sc:0,
       ev:(!etat.dt&&Math.random()<.85)?{k:Math.random()<.5?"foule":"pluie",at:9000+Math.random()*16000}:null};
     lumieres(true);sonOuvre();ambiance(true);
@@ -612,8 +731,8 @@
   /* ----- Bzzz se pose sur un chalet (ou un lampadaire) de temps en temps ; un clic dessus fait un petit bzzz ----- */
   var B={tm:0,v:false,x:0,y:0,dir:1,poseTm:0};
   function cibles(){
-    var l=[[16,78],[624,78]],ep=epaisseur();
-    Object.keys(etat.ch).forEach(function(k){var p=SL[k];l.push([p[0],p[1]-(100+ep*11)*p[2]-11]);});
+    var l=[[16,78],[624,78]],ep=epaisseur(),b=etat.cp*NSL,i,p;
+    for(i=0;i<NSL;i++)if(etat.ch[b+i]){p=SL[i];l.push([p[0],p[1]-(100+ep*11)*p[2]-11]);}
     return l;
   }
   function planAbeille(ms){clearTimeout(B.tm);B.tm=setTimeout(visite,ms);}
@@ -665,13 +784,36 @@
     scores();
   });
   $("mc-chalets").addEventListener("click",function(e){
-    var bt=e.target.closest("button[data-a]"),a,s,l,c,pr,t;if(!bt||jeu)return;
-    a=bt.getAttribute("data-a");s=+bt.getAttribute("data-s");
-    if(a==="b"){t=bt.getAttribute("data-t");l=libre();if(l<0||!CH[t]||!debloque(t)||etat.p<CH[t].prix)return;etat.p-=CH[t].prix;etat.ch[l]={t:t,r:l%4,n:1};msg(CH[t].n+" : le chalet n°"+(l+1)+" est construit.");}
-    else if(a==="u"){c=etat.ch[s];pr=c&&c.n<3?20+c.n*20:0;if(!pr||etat.p<pr)return;etat.p-=pr;c.n++;msg("Chalet n°"+(s+1)+" amélioré : il rapporte plus par vente.");}
+    var bt=e.target.closest("button[data-a]"),a,s,l,c,pr,t;if(!bt)return;
+    a=bt.getAttribute("data-a");
+    if(a==="c"){dep=null;msg("Déplacement annulé.");refaire();return;}
+    if(jeu)return;
+    s=+bt.getAttribute("data-s");
+    if(a==="b"){t=bt.getAttribute("data-t");l=libre();if(l<0||!CH[t]||!debloque(t)||etat.p<CH[t].prix||slotDe(t)>=0)return;etat.p-=CH[t].prix;etat.ch[l]={t:t,r:loc(l)%4,n:1};msg(CH[t].n+" : le chalet n°"+(loc(l)+1)+" est construit.");}
+    else if(a==="u"){c=etat.ch[s];pr=c&&c.n<3?20+c.n*20:0;if(!pr||etat.p<pr)return;etat.p-=pr;c.n++;msg("Chalet n°"+(loc(s)+1)+" amélioré : il rapporte plus par vente.");}
     else if(a==="r"&&etat.ch[s])etat.ch[s].r=(etat.ch[s].r+1)%4;
-    else if(a==="x"&&etat.ch[s]){t=etat.ch[s].t;etat.p+=Math.floor(CH[t].prix/2);delete etat.ch[s];msg(CH[t].n+" : le chalet est démoli, l’emplacement n°"+(s+1)+" est libre.");}
+    else if(a==="m"&&etat.ch[s]){
+      if(dep===s){dep=null;msg("Déplacement annulé.");}
+      else{dep=s;msg("Touche, dans la scène, l’emplacement où poser « "+CH[etat.ch[s].t].n+" » (libre : il s’installe ; occupé : les deux chalets s’échangent). Tu peux d’abord changer de place avec les boutons au-dessus de la scène.");}
+      refaire();return;
+    }
+    else if(a==="x"&&etat.ch[s]){t=etat.ch[s].t;if(dep===s)dep=null;etat.p+=Math.floor(CH[t].prix/2);delete etat.ch[s];msg(CH[t].n+" : le chalet est démoli, l’emplacement n°"+(loc(s)+1)+" est libre.");}
     sauver();refaire();
+  });
+  $("mc-places").addEventListener("click",function(e){
+    var bt=e.target.closest("button[data-a]"),a;if(!bt||jeu)return;
+    a=bt.getAttribute("data-a");
+    if(a==="go")aller(+bt.getAttribute("data-p"));
+    else if(a==="buy")acheterPlace();
+  });
+  $("mc-nav").addEventListener("click",function(e){
+    var bt=e.target.closest("button[data-p]"),p,t;if(!bt||bt.disabled||jeu)return;
+    p=+bt.getAttribute("data-p");
+    if(p<etat.pl)aller(p);
+    else if(p===etat.pl){
+      ONGLET("places",false);msg("Place "+(p+1)+" : "+PL[p].n+", "+PL[p].p+" pots. Débloque-la dans l’onglet Places.");
+      t=$("mc-t-places");if(t&&t.scrollIntoView)t.scrollIntoView({block:"nearest",behavior:reduit?"auto":"smooth"});
+    }
   });
   $("mc-deco").addEventListener("click",function(e){
     var bt=e.target.closest("button[data-a=d]"),d;if(!bt||jeu)return;
@@ -680,6 +822,7 @@
   });
   function agir(t){
     var c;if(!t||!t.closest)return;
+    if(dep!==null&&!jeu&&(c=t.closest(".mc-ch,.mc-vide"))){poser(+c.getAttribute("data-s"));return;}
     if((c=t.closest(".mc-ch")))servir(+c.getAttribute("data-s"));
     else if(t.closest(".mc-cad"))prendreCadeau();
     else if(t.closest(".mc-star"))clinEtoile();
@@ -688,11 +831,13 @@
   }
   SV.addEventListener("click",function(e){agir(e.target);});
   SV.addEventListener("keydown",function(e){
-    if((e.key==="Enter"||e.key===" ")&&e.target.closest&&e.target.closest(".mc-ch,.mc-cad,.mc-star,.mc-lune,.mc-b")){e.preventDefault();agir(e.target);}
+    if((e.key==="Enter"||e.key===" ")&&e.target.closest&&e.target.closest(".mc-ch,.mc-vide,.mc-cad,.mc-star,.mc-lune,.mc-b")){e.preventDefault();agir(e.target);}
   });
   document.addEventListener("keydown",function(e){
-    if(!actif()||!jeu||e.ctrlKey||e.metaKey||e.altKey||!/^[1-6]$/.test(e.key))return;
-    servir(+e.key-1);
+    if(!actif()||e.ctrlKey||e.metaKey||e.altKey)return;
+    if(e.key==="Escape"&&dep!==null&&!jeu){dep=null;msg("Déplacement annulé.");refaire();return;}
+    if(!jeu||!/^[1-6]$/.test(e.key))return;
+    servir(etat.cp*NSL+(+e.key-1));
   });
   $("mc-recom").addEventListener("click",function(){
     var bt=$("mc-recom"),dt=etat.dt,so=etat.so;
@@ -700,7 +845,7 @@
     clearTimeout(confirme);confirme=0;bt.textContent="Recommencer";
     jeu=null;ambiance(false);pluieFX(false);lumieres(false);
     foule.forEach(function(v){if(v.el.parentNode)v.el.parentNode.removeChild(v.el);});foule=[];
-    etat={p:80,j:1,ch:{},de:{},sv:0,dt:dt,so:so,rec:0,cj:0};sauver();msg("Nouvelle place, tout est à construire.");refaire();
+    etat={p:80,j:1,ch:{},de:{},sv:0,dt:dt,so:so,rec:0,cj:0,pl:1,cp:0};dep=null;sauver();msg("Nouvelle place, tout est à construire.");refaire();
   });
   /* ----- entrée / sortie de la page (la case n’existe qu’à partir du 5 décembre, minuit) ----- */
   function pause(){
