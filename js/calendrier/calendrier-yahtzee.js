@@ -193,8 +193,8 @@
   var reduit=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
   var zAccueil=$("yz-accueil"),zJeu=$("yz-jeu"),zFin=$("yz-fin"),zDes=$("yz-des"),zTour=$("yz-tour"),zTexte=$("yz-texte"),
       zAbeille=$("yz-abeille"),zCorps=$("yz-corps"),btnCommencer=$("yz-commencer"),btnLancer=$("yz-lancer"),btnVite=$("yz-vite"),
-      btnNouveau=$("yz-nouveau"),btnRejouer=$("yz-rejouer"),zBilan=$("yz-bilan"),zSurHaut=$("yz-surprise-haut");
-  if(!zDes||!zCorps||!btnLancer||!zTexte)return;
+      btnNouveau=$("yz-nouveau"),btnSon=$("yz-son"),btnRejouer=$("yz-rejouer"),zBilan=$("yz-bilan"),zSurHaut=$("yz-surprise-haut");
+  if(!zDes||!zCorps||!btnLancer||!zTexte||!btnSon)return;
 
   function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
   function lire(cle,def){try{var v=JSON.parse(localStorage.getItem(cle));return v==null?def:v;}catch(e){return def;}}
@@ -247,6 +247,72 @@
   function att(ms,tk){return new Promise(function(ok){setTimeout(function(){ok(tk===jeton);},ms*vit());});}
   function dire(t){zTexte.textContent=t;}
 
+  /* ---------- Sons (synthétisés, aucun fichier audio) ---------- */
+  var CLE_SON="yahtzee-son";
+  var sonActif=lire(CLE_SON,true)!==false,AC=null,MAITRE=null,BRUIT=null;
+  function audio(){
+    if(!sonActif)return null;
+    if(!AC){
+      try{
+        var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
+        AC=new C();MAITRE=AC.createGain();MAITRE.gain.value=.55;MAITRE.connect(AC.destination);
+        BRUIT=AC.createBuffer(1,AC.sampleRate*.2,AC.sampleRate);
+        var d=BRUIT.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+      }catch(e){AC=null;return null;}
+    }
+    if(AC.state==="suspended"&&AC.resume)AC.resume().catch(function(){});
+    return AC;
+  }
+  /* une note : fréquence (Hz), départ (s), durée (s), forme d’onde, volume, fréquence d’arrivée facultative */
+  function note(f,dep,dur,type,vol,f2){
+    var c=audio();if(!c)return;
+    var t=c.currentTime+dep,o=c.createOscillator(),g=c.createGain();
+    o.type=type||"sine";o.frequency.setValueAtTime(f,t);
+    if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||.2,t+.012);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g);g.connect(MAITRE);o.start(t);o.stop(t+dur+.03);
+  }
+  function clac(dep,vol,freq){
+    var c=audio();if(!c)return;
+    var t=c.currentTime+dep,s2=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();
+    s2.buffer=BRUIT;f.type="bandpass";f.frequency.value=freq||2200+Math.random()*1800;f.Q.value=1.4;
+    g.gain.setValueAtTime(vol||.35,t);g.gain.exponentialRampToValueAtTime(0.0001,t+.035);
+    s2.connect(f);f.connect(g);g.connect(MAITRE);s2.start(t,Math.random()*.1);s2.stop(t+.05);
+  }
+  function sonRoule(){
+    var t=0,gap=.03,i=0;
+    while(t<.6){clac(t,.22+Math.random()*.2);t+=gap;gap*=1.09+Math.random()*.05;i++;}
+  }
+  function sonPose(){note(190,0,.09,"triangle",.16,120);clac(0,.22,1500);}
+  function sonTenir(on){note(on?560:420,0,.07,"triangle",.14,on?700:340);}
+  function sonBzzz(dur){
+    var c=audio();if(!c)return;
+    var t=c.currentTime,o=c.createOscillator(),g=c.createGain(),lfo=c.createOscillator(),lg=c.createGain(),f=c.createBiquadFilter();
+    o.type="sawtooth";o.frequency.setValueAtTime(150,t);o.frequency.linearRampToValueAtTime(190,t+dur*.5);o.frequency.linearRampToValueAtTime(140,t+dur);
+    lfo.frequency.value=28;lg.gain.value=14;lfo.connect(lg);lg.connect(o.frequency);
+    f.type="lowpass";f.frequency.value=950;
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(.09,t+.06);g.gain.setValueAtTime(.09,t+dur-.1);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(f);f.connect(g);g.connect(MAITRE);o.start(t);lfo.start(t);o.stop(t+dur+.03);lfo.stop(t+dur+.03);
+  }
+  function sonCase(pts){
+    if(pts===0){note(247,0,.16,"triangle",.17,185);note(185,.14,.26,"triangle",.17,140);return;}
+    note(659,0,.12,"triangle",.2);note(784,.08,.18,"triangle",.2);
+    if(pts>=25){note(988,.17,.26,"triangle",.2);}
+  }
+  function sonYahtzee(){
+    [523,659,784,1047,1319,1568].forEach(function(f,i){note(f,i*.075,.2,"triangle",.2);});
+    [523,659,784,1047].forEach(function(f){note(f,.5,.7,"sine",.12);});
+  }
+  function sonVictoire(){
+    [523,659,784,1047].forEach(function(f,i){note(f,i*.14,.3,"triangle",.2);});
+    [523,659,784,1047].forEach(function(f){note(f,.6,.9,"sine",.12);});
+  }
+  function sonAttendri(){
+    [[659,0],[784,.28],[1047,.56],[988,.9],[784,1.2],[1047,1.55]].forEach(function(n){note(n[0],n[1],.6,"sine",.16);});
+    [523,659,784].forEach(function(f){note(f,1.55,1.4,"sine",.09);});
+  }
+  function sonDefaite(){note(392,0,.3,"triangle",.15);note(330,.28,.3,"triangle",.15);note(262,.56,.5,"triangle",.15);}
+
   /* ---------- Dés ---------- */
   var MOTIFS=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
   var boutons=[];
@@ -277,7 +343,8 @@
   }
   function animerDes(idx,vals,cible,tk){
     return new Promise(function(fin){
-      if(reduit||vite){idx.forEach(function(k){cible[k]=vals[k];});rendreDes();fin(tk===jeton);return;}
+      if(reduit||vite){clac(0,.3);idx.forEach(function(k){cible[k]=vals[k];});rendreDes();fin(tk===jeton);return;}
+      sonRoule();
       var t0=performance.now(),duree=620*vit(),fini={};
       idx.forEach(function(k){boutons[k].classList.add("roule");poser(k,de());});
       var iv=setInterval(function(){
@@ -285,7 +352,7 @@
         var t=performance.now()-t0,reste=0;
         idx.forEach(function(k,n){
           if(fini[k])return;
-          if(t>=duree+n*110){fini[k]=1;boutons[k].classList.remove("roule");poser(k,vals[k]);cible[k]=vals[k];}
+          if(t>=duree+n*110){fini[k]=1;boutons[k].classList.remove("roule");poser(k,vals[k]);cible[k]=vals[k];sonPose();}
           else{poser(k,de());reste++;}
         });
         if(!reste){clearInterval(iv);rendreDes();fin(true);}
@@ -294,7 +361,7 @@
   }
   function basculerTenu(k){
     if(!peutTenir())return;
-    P.tenus[k]=!P.tenus[k];V.tenus=P.tenus;
+    P.tenus[k]=!P.tenus[k];V.tenus=P.tenus;sonTenir(P.tenus[k]);
     sauver();rendreDes();
   }
 
@@ -437,7 +504,7 @@
     V.tenus=P.tenus;
     rendreTout();
     var c=compter(P.des);
-    if(plusGrand(c)===5)dire("Cinq dés identiques ! Inès, tu tiens un Yahtzee !"+(P.moi.s[I_YAHTZEE]!==null?" Règle du joker : seules certaines cases sont permises.":""));
+    if(plusGrand(c)===5){sonYahtzee();dire("Cinq dés identiques ! Inès, tu tiens un Yahtzee !"+(P.moi.s[I_YAHTZEE]!==null?" Règle du joker : seules certaines cases sont permises.":""));}
     else if(P.lancers===0)dire("Dernier lancer. Choisis une case dans ta colonne.");
     else if(premier)dire("Touche les dés à garder, puis relance. Ou inscris déjà tes points dans ta colonne.");
     else dire("Tu peux encore garder des dés et relancer, ou choisir une case.");
@@ -449,6 +516,7 @@
     if(!o)return;
     var tk=++jeton;
     inscrire(P.moi,o);
+    if(cat===I_YAHTZEE&&o.pts===50)sonYahtzee();else sonCase(o.pts);
     P.phase="bot";P.tenus=[false,false,false,false,false];
     sauver();
     V.tenus=P.tenus;
@@ -488,7 +556,7 @@
     occupe=true;
     V.des=[0,0,0,0,0];V.tenus=[false,false,false,false,false];
     rendreTout();
-    dire(au(T_DEBUT_BOT));
+    dire(au(T_DEBUT_BOT));sonBzzz(.45);
     if(!await att(900,tk))return;
     for(n=0;n<t.rolls.length;n++){
       var idx=[];
@@ -507,6 +575,7 @@
     if(t.rolls.length<3&&t.rolls.length-1===t.holds.length){dire("Je garde tout, ça me va très bien.");if(!await att(900,tk))return;}
     lignes[t.cat].tr.classList.add("choix");
     dire(phraseCase(t));
+    if(t.cat===I_YAHTZEE&&t.pts===50)sonYahtzee();else{sonCase(t.pts);if(t.bonus)sonYahtzee();}
     if(!await att(1200,tk))return;
     inscrire(P.botF,{cat:t.cat,pts:t.pts,bonus:t.bonus});
     P.botN++;P.ronde++;occupe=false;
@@ -567,6 +636,7 @@
     dire(P.resultat==="gagne"?"Bravo, Inès !":P.resultat==="perdu"?"Bien joué, Inès.":"Égalité parfaite !");
     if(neuf){
       if(P.debloque&&window.abeilleReussite)abeilleReussite();
+      if(P.resultat==="gagne")sonVictoire();else if(P.debloque==="attendri")sonAttendri();else if(P.resultat==="perdu")sonDefaite();else sonCase(30);
       zFin.scrollIntoView({behavior:reduit?"auto":"smooth",block:"start"});
     }
   }
@@ -602,6 +672,15 @@
   btnCommencer.addEventListener("click",nouvellePartie);
   btnLancer.addEventListener("click",lancerMoi);
   btnRejouer.addEventListener("click",nouvellePartie);
+  function rendreSon(){
+    btnSon.setAttribute("aria-pressed",sonActif?"true":"false");
+    btnSon.textContent=sonActif?"🔊 Son activé":"🔇 Son coupé";
+  }
+  btnSon.addEventListener("click",function(){
+    sonActif=!sonActif;ecrire(CLE_SON,sonActif);rendreSon();
+    if(sonActif){sonTenir(true);}
+  });
+  rendreSon();
   btnVite.addEventListener("click",function(){
     vite=!vite;btnVite.setAttribute("aria-pressed",vite?"true":"false");
     btnVite.textContent=vite?"Vitesse normale":"Accélérer Bzzz";
