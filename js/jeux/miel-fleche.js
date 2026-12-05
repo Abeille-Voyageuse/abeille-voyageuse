@@ -360,7 +360,7 @@
     var n=num(li);
     li.className="case ouverte";
     li.removeAttribute("title");
-    li.innerHTML=n===5?'<a href="#marche" aria-label="Case 5 : un marché t’attend">5</a>':n===4?'<a href="#livre-audio" aria-label="Case 4 : une histoire t’attend">4</a>':n===3?'<a href="#tableau" aria-label="Case 3 : le tableau d’Ines t’attend">3</a>':n===2?'<a href="#petales" aria-label="Case 2 : un jeu t’attend">2</a>':n===1?'<a href="#sapin" aria-label="Case 1 : un jeu t’attend">1</a>':'<span>'+n+'</span>';
+    li.innerHTML=n===6?'<a href="#yahtzee" aria-label="Case 6 : un jeu t’attend">6</a>':n===5?'<a href="#marche" aria-label="Case 5 : un marché t’attend">5</a>':n===4?'<a href="#livre-audio" aria-label="Case 4 : une histoire t’attend">4</a>':n===3?'<a href="#tableau" aria-label="Case 3 : le tableau d’Ines t’attend">3</a>':n===2?'<a href="#petales" aria-label="Case 2 : un jeu t’attend">2</a>':n===1?'<a href="#sapin" aria-label="Case 1 : un jeu t’attend">1</a>':'<span>'+n+'</span>';
   }
   function surveiller(){
     lireHeure().then(function(b){
@@ -389,6 +389,7 @@
       if(n===3)location.hash="#tableau";
       if(n===4)location.hash="#livre-audio";
       if(n===5)location.hash="#marche";
+      if(n===6)location.hash="#yahtzee";
     });
   });
   var msg=document.querySelector("#a-venir .msg"),devine=false;
