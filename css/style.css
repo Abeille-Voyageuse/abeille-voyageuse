@@ -801,3 +801,14 @@ nav a .pastille,.menu-liste a .pastille{margin-left:.5rem}
 @keyframes mc-sec{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
 @keyframes mc-trn{from{transform:translate(700px,56px)}to{transform:translate(-170px,34px)}}
 @media (prefers-reduced-motion:reduce){#mc-svg .mc-fly,#mc-svg .mc-etin,#mc-svg .mc-ban,#mc-svg .mc-chute,#mc-svg .mc-bondit,#mc-svg .mc-saut,#mc-svg .mc-vol .mc-b-bob,#mc-svg .mc-aile,#mc-svg .mc-sec .mc-b-bob,.mc-vide.mc-cible{animation:none}#mc-svg .mc-trn{animation:none;transform:translate(470px,46px)}#mc-svg .mc-barre i{transition:none}}
+
+/* Case 5 : nouvelles décorations (brasero, drapeaux aux lampadaires) */
+#mc-svg .mc-flam{transform-box:fill-box;transform-origin:50% 100%;animation:mc-flam .55s ease-in-out infinite alternate}
+#mc-svg .mc-brase{animation:mc-brase 1.8s ease-in-out infinite alternate}
+#mc-svg .mc-drap{transform-box:fill-box;animation:mc-drap 2.4s ease-in-out infinite alternate}
+#mc-svg .mc-drap-g{transform-origin:0 50%}
+#mc-svg .mc-drap-d{transform-origin:100% 50%}
+@keyframes mc-flam{from{transform:scale(1,1)}to{transform:scale(.92,1.14)}}
+@keyframes mc-brase{from{opacity:.65}to{opacity:1}}
+@keyframes mc-drap{from{transform:skewY(-3deg)}to{transform:skewY(3deg)}}
+@media (prefers-reduced-motion:reduce){#mc-svg .mc-flam,#mc-svg .mc-brase,#mc-svg .mc-drap{animation:none}}
