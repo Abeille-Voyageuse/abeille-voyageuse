@@ -799,18 +799,30 @@
     etat.p+=5;etat.cj=etat.j;sauver();flotte("+5",386,312,"#f7dc5b");etincelles(386,330,8,"#f7c531");sonPourboire();
     msg("Un pot de miel doré : +5 pots. Merci, étoile du sapin !");scores();panneau();
   }
-  /* le traîneau du Père Noël (renne, traîneau, sac) passe devant la lune, de droite à gauche */
-  var TRAIN='<g transform="scale(.85)"><path d="M44 -6H8" stroke="'+INK+'" stroke-width="1.2"/>'
+  /* le traîneau du Père Noël (tiré par l’abeille et la coccinelle du site en bonnet de Noël, traîneau, sac) passe devant la lune, de droite à gauche */
+  function bonnet(cx,cy,r){
+    var y=cy-r*.75;
+    return '<path d="M'+(cx-r*.9)+' '+y+'Q'+(cx-r*.7)+' '+(y-r*1.6)+' '+(cx+r*.1)+' '+(y-r*2)+'Q'+(cx+r*.1)+' '+(y-r)+' '+(cx+r*.7)+' '+y+'Z"'+si("#e8352b",1.5)+'/>'
+      +'<rect x="'+(cx-r*1.1)+'" y="'+(y-r*.35)+'" width="'+(r*2.1)+'" height="'+(r*.8)+'" rx="'+(r*.4)+'"'+si("#f3f4e7",1.3)+'/><circle cx="'+(cx+r*.1)+'" cy="'+(y-r*2)+'" r="'+(r*.42)+'"'+si("#f3f4e7",1.2)+'/>';
+  }
+  function trainSvg(){
+  var P=window.POLLEN||{},ab=P.orig,co=P.coccinelle;
+  return '<g transform="scale(.85)"><path d="M44 -6H8" stroke="'+INK+'" stroke-width="1.2"/>'
     +'<path d="M44 -2Q44 -18 58 -18H86Q92 -18 92 -10Q92 2 78 2H48Z"'+si("#e8352b",2)+'/><path d="M40 7H94Q101 7 101 -1" stroke="'+INK+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
     +'<circle cx="74" cy="-22" r="9"'+si("#8a5a38",2)+'/><circle cx="60" cy="-22" r="5"'+si("#f3c9a0",1.6)+'/><path d="M55.5 -24Q58 -33 66 -29Q65 -25 64 -23Z"'+si("#e8352b",1.5)+'/>'
-    +[0,26].map(function(x,i){return '<path d="M'+(x-5)+' 2V10M'+(x+6)+' 2V10M'+(x-8)+' 2V9" stroke="'+INK+'" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="'+x+'" cy="-3" rx="11" ry="6"'+si("#8a5a38",2)+'/><path d="M'+(x-8)+' -5L'+(x-13)+' -12" stroke="'+INK+'" stroke-width="5" stroke-linecap="round"/><path d="M'+(x-8)+' -5L'+(x-13)+' -12" stroke="#8a5a38" stroke-width="2.6" stroke-linecap="round"/><circle cx="'+(x-14)+'" cy="-13" r="4"'+si("#8a5a38",1.8)+'/><path d="M'+(x-14)+' -17L'+(x-17)+' -24M'+(x-14)+' -17L'+(x-11)+' -24" stroke="'+INK+'" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="'+(x-18)+'" cy="-12" r="'+(i?1.4:2.4)+'" fill="'+(i?INK:"#e8352b")+'" stroke="'+INK+'" stroke-width="1"/>';}).join("")
+    +'<path d="M30 -5H8" stroke="'+INK+'" stroke-width="1.2"/>'
+    /* à l’avant, l’abeille du site ; derrière, la coccinelle du site (mêmes images que la transition et le sapin) : toutes deux coiffées d’un bonnet de Noël ; elles regardent vers la gauche, dans le sens du vol */
+    +(ab?'<image href="'+ab+'" x="-28" y="-22" width="36" height="27.4"/>'+bonnet(-19,-7.5,5):'<g transform="translate(-2 -8) scale(.75)">'+abeilleVec()+bonnet(-11,1,6)+'</g>')
+    +(co?'<image href="'+co+'" x="10" y="-20" width="36" height="27.4"/>'+bonnet(19,-5.5,5)
+      :'<g transform="translate(30 -4)"><path d="M-11 3Q-11 -11 2 -11Q15 -11 15 3Z"'+si("#e8352b",2)+'/><circle cx="-13" cy="0" r="5.2"'+si("#2b2416",1.8)+'/>'+bonnet(-13,0,5.2)+'</g>')
     +'</g>';
+  }
   function clinLune(){
     var g;
     if(traineau)return;
-    g=document.createElementNS(NS,"g");g.setAttribute("class","mc-trn");g.innerHTML=TRAIN;traineau=g;$("mc-fx").appendChild(g);
+    g=document.createElementNS(NS,"g");g.setAttribute("class","mc-trn");g.innerHTML=trainSvg();traineau=g;$("mc-fx").appendChild(g);
     cloche(1318,0,.02,.6);cloche(1568,.15,.02,.6);cloche(1318,.3,.02,.6);cloche(1568,.45,.02,.8);
-    msg("Chut… tu as vu ? Un traîneau passe devant la lune.");
+    msg("Chut… tu as vu ? Un traîneau, tiré par une abeille et une coccinelle en bonnet de Noël, passe devant la lune.");
     setTimeout(function(){if(g.parentNode)g.parentNode.removeChild(g);if(traineau===g)traineau=null;},reduit?2800:7400);
   }
   /* ----- Bzzz se pose sur un chalet (ou un lampadaire) de temps en temps ; un clic dessus fait un petit bzzz ----- */
