@@ -5,13 +5,14 @@
    Nouveautés : visiteurs particuliers (famille, généreux, patient), petits événements (coup de foule, pluie de flocons),
    nouveaux produits à débloquer avec les étoiles du marché, mode « détente » sans chrono, son discret facultatif,
    lumières qui s’allument à l’ouverture, neige qui s’accumule sur les toits, Bzzz qui se pose, clins d’œil cachés (étoile du sapin, lune).
+   Décos : guirlandes, neige, Bzzz en renfort, boîte aux lettres du Père Noël (pots chaque jour), brasero (patience aux chalets niveau 1), drapeaux irlandais et basque, boîte à musique (air de cloches à chaque étoile), feux d’artifice (jours de record).
    Progression gardée sur l’appareil (clé « abeille-marche »). L’ouverture de la case (date, clic) est gérée par js/jeux/miel-fleche.js. */
 (function(){
   var sec=document.getElementById("marche");if(!sec)return;
   var $=function(i){return document.getElementById(i);},CLE="abeille-marche",SV=$("mc-svg"),NS="http://www.w3.org/2000/svg";
   var reduit=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
   /* ----- barre de jeu (sous la scène), sélecteur de places (au-dessus) et menu à onglets (même principe que le sapin de la case 1) ----- */
-  var ONGLET=function(){};
+  var ONGLET=function(){},BOITE_POTS=10;
   (function(){
     var pan=sec.querySelector(".mc-panneau"),hud=$("mc-hud");if(!pan||!hud)return;
     hud.innerHTML='<div class="jeu-score" role="group" aria-label="Ton marché"><span>Pots <b id="mc-pots">80</b></span><span>Jour <b id="mc-jour">1</b></span><span>Étoiles <b id="mc-etoiles">☆☆☆☆☆</b></span></div>'
@@ -28,7 +29,8 @@
       +'<div class="sp-vues">'
       +'<div class="sp-vue" role="tabpanel" id="mc-v-chalets" aria-labelledby="mc-t-chalets"><div id="mc-chalets"></div></div>'
       +'<div class="sp-vue" role="tabpanel" id="mc-v-places" aria-labelledby="mc-t-places" hidden><div id="mc-places"></div></div>'
-      +'<div class="sp-vue" role="tabpanel" id="mc-v-deco" aria-labelledby="mc-t-deco" hidden><div class="sp-ligne" id="mc-deco"></div></div>'
+      +'<div class="sp-vue" role="tabpanel" id="mc-v-deco" aria-labelledby="mc-t-deco" hidden><div class="sp-ligne" id="mc-deco"></div>'
+      +'<p class="sn-aide"><b>Guirlandes</b> : visiteurs 30 % plus patients. <b>Brasero</b> : 40 % de patience en plus, mais seulement pour les visiteurs qui ne demandent que des produits de chalets de niveau 1 (cumulable avec les guirlandes). <b>Boîte aux lettres du Père Noël</b> : '+BOITE_POTS+' pots au début de chaque journée. <b>Drapeaux irlandais et basque</b> : juste pour le plaisir des yeux. <b>Boîte à musique</b> : un petit air de cloches à chaque étoile gagnée (elle suit l’option Son). <b>Feux d’artifice</b> : à la fermeture d’une journée record (pas en mode « mouvement réduit »).</p></div>'
       +'<div class="sp-vue" role="tabpanel" id="mc-v-options" aria-labelledby="mc-t-options" hidden>'
       +'<div class="sp-ligne mc-opts"><button type="button" class="sd-btn" id="mc-detente" aria-pressed="false">Mode détente</button><button type="button" class="sd-btn" id="mc-son" aria-pressed="false">Son</button></div>'
       +'<p class="sn-aide">Ouvre le marché pendant 40 secondes : les visiteurs arrivent à pied et demandent un produit. Touche le bon chalet (ou la touche 1 à 6 de ton clavier : les numéros de la place affichée) avant qu’ils ne s’impatientent. Plus ton chalet est amélioré, plus il rapporte. Ton sapin de la case 1 trône au milieu de la première place.</p>'
@@ -79,7 +81,11 @@
     {n:"Patinoire",p:350,ciel:["#0a2c3c","#1f5d70"],m:["#1f5a78","#174a64"]},
     {n:"Fontaine de miel",p:500,ciel:["#2b1708","#6e4220"],m:["#7a4a2a","#5e3820"]}
   ];
-  var DECO={lum:{n:"Guirlandes lumineuses",p:25},neige:{n:"Neige qui tombe (+1 pot par vente)",p:15},bzzz:{n:"Bzzz en renfort",p:35}};
+  var DECO={lum:{n:"Guirlandes lumineuses",p:25},neige:{n:"Neige qui tombe (+1 pot par vente)",p:15},bzzz:{n:"Bzzz en renfort",p:35},
+    boite:{n:"Boîte aux lettres du Père Noël (+10 pots par jour)",p:60},brasero:{n:"Brasero (visiteurs plus patients aux chalets niveau 1)",p:40},drapeaux:{n:"Drapeaux irlandais et basque",p:20},
+    musique:{n:"Boîte à musique (air de cloches à chaque étoile)",p:25},feux:{n:"Feux d’artifice (jours de record)",p:45}};
+  /* réglages des nouvelles décos : pots donnés par la boîte aux lettres à chaque journée, multiplicateur de patience du brasero (guirlandes : ×1,3) */
+  var BRASERO_PAT=1.4;
   var LEDC=["#f4a6b8","#f7dc5b","#00dcf9","#d16fd6","#8bd96b"];
   var VENDEURS=["#d16fd6","#3f63a8","#e8523f","#2e6b4c","#f7c531","#f4a6b8"];
   /* visiteurs : manteau, bonnet/écharpe, peau */
@@ -120,16 +126,21 @@
     var im=window.POLLEN&&POLLEN.orig,c;
     if(k==="lum")c='<path d="M-3 -16H3" stroke="'+INK+'" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="0" cy="-3" rx="9" ry="11"'+si("#f7dc5b")+'/><rect x="-5" y="7" width="10" height="7" rx="1.5"'+si("#cfcabb",2)+'/>';
     else if(k==="neige")c='<g fill="none" stroke-linecap="round"><path d="'+FLOCON+'" stroke="'+INK+'" stroke-width="6"/><path d="'+FLOCON+'" stroke="#bfe6ff" stroke-width="3"/></g>';
+    else if(k==="boite")c='<rect x="-2.5" y="2" width="5" height="14"'+si("#8a5a38",1.8)+'/><path d="M-12 -2Q-12 -15 0 -15Q12 -15 12 -2V7H-12Z"'+si("#e8352b",2)+'/><rect x="-12" y="3" width="24" height="3.6"'+si("#fffdf3",1.4)+'/><rect x="-7" y="-4" width="14" height="3" rx="1.2" fill="'+INK+'"/><polygon points="'+etoile5(0,-9,3.4,1.5)+'"'+si("#f7c531",1)+'/>';
+    else if(k==="brasero")c='<path d="M-9 6L-12 16M9 6L12 16" stroke="'+INK+'" stroke-width="2.4" stroke-linecap="round"/><path d="M-13 2Q-12 13 0 14Q12 13 13 2Z"'+si("#4a4a52",2)+'/><path d="M-5 1Q-9 -9 -2 -15Q-2 -8 1 -7Q0 -12 5 -18Q10 -9 6 1Z"'+si("#f3a33a",1.8)+'/><path d="M-1.5 1Q-3 -4 0 -8Q3 -4 1.5 1Z" fill="#f7dc5b"/>';
+    else if(k==="drapeaux")c='<path d="M-13 -16V17" stroke="'+INK+'" stroke-width="2.4" stroke-linecap="round"/><rect x="-12" y="-14" width="7" height="12" fill="#169b62"/><rect x="-5" y="-14" width="6" height="12" fill="#fffdf3"/><rect x="1" y="-14" width="7" height="12" fill="#ff883e"/><rect x="-12" y="-14" width="20" height="12" fill="none" stroke="'+INK+'" stroke-width="1.6"/><rect x="-12" y="2" width="20" height="12" fill="#d52b1e"/><path d="M-12 2L8 14M8 2L-12 14" stroke="#009b48" stroke-width="2"/><path d="M-2 2V14M-12 8H8" stroke="#fffdf3" stroke-width="2"/><rect x="-12" y="2" width="20" height="12" fill="none" stroke="'+INK+'" stroke-width="1.6"/>';
+    else if(k==="musique")c='<rect x="-14" y="2" width="28" height="13" rx="2"'+si("#b9835a",2)+'/><path d="M-14 2L-10 -3H10L14 2Z"'+si("#d9a273",2)+'/><circle cx="8" cy="8.5" r="2.4"'+si("#f7c531",1.2)+'/><path d="M2 -5V-15L9 -17" stroke="'+INK+'" stroke-width="2.2" fill="none" stroke-linecap="round"/><ellipse cx="0" cy="-5" rx="3.4" ry="2.5"'+si("#f7dc5b",1.4)+'/>';
+    else if(k==="feux")c='<g fill="none" stroke-linecap="round"><path d="M0 -15V-5M0 5V15M-15 0H-5M5 0H15M-10.5 -10.5L-4 -4M10.5 10.5L4 4M10.5 -10.5L4 -4M-10.5 10.5L-4 4" stroke="'+INK+'" stroke-width="6"/><path d="M0 -15V-5M0 5V15M-15 0H-5M5 0H15M-10.5 -10.5L-4 -4M10.5 10.5L4 4M10.5 -10.5L4 -4M-10.5 10.5L-4 4" stroke="#f7dc5b" stroke-width="3"/></g>';
     else c=im?'<image href="'+im+'" x="-20" y="-15.2" width="40" height="30.4"/>':'<g transform="scale(.9)">'+abeilleVec()+'</g>';
     return '<svg class="mc-ico" viewBox="-20 -20 40 40" width="22" height="22" aria-hidden="true" focusable="false">'+c+'</svg>';
   }
   /* ----- état ----- */
-  var etat={p:80,j:1,ch:{},de:{},sv:0,dt:false,so:false,rec:0,cj:0,pl:1,cp:0},dep=null,jeu=null,foule=[],raf=0,dernier=0,confirme=0,cadeau=null,traineau=null,pluieG=null;
+  var etat={p:80,j:1,ch:{},de:{},sv:0,dt:false,so:false,rec:0,cj:0,bl:0,pl:1,cp:0},dep=null,jeu=null,foule=[],raf=0,dernier=0,confirme=0,cadeau=null,traineau=null,pluieG=null;
   try{
     var b=JSON.parse(localStorage.getItem(CLE)||"null");
     if(b&&typeof b==="object"){
       if(isFinite(b.p))etat.p=Math.max(0,b.p|0);if(b.j>=1)etat.j=b.j|0;if(b.sv>=0)etat.sv=b.sv|0;
-      if(b.rec>=0)etat.rec=b.rec|0;if(b.cj>=0)etat.cj=b.cj|0;
+      if(b.rec>=0)etat.rec=b.rec|0;if(b.cj>=0)etat.cj=b.cj|0;if(b.bl>=0)etat.bl=b.bl|0;
       if(b.pl>=1)etat.pl=Math.min(PL.length,b.pl|0);if(b.cp>=0)etat.cp=Math.min(etat.pl-1,b.cp|0);
       etat.dt=b.dt===true;etat.so=b.so===true;
       if(b.ch&&typeof b.ch==="object")Object.keys(b.ch).forEach(function(k){var c=b.ch[k];if(k>=0&&k<etat.pl*NSL&&c&&CH[c.t])etat.ch[k]={t:c.t,r:(c.r|0)%4,n:Math.min(3,Math.max(1,(c.n|0)||1))};});
@@ -183,7 +194,20 @@
   function sonPourboire(){cloche(1320,0,.04,.5);cloche(1760,.09,.04,.7);}
   function sonOuvre(){cloche(523,0,.05,1.4);cloche(659,.22,.05,1.4);cloche(784,.44,.05,1.8);}
   function sonFerme(){cloche(523,0,.04,1.4);cloche(392,.3,.04,1.8);}
-  function sonEtoile(){cloche(784,0,.05,1);cloche(988,.14,.05,1);cloche(1318,.28,.05,1.6);}
+  function sonEtoile(){
+    if(etat.de.musique){
+      /* boîte à musique : un petit air de cloches (il ne joue que si l’option Son est active) */
+      [[784,0,.9],[988,.2,.9],[1175,.4,.9],[988,.62,.9],[1318,.84,.9],[1175,1.06,.9],[1568,1.3,2.2]].forEach(function(n){cloche(n[0],n[1],.045,n[2]);});
+      if(etat.so)flotte("♪",230,296,"#f7dc5b");
+    }else{cloche(784,0,.05,1);cloche(988,.14,.05,1);cloche(1318,.28,.05,1.6);}
+  }
+  function sonPop(){
+    var a=ac(),t,bf,d,i,s,f,g;if(!a)return;
+    t=a.currentTime;bf=a.createBuffer(1,Math.floor(a.sampleRate*.3),a.sampleRate);d=bf.getChannelData(0);
+    for(i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
+    s=a.createBufferSource();f=a.createBiquadFilter();g=a.createGain();s.buffer=bf;f.type="bandpass";f.frequency.value=1400;f.Q.value=.8;
+    g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+.3);s.connect(f);f.connect(g);g.connect(MG);s.start(t);
+  }
   function sonRate(){var a=ac(),t,o,g;if(!a)return;t=a.currentTime;o=a.createOscillator();g=a.createGain();o.type="triangle";o.frequency.setValueAtTime(330,t);o.frequency.exponentialRampToValueAtTime(250,t+.22);g.gain.setValueAtTime(.025,t);g.gain.exponentialRampToValueAtTime(.0001,t+.25);o.connect(g);g.connect(MG);o.start(t);o.stop(t+.28);}
   /* ambiance : un murmure de foule très bas, qui monte à l’ouverture et s’éteint à la fermeture */
   function ambiance(on){
@@ -274,6 +298,7 @@
       for(r=0;r<rows;r++)for(c=0;c<cols;c++)h+='<rect x="'+(m[0]+10+c*18)+'" y="'+(top+12+r*26)+'" width="9" height="13" fill="'+(((m[0]+c*7+r*3)%3)?"#f7c531":"#2f4a82")+'" stroke="#0d1b38" stroke-width="1.4"/>';
     });
     h+=lampe(16)+lampe(624);
+    if(etat.de.drapeaux)h+=drapeau(16,1,true)+drapeau(624,-1,false);
     /* la neige au sol (puis, par-dessus, les flaques de lumière des lampadaires) */
     h+='<path d="M0 238Q90 226 180 236T360 234T540 236T640 230V380H0Z" fill="#f4f8ff" stroke="'+INK+'" stroke-width="2.5"/><path d="M0 306Q160 292 320 304T640 300V380H0Z" fill="#e3edfa"/>'+flaque(16)+flaque(624);
     if(etat.de.lum){
@@ -281,6 +306,38 @@
       for(i=0;i<17;i++){t=i/16;x=16+608*t;y=112+168*t*(1-t);h+=ampoule(x,y+5,i);}
     }
     return h;
+  }
+  /* ----- nouvelles décorations ----- */
+  /* drapeau accroché à un bras de lampadaire (irlandais à gauche, basque à droite) ; il flotte doucement */
+  function drapeau(x,sens,irl){
+    var w=34,x0=sens>0?x+5:x-5-w,y0=138,f;
+    if(irl)f='<rect x="0" y="0" width="12" height="22" fill="#169b62"/><rect x="11.5" y="0" width="11.5" height="22" fill="#fffdf3"/><rect x="22.5" y="0" width="11.5" height="22" fill="#ff883e"/>';
+    else f='<rect width="34" height="22" fill="#d52b1e"/><path d="M0 0L34 22M34 0L0 22" stroke="#009b48" stroke-width="3.4"/><path d="M17 0V22M0 11H34" stroke="#fffdf3" stroke-width="3.4"/>';
+    return '<g aria-hidden="true"><path d="M'+x+' '+(y0-1)+'H'+(sens>0?x0+w:x0)+'" stroke="'+INK+'" stroke-width="2.2" stroke-linecap="round"/>'
+      +'<g class="mc-drap '+(sens>0?"mc-drap-g":"mc-drap-d")+'"><svg x="'+x0+'" y="'+y0+'" width="34" height="22" viewBox="0 0 34 22">'+f+'</svg>'
+      +'<rect x="'+x0+'" y="'+y0+'" width="34" height="22" fill="none" stroke="'+INK+'" stroke-width="1.8" stroke-linejoin="round"/></g></g>';
+  }
+  /* brasero : une vasque, des braises et des flammes qui dansent ; un halo chaud autour */
+  function brasero(x,y){
+    return '<g transform="translate('+x+' '+y+')" aria-hidden="true"><circle class="mc-brase" cx="0" cy="-24" r="36" fill="rgba(255,150,60,.18)"/><ellipse cx="0" cy="2" rx="17" ry="4" fill="#dbe6f5"/>'
+      +'<path d="M-9 -14L-13 0M9 -14L13 0" stroke="'+INK+'" stroke-width="3" stroke-linecap="round"/>'
+      +'<path d="M-16 -23Q-15 -9 0 -8Q15 -9 16 -23Z"'+si("#4a4a52",2.2)+'/><ellipse cx="0" cy="-23" rx="16" ry="4"'+si("#2b2b33",2)+'/><ellipse cx="0" cy="-23.4" rx="11.5" ry="2.6" fill="#e8523f"/>'
+      +'<g class="mc-flam"><path d="M-7 -24Q-11 -34 -3 -41Q-3 -33 1 -32Q0 -38 6 -45Q11 -35 7 -24Z"'+si("#f3a33a",1.8)+'/><path d="M-2.5 -24Q-4 -30 0 -35Q4 -30 2.5 -24Z" fill="#f7dc5b"/></g></g>';
+  }
+  /* boîte aux lettres du Père Noël : drapeau levé et lettre qui dépasse tant que la surprise du jour n’a pas été prise à l’ouverture du marché */
+  function boiteAuxLettres(x,y,att){
+    return '<g transform="translate('+x+' '+y+')" aria-hidden="true"><ellipse cx="0" cy="2" rx="17" ry="4" fill="#dbe6f5"/>'
+      +'<rect x="-2.5" y="-24" width="5" height="25"'+si("#8a5a38",2)+'/>'
+      +'<g transform="translate(16.5 -28) rotate('+(att?0:90)+')"><path d="M0 0V-18"'+' stroke="'+INK+'" stroke-width="2.2" stroke-linecap="round"/><path d="M0 -18H11V-11H0Z"'+si("#f7c531",1.5)+'/></g>'
+      +'<path d="M-14 -34Q-14 -53 0 -53Q14 -53 14 -34V-22H-14Z"'+si("#e8352b",2.2)+'/><rect x="-14" y="-27" width="28" height="4.6"'+si("#fffdf3",1.6)+'/>'
+      +(att?'<rect x="-5.5" y="-43" width="11" height="8" transform="rotate(-8 0 -39)"'+si("#fffdf3",1.2)+'/>':'')
+      +'<rect x="-8" y="-37" width="16" height="3.6" rx="1.5" fill="'+INK+'"/><polygon points="'+etoile5(0,-44,3.8,1.7)+'"'+si("#f7c531",1.1)+'/>'
+      +'<path d="M-13 -46Q-8 -57 0 -56Q8 -57 13 -46Q7 -49 0 -48.5Q-7 -49 -13 -46Z" fill="#f4f8ff" stroke="'+INK+'" stroke-width="1.6" stroke-linejoin="round"/></g>';
+  }
+  /* boîte à musique, posée sur le tonneau */
+  function boiteMusique(x,y){
+    return '<g transform="translate('+x+' '+y+')" aria-hidden="true"><rect x="-9" y="-9" width="18" height="9" rx="1.5"'+si("#b9835a",1.8)+'/><path d="M-9 -9L-6.5 -13H6.5L9 -9Z"'+si("#d9a273",1.8)+'/>'
+      +'<circle cx="5" cy="-4.4" r="1.6"'+si("#f7c531",1)+'/><path d="M-2 -15V-23L4 -24.5" stroke="'+INK+'" stroke-width="1.8" fill="none" stroke-linecap="round"/><ellipse cx="-3.4" cy="-14.6" rx="2.6" ry="2"'+si("#f7dc5b",1.2)+'/></g>';
   }
   function barrique(x,y){
     return '<g transform="translate('+x+' '+y+')" aria-hidden="true"><path d="M-11 -26Q-15 -13 -11 0H11Q15 -13 11 -26Z"'+si("#b9835a",2.2)+'/><path d="M-13 -18H13M-13 -8H13" stroke="'+INK+'" stroke-width="2.2"/><ellipse cx="0" cy="-26" rx="11" ry="3.5"'+si("#8a5a38",2)+'/></g>';
@@ -341,6 +398,9 @@
     var cp=etat.cp,base=cp*NSL,h=decor(),i,im=window.POLLEN&&POLLEN.orig,S=cp===0?lireSapin():null,sap=cp===0?sapinCopie(S):null,d='<filter id="mc-flou" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3.2"/></filter>',TR='<g transform="translate(320 340) scale(.72) translate(-150 -352)">';
     [2,5,1,4].forEach(function(l){var s=base+l;h+=etat.ch[s]?chalet(s):vide(s);});
     h+=barrique(230,340);
+    if(etat.de.musique)h+=boiteMusique(230,314);
+    if(etat.de.brasero)h+=brasero(158,348);
+    if(etat.de.boite)h+=boiteAuxLettres(428,346,etat.bl!==etat.j);
     if(cp>0)h+=centre(cp);
     else if(sap){d+=sap.d;h+=TR+sap.h+'</g>';}
     else h+=TR+sapinSecours(S)+'</g>';
@@ -437,6 +497,24 @@
       g.innerHTML='<g class="mc-etin" style="--dx:'+(Math.cos(a)*d).toFixed(1)+'px;--dy:'+(Math.sin(a)*d).toFixed(1)+'px"><polygon points="'+etoile5(0,0,5.5,2.4)+'"'+si(col||"#f7c531",1.2)+'/></g>';
       ajouterFx(g,1100);
     }
+  }
+  /* feux d’artifice de fin de journée record : quelques gerbes dans le ciel (rien du tout en mode « mouvement réduit ») */
+  function eclat(x,y,col){
+    var i,n=18,a,d,g;
+    for(i=0;i<n;i++){
+      a=i/n*2*Math.PI;d=44+Math.random()*30;
+      g=document.createElementNS(NS,"g");g.setAttribute("transform","translate("+x.toFixed(1)+" "+y.toFixed(1)+")");
+      g.innerHTML='<g class="mc-etin" style="--dx:'+(Math.cos(a)*d).toFixed(1)+'px;--dy:'+(Math.sin(a)*d+10).toFixed(1)+'px"><circle r="2.8" fill="'+col+'" stroke="'+INK+'" stroke-width="1"/></g>';
+      ajouterFx(g,1100);
+    }
+    g=document.createElementNS(NS,"g");g.setAttribute("transform","translate("+x.toFixed(1)+" "+y.toFixed(1)+")");
+    g.innerHTML='<g class="mc-etin" style="--dx:0px;--dy:0px"><circle r="9" fill="#fff6a8" opacity=".85"/></g>';ajouterFx(g,1100);
+    sonPop();
+  }
+  function feux(){
+    var i;
+    if(reduit)return;
+    for(i=0;i<6;i++)(function(k){setTimeout(function(){if(actif())eclat(90+Math.random()*460,48+Math.random()*80,LEDC[k%5]);},300+k*480);})(i);
   }
   function banniere(t){
     var g=document.createElementNS(NS,"g"),w=Math.round(t.length*7.4+34);
@@ -558,6 +636,8 @@
   }
   function refaire(){scene();panneau();majV();}
   /* ----- le jeu ----- */
+  /* brasero : seulement si tout ce que le visiteur demande se vend dans un chalet de niveau 1 */
+  function petitsChalets(want){return want.every(function(t){var s=slotDe(t);return s>=0&&etat.ch[s].n===1;});}
   function pose(){
     var libres=[],pool=[],r,type="n",want,t,x0,pos,g,G,k,rp,v;
     VX.forEach(function(_,i){if(!foule.some(function(w){return w.st!=="out"&&w.pos===i;}))libres.push(i);});
@@ -569,7 +649,7 @@
     if(etat.j>=2){if(r<.12)type="f";else if(r<.22)type="g";else if(r<.32)type="p";}
     want=[choisir()];if(type==="f")want.push(choisir());
     rp=Math.max(.7,1-(etat.j-1)*.02);
-    t=9000*(etat.de.lum?1.3:1)*(.85+Math.random()*.3)*(etat.dt?1:rp)*(type==="p"?2.2:type==="f"?1.6:1);
+    t=9000*(etat.de.lum?1.3:1)*(etat.de.brasero&&petitsChalets(want)?BRASERO_PAT:1)*(.85+Math.random()*.3)*(etat.dt?1:rp)*(type==="p"?2.2:type==="f"?1.6:1);
     pos=libres[Math.floor(Math.random()*libres.length)];
     x0=pos<2?-40:pos>2?680:(Math.random()<.5?-40:680);
     g=Math.floor(Math.random()*GENS.length);G=type==="p"?GRANDPERE:GENS[g];k=(g===3||g===7)&&type!=="p"?.82:1;
@@ -675,8 +755,9 @@
     if(!b.dt||b.serv>0)etat.j++;
     if(!b.dt&&b.serv>0&&b.serv>(etat.rec|0)){etat.rec=b.serv;rec=true;}
     sauver();ambiance(false);sonFerme();
+    if(rec&&etat.de.feux)feux();
     txt="Jour "+jr+" terminé : "+b.serv+" visiteur"+s1(b.serv)+" servi"+s1(b.serv)+(b.dt?"":", "+b.manq+" reparti"+s1(b.manq)+" déçu"+s1(b.manq))+", +"+b.gain+(b.gain>1?" pots.":" pot.")
-      +(rec?" Nouveau record !":"")+(b.etoile?" Une étoile de plus pour ton marché !":"")+(b.dt&&!b.serv?" (Sans visiteur servi, la journée ne compte pas.)":"")+" Construis, améliore ou décore, puis rouvre.";
+      +(rec?" Nouveau record !"+(etat.de.feux&&!reduit?" Feux d’artifice !":""):"")+(b.etoile?" Une étoile de plus pour ton marché !":"")+(b.dt&&!b.serv?" (Sans visiteur servi, la journée ne compte pas.)":"")+" Construis, améliore ou décore, puis rouvre.";
     msg(txt);
     if(b.etoile&&window.abeilleReussite)abeilleReussite();
     refaire();
@@ -685,13 +766,17 @@
     demarrerBoucle();
   }
   function lancer(){
+    var cl;
     if(jeu)return;
     if(!nbCh(etat.cp)){msg("Construis d’abord un chalet sur cette place.");return;}
     dep=null;
     jeu={reste:etat.dt?1:DUREE,dt:etat.dt,proch:600,serv:0,manq:0,gain:0,aide:6000,ecoule:0,rush:0,pluie:0,cl:9000,etoile:false,sc:0,
       ev:(!etat.dt&&Math.random()<.85)?{k:Math.random()<.5?"foule":"pluie",at:9000+Math.random()*16000}:null};
     lumieres(true);sonOuvre();ambiance(true);
-    msg(etat.dt?"Le marché est ouvert, sans chrono. Sers à ton rythme et ferme quand tu veux.":"Le marché est ouvert ! Touche le chalet qui vend ce que demande le visiteur (ou la touche 1 à 6).");
+    /* boîte aux lettres du Père Noël : une seule fois par journée (le mode détente sans visiteur servi ne fait pas avancer le jour, donc ne redonne rien) */
+    cl=etat.de.boite&&etat.bl!==etat.j;
+    if(cl){etat.p+=BOITE_POTS;etat.bl=etat.j;sauver();flotte("+"+BOITE_POTS,428,296,"#f7dc5b");sonPourboire();scene();}
+    msg((etat.dt?"Le marché est ouvert, sans chrono. Sers à ton rythme et ferme quand tu veux.":"Le marché est ouvert ! Touche le chalet qui vend ce que demande le visiteur (ou la touche 1 à 6).")+(cl?" Le Père Noël a laissé "+BOITE_POTS+" pots dans la boîte aux lettres.":""));
     panneau();demarrerBoucle();
   }
   /* ----- clins d’œil cachés ----- */
@@ -845,7 +930,7 @@
     clearTimeout(confirme);confirme=0;bt.textContent="Recommencer";
     jeu=null;ambiance(false);pluieFX(false);lumieres(false);
     foule.forEach(function(v){if(v.el.parentNode)v.el.parentNode.removeChild(v.el);});foule=[];
-    etat={p:80,j:1,ch:{},de:{},sv:0,dt:dt,so:so,rec:0,cj:0,pl:1,cp:0};dep=null;sauver();msg("Nouvelle place, tout est à construire.");refaire();
+    etat={p:80,j:1,ch:{},de:{},sv:0,dt:dt,so:so,rec:0,cj:0,bl:0,pl:1,cp:0};dep=null;sauver();msg("Nouvelle place, tout est à construire.");refaire();
   });
   /* ----- entrée / sortie de la page (la case n’existe qu’à partir du 5 décembre, minuit) ----- */
   function pause(){
