@@ -1,6 +1,6 @@
 /* Case 1 du calendrier de l’Avent : le sapin. On construit l’arbre (étages, couleur, pot, étoile) puis on le décore :
    une guirlande LED qu’on peut allumer (la scène passe alors « de nuit »), des décorations (Big Ben, maison de canal) qu’on déplace sur l’arbre,
-   et, en dernière catégorie, un unique cadeau : une lettre posée au pied du sapin. Menu par catégories dans le panneau de droite.
+   et, en dernière catégorie, les cadeaux : une lettre posée au pied du sapin (case 1) et, depuis la case 7, un paquet qui s’ouvre sur un poème écrit sous nos yeux par une abeille. Menu par catégories dans le panneau de droite.
    Le groupe <g id="sp-deco"> reçoit les décorations ; d’autres arriveront (achat + glisser-déposer).
    L’état est gardé sur l’appareil (clé « abeille-sapin »). */
 (function(){
@@ -361,9 +361,146 @@
     A.classList.add("sp-go");
   }
   function fermerLettre(){$("sp-lettre").hidden=true;if(apres)foc(apres);apres=null;}
+
+  /* ===== Case 7 : le cadeau du poème =====
+     Un paquet apparaît à gauche du pot dès que la case 7 est ouverte. Un clic le déballe, puis une abeille écrit le poème lettre par lettre
+     (elle suit la plume ; « Passer l’animation » affiche tout de suite). La première fois, l’écriture se joue en entier ; ensuite le poème s’affiche d’un coup
+     (avec un bouton pour revoir l’écriture). Le texte du poème se modifie ici : POEME_SALUT, POEME_STROPHES, SIGNATURE. */
+  var POEME_CLE="abeille-sapin-poeme",POEME_SALUT="Chère Inès,";
+  var POEME_STROPHES=[
+    ["Au soleil, tes yeux semblent brûler,","Et leur regard devient chaleureux.","Une couleur caramel, comme du sucre fondu,","Une teinte qui semble changer sous mes yeux."],
+    ["J’aime ton altruisme,","Tu ne réfléchis pas quand il faut aider.","Quand quelqu’un a besoin d’être épaulé,","Tu es souvent la première à te présenter."],
+    ["Tu es drôle, même avec tes blagues les plus nulles.","Tes blagues spontanées, tes jeux de mots,","Tes expressions, tes grimaces, tes façons de parler.","Il y a tant de petites choses dans tes mots,","Et tant de façons que tu as de me faire sourire."],
+    ["Tu sais aussi rire de toi-même,","De ton côté artiste, par exemple.","Tu arrives à en rire avec une certaine légèreté,","Même lorsque la santé vient te compliquer les journées."],
+    ["Alors forcément, je t’aime pour ce que tu m’apportes,","Mais ce n’est rien à côté de ce que j’admire en toi,","De tout ce qui fait que tu es simplement toi.","Tu es comme tu es,","Et c’est comme ça que je t’aime."]
+  ];
+  var pe={raf:0,chars:[],at:[],i:0,t0:0,scroll:true,ouverture:false,apres:null};
+  function poemeDispo(){try{return (JSON.parse(localStorage.getItem("calendrier-ouvertes"))||[]).indexOf(7)>=0;}catch(e){return false;}}
+  function poemeOuvert(){try{return localStorage.getItem(POEME_CLE)==="1";}catch(e){return false;}}
+  function elP(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+
+  /* le paquet : un cadeau jaune à ruban rose, à gauche du pot (symétrique de la lettre) */
+  function dessinerPaquetPoeme(g){
+    var c,ouvert,etin="",k,A=[[-26,-26],[24,-30],[-8,-38],[14,-40],[34,-14]];
+    if(!poemeDispo())return;
+    ouvert=poemeOuvert();
+    for(k=0;k<A.length;k++)etin+='<circle class="sp-cad2-etin" cx="'+A[k][0]*.3+'" cy="-20" r="2.6" fill="#f7dc5b" style="--dx:'+A[k][0]+'px;--dy:'+A[k][1]+'px"/>';
+    c=ne("g",{"class":"sp-cad sp-cad-poeme"+(ouvert?" sp-cad-ouvert":""),tabindex:"0",role:"button","aria-label":ouvert?"Rouvrir le cadeau : un poème":"Ouvrir le cadeau",transform:"translate(64 331) rotate(4)"});
+    c.innerHTML='<g class="sp-cad2">'
+      +'<rect class="sp-cad2-feuille" x="-13" y="-20" width="26" height="18" fill="#fffdf3" stroke="'+INK+'" stroke-width="1.8"/>'
+      +'<rect x="-22" y="-14" width="44" height="32" rx="2" fill="#f7c531" stroke="'+INK+'" stroke-width="2.5"/>'
+      +'<rect x="-4.5" y="-14" width="9" height="32" fill="#d16fd6" stroke="'+INK+'" stroke-width="1.8"/>'
+      +'<g class="sp-cad2-couv"><rect x="-25" y="-25" width="50" height="12" rx="2" fill="#f4a6b8" stroke="'+INK+'" stroke-width="2.5"/>'
+      +'<rect x="-4.5" y="-25" width="9" height="12" fill="#d16fd6" stroke="'+INK+'" stroke-width="1.8"/>'
+      +'<ellipse cx="-7" cy="-28" rx="7.5" ry="4.4" transform="rotate(-18 -7 -28)" fill="#d16fd6" stroke="'+INK+'" stroke-width="1.8"/>'
+      +'<ellipse cx="7" cy="-28" rx="7.5" ry="4.4" transform="rotate(18 7 -28)" fill="#d16fd6" stroke="'+INK+'" stroke-width="1.8"/>'
+      +'<circle cx="0" cy="-26" r="2.8" fill="#f4a6b8" stroke="'+INK+'" stroke-width="1.5"/></g>'
+      +etin+'</g>';
+    c.addEventListener("click",function(){ouvrirCadeau(c);});
+    c.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();ouvrirCadeau(c);}});
+    g.appendChild(c);
+  }
+
+  /* le texte : un <span> par lettre (invisible tant que l’abeille ne l’a pas écrite) ; at[] = l’instant où chaque lettre apparaît */
+  function construirePoeme(){
+    var t=$("sp-poeme-texte"),lu=$("sp-poeme-lu"),tm=700,BASE=16;
+    pe.chars=[];pe.at=[];vider(t);vider(lu);
+    function ligne(txt,cls,pause){
+      var d=elP("div","sp-p-l"+(cls?" "+cls:"")),mots=txt.split(" ");
+      mots.forEach(function(mot,k){
+        var m=elP("span","sp-m"),j,c;
+        for(j=0;j<mot.length;j++){
+          c=elP("span","sp-c",mot.charAt(j));m.appendChild(c);
+          pe.chars.push(c);pe.at.push(tm);tm+=BASE*(.7+Math.random()*.7);
+        }
+        d.appendChild(m);
+        if(k<mots.length-1){d.appendChild(document.createTextNode(" "));tm+=30;}
+      });
+      tm+=pause;lu.appendChild(elP("p",null,txt));
+      return d;
+    }
+    t.appendChild(ligne(POEME_SALUT,"sp-p-salut",550));
+    POEME_STROPHES.forEach(function(st){
+      var b=elP("div","sp-p-str");
+      st.forEach(function(l,i){b.appendChild(ligne(l,"",i===st.length-1?450:170));});
+      t.appendChild(b);
+    });
+    t.appendChild(ligne(SIGNATURE,"sp-p-sign",0));
+  }
+
+  /* la plume de l’abeille suit la dernière lettre écrite ; la fenêtre défile pour la garder à l’écran */
+  function placerAbeille(el){
+    var r=el.getBoundingClientRect(),s=$("sp-feuille").getBoundingClientRect(),ov=$("sp-poeme"),vh=ov.clientHeight;
+    $("sp-ab").style.transform="translate3d("+(r.right-s.left).toFixed(1)+"px,"+(r.bottom-s.top).toFixed(1)+"px,0)";
+    if(pe.scroll&&r.bottom>vh-160)ov.scrollTop+=r.bottom-(vh-160);
+  }
+  function boucleEcriture(now){
+    var e;
+    if(!pe.t0)pe.t0=now;
+    e=now-pe.t0;
+    while(pe.i<pe.chars.length&&pe.at[pe.i]<=e){pe.chars[pe.i].classList.add("v");pe.i++;}
+    if(pe.i>0)placerAbeille(pe.chars[pe.i-1]);
+    if(pe.i<pe.chars.length)pe.raf=requestAnimationFrame(boucleEcriture);else finEcriture(true);
+  }
+  function finEcriture(naturel){
+    var ab=$("sp-ab"),k;
+    cancelAnimationFrame(pe.raf);pe.raf=0;
+    for(k=0;k<pe.chars.length;k++)pe.chars[k].classList.add("v");
+    pe.i=pe.chars.length;
+    $("sp-passer").hidden=true;$("sp-rejouer").hidden=reduit;
+    if(naturel&&!reduit&&!ab.hidden){
+      placerAbeille(pe.chars[pe.chars.length-1]);
+      ab.classList.add("sp-ab-part");
+      setTimeout(function(){if(pe.i>=pe.chars.length)ab.hidden=true;},1100);
+    }else ab.hidden=true;
+  }
+  function lancerEcriture(){
+    var ab=$("sp-ab"),img=$("sp-ab-img"),P=window.POLLEN||{},k,ov=$("sp-poeme");
+    cancelAnimationFrame(pe.raf);
+    for(k=0;k<pe.chars.length;k++)pe.chars[k].classList.remove("v");
+    pe.i=0;pe.t0=0;pe.scroll=true;ov.scrollTop=0;
+    if(P.orig&&img.getAttribute("src")!==P.orig)img.setAttribute("src",P.orig);
+    img.hidden=!P.orig;
+    ab.className="sp-ab";ab.hidden=false;
+    $("sp-passer").hidden=false;$("sp-rejouer").hidden=true;
+    placerAbeille(pe.chars[0]);
+    pe.raf=requestAnimationFrame(boucleEcriture);
+  }
+  function afficherPoeme(anime){
+    var ov=$("sp-poeme");
+    try{localStorage.setItem(POEME_CLE,"1");}catch(e){}
+    construirePoeme();
+    ov.hidden=false;ov.scrollTop=0;
+    try{$("sp-poeme-fermer").focus({preventScroll:true});}catch(x){foc($("sp-poeme-fermer"));}
+    if(anime)lancerEcriture();else finEcriture(false);
+    pe.ouverture=false;
+  }
+  function ouvrirCadeau(c){
+    if(pe.ouverture||!poemeDispo())return;
+    var vu=poemeOuvert();
+    pe.ouverture=true;pe.apres=document.activeElement;
+    if(reduit||vu||!c){afficherPoeme(!vu&&!reduit);return;}
+    c.classList.add("sp-cad-ouvre");           /* le couvercle s’envole, puis le poème apparaît */
+    setTimeout(function(){afficherPoeme(true);},720);
+  }
+  function fermerPoeme(){
+    var g;
+    cancelAnimationFrame(pe.raf);pe.raf=0;pe.i=pe.chars.length;
+    $("sp-poeme").hidden=true;
+    dessinerCadeaux();majCadeauxTexte();
+    g=document.querySelector(".sp-cad-poeme");
+    if(pe.apres&&document.body.contains(pe.apres)&&pe.apres!==document.body)foc(pe.apres);else if(g)foc(g);
+    pe.apres=null;
+  }
+  function majCadeauxTexte(){
+    var pd=poemeDispo();
+    $("sp-poeme-btn").hidden=!pd;
+    $("sp-cad-aide").textContent=pd?"Deux paquets pour ton sapin : une lettre à poser, et un cadeau déjà posé qui t’attend. Clique dessus (ou sur « Ouvrir le cadeau ») pour le déballer.":"Un seul paquet au pied du sapin : une lettre.";
+  }
   function dessinerCadeaux(){
     var g=$("sp-cadeaux"),c;
     vider(g);
+    dessinerPaquetPoeme(g);
     if(!etat.c)return;
     c=ne("g",{"class":"sp-cad",tabindex:"0",role:"button","aria-label":"Lire la lettre",transform:"translate(236 334) rotate(-5)"});
     c.innerHTML='<rect x="-27" y="-17" width="54" height="34" rx="3" fill="#f3f4e7" stroke="#142b05" stroke-width="2.5"/>'
@@ -420,7 +557,8 @@
     Object.keys(DECOS).forEach(function(k){$(DECOS[k].bt).setAttribute("aria-pressed",etat.d[k]?"true":"false");});
     $("sp-lettre-btn").setAttribute("aria-pressed",etat.c?"true":"false");$("sp-lire").disabled=!etat.c;
     boutons("sp-essences",ESSENCES,"e");boutons("sp-pots",POTS,"p");boutons("sp-sommets",SOMMETS,"s");boutons("sp-lcol",LEDSETS,"lp");boutons("sp-lry",RYTHMES,"ry");boutons("sp-gp",GIRL,"gp");boutons("sp-fonds",FONDS,"f");
-    $("sp-svg").setAttribute("aria-label","Sapin de Noël de "+etat.t+" étages, "+ESSENCES[etat.e].n.toLowerCase()+", dans un "+POTS[etat.p].n.toLowerCase()+(etat.s!=="aucun"?", sommet : "+SOMMETS[etat.s].n.toLowerCase():"")+(etat.g?(etat.l?", guirlande LED allumée":", guirlande LED éteinte"):"")+nomsDecos()+(etat.c?", une lettre au pied du sapin":""));
+    $("sp-svg").setAttribute("aria-label","Sapin de Noël de "+etat.t+" étages, "+ESSENCES[etat.e].n.toLowerCase()+", dans un "+POTS[etat.p].n.toLowerCase()+(etat.s!=="aucun"?", sommet : "+SOMMETS[etat.s].n.toLowerCase():"")+(etat.g?(etat.l?", guirlande LED allumée":", guirlande LED éteinte"):"")+nomsDecos()+(etat.c?", une lettre au pied du sapin":"")+(poemeDispo()?", un cadeau à ouvrir au pied du sapin":""));
+    majCadeauxTexte();
     nouveau=-1;
   }
   $("sp-plus").addEventListener("click",function(){if(etat.t<MAX){nouveau=etat.t;etat.t++;sauver();rendre();}});
@@ -436,6 +574,24 @@
   $("sp-lettre-fermer").addEventListener("click",fermerLettre);
   $("sp-lettre").addEventListener("click",function(e){if(e.target===$("sp-lettre"))fermerLettre();});
   $("sp-lettre").addEventListener("keydown",function(e){if(e.key==="Escape"){e.preventDefault();fermerLettre();}else if(e.key==="Tab"){e.preventDefault();foc($("sp-lettre-fermer"));}});
+  $("sp-poeme-btn").addEventListener("click",function(){ouvrirCadeau(document.querySelector(".sp-cad-poeme"));});
+  $("sp-poeme-fermer").addEventListener("click",fermerPoeme);
+  $("sp-passer").addEventListener("click",function(){finEcriture(false);foc($("sp-poeme-fermer"));});
+  $("sp-rejouer").addEventListener("click",function(){lancerEcriture();});
+  $("sp-poeme").addEventListener("click",function(e){if(e.target===$("sp-poeme"))fermerPoeme();});
+  ["wheel","touchmove"].forEach(function(ev){$("sp-poeme").addEventListener(ev,function(){pe.scroll=false;},{passive:true});});
+  $("sp-poeme").addEventListener("keydown",function(e){
+    var bt,i,v;
+    if(e.key==="Escape"){e.preventDefault();fermerPoeme();return;}
+    if(e.key==="PageUp"||e.key==="Home"||e.key==="ArrowUp")pe.scroll=false;
+    if(e.key!=="Tab")return;
+    bt=Array.prototype.filter.call($("sp-poeme").querySelectorAll("button"),function(b){return !b.hidden&&!b.disabled;});
+    if(!bt.length)return;
+    i=bt.indexOf(document.activeElement);v=e.shiftKey?(i<=0?bt.length-1:i-1):(i<0||i>=bt.length-1?0:i+1);
+    e.preventDefault();foc(bt[v]);
+  });
+  /* on arrive sur le sapin (par exemple en ouvrant la case 7) : le cadeau apparaît s’il est disponible */
+  window.addEventListener("hashchange",function(){if(location.hash==="#sapin"){dessinerCadeaux();majCadeauxTexte();$("sp-svg").setAttribute("aria-label",$("sp-svg").getAttribute("aria-label").replace(/, un cadeau à ouvrir au pied du sapin/,"")+(poemeDispo()?", un cadeau à ouvrir au pied du sapin":""));}});
   Object.keys(DECOS).forEach(function(k){
     $(DECOS[k].bt).addEventListener("click",function(){
       if(etat.d[k])delete etat.d[k];else etat.d[k]={x:DECOS[k].x,y:DECOS[k].y};
