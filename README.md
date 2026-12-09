@@ -6,6 +6,7 @@
 - `js/` : scripts généraux du site.
 - `js/jeux/` : scripts des jeux.
 - `js/calendrier/` : scripts des cases du calendrier.
+- `img/piste/` : dessins de la case 10 (gel, Kinder Bzzzno, RedBzzz), affichés dans « La piste de Bzzz ».
 
 ## Important
 - Les chemins des pièces jointes e-Miel qui pointent vers `pj/` doivent rester inchangés.
