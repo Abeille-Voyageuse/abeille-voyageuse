@@ -24,8 +24,29 @@
   function shuf(r,a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(r()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function som(a){return a.reduce(function(x,y){return x+y;},0);}
   function idx(a,f){var o=[];a.forEach(function(x,i){if(f(x,i))o.push(i);});return o;}
+  /* Dessins existants du site, repris tels quels du Memory (miel-fleche.js) : pot de miel, trèfle, alvéole, cœur, soleil, étoile, goutte, feuille */
+  function V(c){return '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">'+c+'</svg>';}
+  var F='<path transform="translate(32 33) scale(.9)@" d="M0 0C-14 -10 -13 -25 0 -16C13 -25 14 -10 0 0Z"/>';
+  var SV={
+    trefle:V('<g fill="#2f7a52" stroke="#1f4d3a" stroke-width="2" stroke-linejoin="round">'+F.replace("@","")+F.replace("@"," rotate(120)")+F.replace("@"," rotate(240)")+'</g><path d="M32 33Q31 47 37 58" fill="none" stroke="#1f4d3a" stroke-width="3.5" stroke-linecap="round"/>'),
+    pot:V('<rect x="17" y="22" width="30" height="32" rx="8" fill="#f7c531" stroke="#142b05" stroke-width="2.5"/><rect x="19" y="13" width="26" height="10" rx="3" fill="#d16fd6" stroke="#142b05" stroke-width="2.5"/><rect x="22" y="31" width="20" height="13" rx="3" fill="#f3f4e7" stroke="#142b05" stroke-width="2"/><path d="M28 37.5h8" stroke="#142b05" stroke-width="2.5" stroke-linecap="round"/>'),
+    alveole:V('<polygon points="32,8 52.8,20 52.8,44 32,56 11.2,44 11.2,20" fill="#f7c531" stroke="#142b05" stroke-width="2.5" stroke-linejoin="round"/><polygon points="32,20 42.4,26 42.4,38 32,44 21.6,38 21.6,26" fill="#f7dc5b" stroke="#142b05" stroke-width="2" stroke-linejoin="round"/>'),
+    coeur:V('<path d="M32 54C10 38 8 22 20 15C27 11 32 16 32 20C32 16 37 11 44 15C56 22 54 38 32 54Z" fill="#f4a6b8" stroke="#142b05" stroke-width="2.5" stroke-linejoin="round"/>'),
+    soleil:V('<g stroke="#e8a200" stroke-width="4" stroke-linecap="round"><path d="M50 32h8M44.7 44.7l5.7 5.7M32 50v8M19.3 44.7l-5.7 5.7M14 32H6M19.3 19.3l-5.7-5.7M32 14V6M44.7 19.3l5.7-5.7"/></g><circle cx="32" cy="32" r="13" fill="#f7dc5b" stroke="#142b05" stroke-width="2.5"/>'),
+    etoile:V('<polygon points="32,10 37.88,25.91 54.82,26.58 41.51,37.09 46.11,53.42 32,44 17.89,53.42 22.49,37.09 9.18,26.58 26.12,25.91" fill="#f7dc5b" stroke="#142b05" stroke-width="2.5" stroke-linejoin="round"/>'),
+    goutte:V('<path d="M32 8C32 8 15 28 15 40a17 17 0 0 0 34 0C49 28 32 8 32 8Z" fill="#f7c531" stroke="#142b05" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 38a8 8 0 0 0 5 8" fill="none" stroke="#fff6a8" stroke-width="3" stroke-linecap="round"/>'),
+    feuille:V('<path d="M12 52C12 26 28 10 54 10C54 36 40 54 12 52Z" fill="#2f7a52" stroke="#1f4d3a" stroke-width="2.5" stroke-linejoin="round"/><path d="M12 52C26 38 38 26 50 14" fill="none" stroke="#1f4d3a" stroke-width="2.5" stroke-linecap="round"/>')
+  };
+  /* La marguerite du site (celle de l’animation de transition), comme dans le Memory */
+  function fleurHtml(){
+    var f=document.querySelector("#transition .fleur svg");
+    if(f){try{var c=f.cloneNode(true);c.setAttribute("xmlns","http://www.w3.org/2000/svg");c.setAttribute("width","228");c.setAttribute("height","228");c.removeAttribute("focusable");
+      return'<img src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(c))+'" alt="" draggable="false">';}catch(e){}}
+    return V('<circle cx="32" cy="32" r="14" fill="#f4a6b8" stroke="#142b05" stroke-width="2.5"/>');
+  }
   var BEE=['<img src="ABEILLE_TRANSPARENTE.png" alt="" width="44" height="34">',"abeille"],
-      FR=["🪰","frelon"],FL=["🌸","fleur"],PO=["🍯","pot de miel"],TR=["🍀","trèfle"];
+      FL=[fleurHtml(),"marguerite"],PO=[SV.pot,"pot de miel"],TR=[SV.trefle,"trèfle"],FE=[SV.feuille,"feuille"],SO=[SV.soleil,"soleil"],
+      ET=[SV.etoile,"étoile"],CO=[SV.coeur,"cœur"],AL=[SV.alveole,"alvéole"],GO=[SV.goutte,"goutte de miel"];
 
   /* ===================== LES 10 JEUX ===================== */
   /* Chaque jeu renvoie : r = règle, z = taille d’une case [largeur, hauteur] en rem, g = groupes de cases
@@ -40,13 +61,13 @@
   function ruche(r,w,sk){
     var n=sk.n,k=w?ri(r,3,Math.min(n,4)):ri(r,0,2),a=[];
     for(var i=0;i<n;i++)a.push(i<k?1:0);a=shuf(r,a);
-    return{r:"Chaque tir qui entre dans la ruche 🍯 compte. 3 buts ou plus : gagné ! Un frelon 🪰, c’est raté.",z:[4.2,4.2],
-      g:[{n:3,z:a.map(function(v){return v?["🍯","dans la ruche"]:["🪰","frelon, raté"];})}],w:idx(a,function(v){return v;}),s:k+" but"+(k>1?"s":"")+" sur "+n+"."};
+    return{r:"Chaque tir qui entre dans la ruche (un pot de miel) compte. 3 buts ou plus : gagné ! Une feuille, c’est un tir raté.",z:[4.2,4.2],
+      g:[{n:3,z:a.map(function(v){return v?PO:FE;})}],w:idx(a,function(v){return v;}),s:k+" but"+(k>1?"s":"")+" sur "+n+"."};
   }
   function astro(r,w,sk){
     var k=w?ri(r,1,2):0,a=[];for(var i=0;i<6;i++)a.push(i<k?BEE:pick(r,sk.g));a=shuf(r,a);
     return{r:"Ton signe astro, c’est l’Abeille. Si elle apparaît dans le ciel, tu gagnes.",z:[4.2,4.2],
-      g:[{n:3,z:a.map(function(x){return x===BEE?BEE:[x,"astre"];})}],w:idx(a,function(x){return x===BEE;})};
+      g:[{n:3,z:a.map(function(x){return x;})}],w:idx(a,function(x){return x===BEE;})};
   }
   function cash(r,w,sk){
     var a,c,m;
@@ -96,19 +117,19 @@
   }
   function prairie(r,w,sk){
     var k=w?ri(r,3,4):ri(r,0,2),a=[];
-    for(var i=0;i<9;i++)a.push(i<k?sk.x:pick(r,[FL,["🌼","fleur"],FR]));a=shuf(r,a);
-    return{r:"Trouve 3 "+(sk.x===TR?"trèfles 🍀":"pots de miel 🍯")+" cachés dans la prairie. Les frelons 🪰 ne comptent pas.",z:[4.2,4.2],
+    for(var i=0;i<9;i++)a.push(i<k?sk.x:pick(r,[FL,SO,CO]));a=shuf(r,a);
+    return{r:"Trouve 3 "+(sk.x===TR?"trèfles":"pots de miel")+" cachés dans la prairie. Les autres dessins ne comptent pas.",z:[4.2,4.2],
       g:[{n:3,z:a}],w:idx(a,function(x){return x===sk.x;})};
   }
   var MECA=[
     {f:morpion,s:[{t:"Morpion des fleurs",f:FL},{t:"Morpion du nectar",f:PO}]},
     {f:ruche,s:[{t:"Goal ! Tirs vers la ruche",n:6},{t:"Goal ! Penalties de Bzzz",n:5}]},
-    {f:astro,s:[{t:"Astro-Abeille",g:"♈♉♊♋♌♍♎♏♐♑♒♓".split("")},{t:"Astro-Lune",g:["🌑","🌒","🌓","🌔","🌕","🌖","🌗","🌘"]}]},
-    {f:cash,s:[{t:"Cash Miel",s:[PO,FL,TR,["🌻","tournesol"],["🌷","tulipe"]]},{t:"Maxi Cash de la ruche",s:["1","2","5","10","50"].map(function(x){return[x+"🍯",x+" pots"];})}]},
+    {f:astro,s:[{t:"Astro-Abeille",g:[SO,ET,CO,AL,GO,PO]},{t:"Astro-Ruche",g:[FE,TR,ET,GO,AL,CO]}]},
+    {f:cash,s:[{t:"Cash Miel",s:[PO,FL,TR,SO,CO]},{t:"Maxi Cash de la ruche",s:["1","2","5","10","50"].map(function(x){return['<span class="gr-q"><b>'+x+'</b>'+SV.pot+'</span>',x+" pots"];})}]},
     {f:bingo,s:[{t:"Loto de la ruche",max:49},{t:"Bingo trèfle",max:30}]},
     {f:bj,s:[{t:"Bzzz Jack",n:3},{t:"Bzzz Jack Express",n:2}]},
     {f:des,s:[{t:"Dés d’abeille",n:3},{t:"Dés de miel",n:4}]},
-    {f:sous,s:[{t:"Butineuse à sous",s:[PO,FL,TR,FR,BEE]},{t:"Super butineuse",s:[["🌻","tournesol"],["🌷","tulipe"],["🍓","fraise"],["🍋","citron"],BEE]}]},
+    {f:sous,s:[{t:"Butineuse à sous",s:[PO,FL,TR,FE,BEE]},{t:"Super butineuse",s:[SO,CO,ET,GO,BEE]}]},
     {f:mot,s:[{t:"Le mot caché",g:"MIEL",p:["MIEN","FIEL","CIEL","BIEN","RIEN"]},{t:"Le mot de la ruche",g:"RUCHE",p:["BÛCHE","ARCHE","ROUTE","ROCHE"]}]},
     {f:prairie,s:[{t:"Trèfle & Miel",x:TR},{t:"Pots cachés",x:PO}]}
   ];
@@ -149,7 +170,7 @@
     c.fillStyle=g;c.fillRect(0,0,w,h);
     c.strokeStyle="rgba(20,43,5,.16)";c.lineWidth=1.5;
     for(var x=-h;x<w;x+=9){c.beginPath();c.moveTo(x,h);c.lineTo(x+h,0);c.stroke();}
-    c.fillStyle="rgba(20,43,5,.5)";c.font="700 "+Math.round(Math.min(w,h)*.34)+"px Poppins,Arial,sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText("✦",w/2,h/2);
+    c.strokeStyle="rgba(20,43,5,.45)";c.lineWidth=2;c.beginPath();for(var q=0;q<6;q++){var an=Math.PI/3*q+Math.PI/6,rr=Math.min(w,h)*.2;c[q?"lineTo":"moveTo"](w/2+rr*Math.cos(an),h/2+rr*Math.sin(an));}c.closePath();c.stroke();
     return c;
   }
   function reveler(z){
