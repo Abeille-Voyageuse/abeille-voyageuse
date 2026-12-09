@@ -1060,3 +1060,36 @@ nav a .pastille,.menu-liste a .pastille{margin-left:.5rem}
 .gr-c .gr-q{display:flex;flex-direction:column;align-items:center;gap:.1rem;width:100%}
 .gr-c .gr-q b{font-size:1.15rem;line-height:1}
 .gr-c .gr-q svg{width:52%;height:52%}
+
+/* Case 10 : la piste de Bzzz */
+#piste .pi-intro p{max-width:36rem}
+#piste .pi-score{width:auto}
+.pi-etapes{list-style:none;margin:1.25rem 0 0;padding:0;max-width:36rem;display:grid;gap:.75rem}
+.pi-etape{padding:.9rem 1.1rem 1rem;border:2px solid var(--line);border-radius:1.25rem;line-height:1.5}
+.pi-tete{display:flex;align-items:center;gap:.75rem}
+.pi-num{flex:none;display:inline-flex;align-items:center;justify-content:center;width:2.2rem;height:2.2rem;border-radius:50%;background:var(--abeille);color:#142b05;font-family:Poppins,"Helvetica Neue",Arial,sans-serif;font-weight:700}
+.pi-titre{margin:0;font-family:Poppins,"Helvetica Neue",Arial,sans-serif;font-size:1.15rem;color:var(--sapin);line-height:1.25}
+.pi-titre:focus-visible{outline:3px solid var(--barbie);outline-offset:3px;border-radius:.3rem}
+#piste .pi-etape p{margin:.7rem 0 0}
+.pi-etape.verrouillee{border-style:dashed;opacity:.6}
+.pi-etape.verrouillee .pi-num{background:transparent;border:2px dashed var(--line);color:var(--ink)}
+.pi-etape.courante{border-color:var(--miel);background:rgba(var(--miel-rgb),.18)}
+.pi-etape.faite{border-color:var(--miel);background:rgba(var(--miel-rgb),.35)}
+.pi-attente{font-style:italic;font-size:.92em}
+.pi-indice{font-style:italic;font-size:1.05em}
+.pi-trouve{margin-top:1rem;background:rgba(var(--miel-rgb),.5);border-color:var(--miel)}
+.pi-revoir{margin-top:.6rem;font-size:.92em}
+.pi-revoir summary{cursor:pointer;font-family:Poppins,"Helvetica Neue",Arial,sans-serif;font-weight:700;color:var(--sapin);min-height:2.75rem;display:flex;align-items:center}
+.pi-revoir summary:focus-visible{outline:3px solid var(--barbie);outline-offset:3px}
+.pi-img{margin:.8rem 0 0;max-width:15rem}
+.pi-img-paysage{max-width:100%}
+.pi-img img{display:block;width:100%;height:auto;border-radius:1rem;border:2px solid var(--line)}
+.pi-statut{min-height:1.2em}
+.pi-final{max-width:36rem;margin-top:1.25rem;padding:1rem 1.25rem;border-radius:1.25rem;background:rgba(var(--rose-rgb),.4)}
+.pi-final h3{margin:0;font-family:Poppins,"Helvetica Neue",Arial,sans-serif;color:var(--sapin)}
+.pi-final h3:focus-visible{outline:3px solid var(--barbie);outline-offset:3px;border-radius:.3rem}
+#piste .pi-signature{text-align:right;font-family:Poppins,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:1.15rem;color:var(--sapin)}
+@media (prefers-reduced-motion:no-preference){
+  .pi-etape.courante{animation:pi-apparition .5s ease both}
+  @keyframes pi-apparition{from{opacity:0;transform:translateY(.5rem)}to{opacity:1;transform:none}}
+}
