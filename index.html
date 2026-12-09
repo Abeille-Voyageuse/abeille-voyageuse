@@ -1207,6 +1207,26 @@
     <p class="suite"><a class="back" href="#a-venir">← Retour au calendrier</a></p>
   </section>
 
+  <section id="gratter" class="page jeu">
+    <p><a class="back" href="#a-venir">← Avent</a></p>
+    <h2>Les tickets à gratter de Bzzz</h2>
+    <div class="gr-intro">
+      <p>Bzzz a déniché vingt tickets à gratter au fond de la ruche. Gratte-les avec le doigt ou la souris. Chaque ticket a sa règle, écrite en haut : rien de compliqué.</p>
+      <p>Sur les vingt, trois sont gagnants. Voici les lots cachés :</p>
+    </div>
+    <ul class="gr-lots" id="gr-lots"></ul>
+    <p class="jeu-score gr-score"><span>Grattés : <b id="gr-n">0</b> / 20</span><span>Gagnants trouvés : <b id="gr-g">0</b> / 3</span></p>
+    <div class="gr-ticket" id="gr-ticket"></div>
+    <ol class="gr-pt" id="gr-pastilles" aria-label="Les 20 tickets"></ol>
+    <div class="gr-bilan" id="gr-bilan" hidden>
+      <h3>Les vingt tickets sont grattés !</h3>
+      <p>Voici tes lots. Dis à Loik lequel tu veux en premier.</p>
+      <ul class="gr-lots" id="gr-bilan-lots"></ul>
+    </div>
+    <p class="sn-aide">Sans souris ni doigt : Tab pour choisir une case, Entrée pour la gratter.</p>
+    <p class="suite"><a class="back" href="#a-venir">← Retour au calendrier</a></p>
+  </section>
+
   <section id="a-venir" class="page">
     <h2>Avent</h2>
     <p>Quelque chose se prépare ici. Bzzz a glissé une énigme pour toi.</p>
@@ -1260,6 +1280,7 @@
 <script src="js/calendrier/calendrier-marche.js" defer></script>
 <script src="js/calendrier/calendrier-yahtzee.js" defer></script>
 <script src="js/calendrier/calendrier-mode-emploi.js" defer></script>
+<script src="js/calendrier/calendrier-gratter.js" defer></script>
 <script src="js/nettoyage-ancienne-pwa.js" defer></script>
 </body>
 </html>
