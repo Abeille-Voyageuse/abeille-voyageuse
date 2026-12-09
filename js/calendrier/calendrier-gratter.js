@@ -14,7 +14,7 @@
     {titre:"Un massage d’1 heure",texte:"Une heure de détente, rien que pour toi."},
     {titre:"Une journée de ton choix",texte:"Tu décides de tout, Loik suit."},
     /* À REMPLACER par ton idée (lot n° 3) */
-    {titre:"Un dîner cuisiné pour toi",texte:"Le menu de ton choix, préparé par Loik."}
+    {titre:"Une soirée film de ton choix",texte:"Papouilles sur les jambes illimitées, sur simple demande, avec les bonbons et la boisson de ton choix."}
   ];
 
   /* ===================== OUTILS ===================== */
