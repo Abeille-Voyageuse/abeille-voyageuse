@@ -1056,3 +1056,7 @@ nav a .pastille,.menu-liste a .pastille{margin-left:.5rem}
 .gr-bilan[hidden]{display:none}
 .gr-bilan h3{margin:0;font-family:Poppins,"Helvetica Neue",Arial,sans-serif;color:var(--sapin)}
 @media (prefers-reduced-motion:reduce){.gr-z canvas{transition:none}.gr-z.gw{animation:none}}
+.gr-c svg{width:88%;height:88%}
+.gr-c .gr-q{display:flex;flex-direction:column;align-items:center;gap:.1rem;width:100%}
+.gr-c .gr-q b{font-size:1.15rem;line-height:1}
+.gr-c .gr-q svg{width:52%;height:52%}
