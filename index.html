@@ -944,7 +944,7 @@
     <p class="suite"><a class="back" href="#a-venir">← Retour au calendrier</a></p>
   </section>
 
-  <section id="livre-audio" class="page jeu">
+  <section id="livre-audio" class="page jeu la-page" data-titre="Trévor et la salade de fruits">
     <p><a class="back" href="#a-venir">← Avent</a></p>
     <h2>Trévor et la salade de fruits</h2>
     <div class="la-texte">
@@ -954,27 +954,62 @@
       <p>Prends ton temps : l’enregistrement dure un peu moins de sept minutes. Tu peux le mettre en pause, reculer ou avancer de dix secondes, et même le ralentir ou l’accélérer.</p>
       <p class="la-signature">Loik</p>
     </div>
-    <div class="la-lecteur" id="la-lecteur" role="group" aria-label="Lecteur du livre audio">
-      <audio id="la-audio" preload="metadata" src="pj/trevor-et-la-salade-de-fruits.mp3"></audio>
-      <div class="la-piste" id="la-piste">
-        <input type="range" class="la-seek" id="la-seek" min="0" max="1000" step="1" value="0" aria-label="Position dans l’enregistrement" disabled>
+    <div class="la-lecteur" role="group" aria-label="Lecteur du livre audio">
+      <audio class="la-audio" preload="metadata" src="pj/trevor-et-la-salade-de-fruits.mp3"></audio>
+      <div class="la-piste">
+        <input type="range" class="la-seek" min="0" max="1000" step="1" value="0" aria-label="Position dans l’enregistrement" disabled>
         <div class="la-rail" aria-hidden="true">
           <div class="la-miel"></div>
-          <img class="la-abeille" id="la-abeille" alt="" width="360" height="274">
+          <img class="la-abeille" alt="" width="360" height="274">
         </div>
       </div>
-      <div class="la-temps" aria-hidden="true"><span id="la-cur">0:00</span><span id="la-dur">–:––</span></div>
+      <div class="la-temps" aria-hidden="true"><span class="la-cur">0:00</span><span class="la-dur">–:––</span></div>
       <div class="la-ctrl">
-        <button type="button" class="sd-btn" id="la-moins" aria-label="Reculer de 10 secondes">−10 s</button>
-        <button type="button" class="sd-btn la-play" id="la-play" aria-pressed="false">Écouter</button>
-        <button type="button" class="sd-btn" id="la-plus" aria-label="Avancer de 10 secondes">+10 s</button>
+        <button type="button" class="sd-btn la-moins" aria-label="Reculer de 10 secondes">−10 s</button>
+        <button type="button" class="sd-btn la-play" aria-pressed="false">Écouter</button>
+        <button type="button" class="sd-btn la-plus" aria-label="Avancer de 10 secondes">+10 s</button>
       </div>
       <div class="la-vitesse" role="group" aria-label="Vitesse de lecture">
         <button type="button" class="sd-btn" data-v="0.5" aria-pressed="false" aria-label="Vitesse ×0,5, deux fois plus lent">×0,5</button>
         <button type="button" class="sd-btn" data-v="1" aria-pressed="true" aria-label="Vitesse normale">×1</button>
         <button type="button" class="sd-btn" data-v="2" aria-pressed="false" aria-label="Vitesse ×2, deux fois plus rapide">×2</button>
       </div>
-      <p class="sn-aide la-statut" id="la-statut" role="status" aria-live="polite"></p>
+      <p class="sn-aide la-statut" role="status" aria-live="polite"></p>
+    </div>
+    <p class="suite"><a class="back" href="#a-venir">← Retour au calendrier</a></p>
+  </section>
+
+  <section id="livre-audio-11" class="page jeu la-page" data-titre="Bzz et Bzztiret à Legami City" data-case="11">
+    <p><a class="back" href="#a-venir">← Avent</a></p>
+    <h2>Bzz et Bzztiret à Legami City</h2>
+    <div class="la-texte">
+      <p>Chère Inès,</p>
+      <p>Nous sommes le 11 décembre, et je reprends ma voix de conteur : voici une nouvelle histoire, celle de Bzz et Bzztiret à Legami City.</p>
+      <p>Comme la première, elle n’existe qu’en un seul exemplaire, et il est pour toi.</p>
+      <p>L’enregistrement dure environ six minutes. Tu peux le mettre en pause, reculer ou avancer de dix secondes, et même le ralentir ou l’accélérer.</p>
+      <p class="la-signature">Loik</p>
+    </div>
+    <div class="la-lecteur" role="group" aria-label="Lecteur du livre audio">
+      <audio class="la-audio" preload="metadata" src="pj/bzz-et-bzztiret-a-legami-city.mp3"></audio>
+      <div class="la-piste">
+        <input type="range" class="la-seek" min="0" max="1000" step="1" value="0" aria-label="Position dans l’enregistrement" disabled>
+        <div class="la-rail" aria-hidden="true">
+          <div class="la-miel"></div>
+          <img class="la-abeille" alt="" width="360" height="274">
+        </div>
+      </div>
+      <div class="la-temps" aria-hidden="true"><span class="la-cur">0:00</span><span class="la-dur">–:––</span></div>
+      <div class="la-ctrl">
+        <button type="button" class="sd-btn la-moins" aria-label="Reculer de 10 secondes">−10 s</button>
+        <button type="button" class="sd-btn la-play" aria-pressed="false">Écouter</button>
+        <button type="button" class="sd-btn la-plus" aria-label="Avancer de 10 secondes">+10 s</button>
+      </div>
+      <div class="la-vitesse" role="group" aria-label="Vitesse de lecture">
+        <button type="button" class="sd-btn" data-v="0.5" aria-pressed="false" aria-label="Vitesse ×0,5, deux fois plus lent">×0,5</button>
+        <button type="button" class="sd-btn" data-v="1" aria-pressed="true" aria-label="Vitesse normale">×1</button>
+        <button type="button" class="sd-btn" data-v="2" aria-pressed="false" aria-label="Vitesse ×2, deux fois plus rapide">×2</button>
+      </div>
+      <p class="sn-aide la-statut" role="status" aria-live="polite"></p>
     </div>
     <p class="suite"><a class="back" href="#a-venir">← Retour au calendrier</a></p>
   </section>
