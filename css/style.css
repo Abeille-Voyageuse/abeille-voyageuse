@@ -684,9 +684,9 @@ nav a .pastille,.menu-liste a .pastille{margin-left:.5rem}
 @media (prefers-reduced-motion:reduce){.a48-t{transition:none}.a48-t.nv,.a48-t.pop{animation:none}}
 
 /* Case 4 du calendrier de l’Avent : livre audio (lecteur « abeille et miel ») */
-#livre-audio .la-texte{max-width:36rem}
-#livre-audio .la-texte p{margin:1.25rem 0 0}
-#livre-audio .la-signature{margin-top:1.25rem;text-align:right;font-family:Poppins,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:1.15rem;color:var(--sapin)}
+.la-page .la-texte{max-width:36rem}
+.la-page .la-texte p{margin:1.25rem 0 0}
+.la-page .la-signature{margin-top:1.25rem;text-align:right;font-family:Poppins,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:1.15rem;color:var(--sapin)}
 .la-lecteur{max-width:36rem;margin-top:2rem;padding:1.25rem 1.25rem 1rem;border:2px solid var(--miel);border-radius:1.25rem;background:rgba(var(--miel-rgb),.1)}
 .la-piste{--p:0;--bw:3.1rem;position:relative;height:3.4rem;margin:0 .2rem}
 .la-rail{position:absolute;left:0;right:0;top:50%;height:1.15rem;transform:translateY(-50%);border:2.5px solid var(--ink);border-radius:999px;background:rgba(var(--miel-rgb),.16)}
