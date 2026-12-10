@@ -1,15 +1,18 @@
-/* Case 4 du calendrier de l’Avent : « Trévor et la salade de fruits », livre audio.
-   Lecteur sur mesure : l’abeille marque l’avancée dans l’enregistrement et le miel remplit la durée déjà écoutée.
+/* Livres audio du calendrier de l’Avent : case 4 « Trévor et la salade de fruits », case 11 « Bzz et Bzztiret à Legami City ».
+   Chaque <section class="la-page"> d’index.html a son propre lecteur : l’abeille marque l’avancée dans l’enregistrement et le miel remplit la durée déjà écoutée.
    Commandes : lecture / pause, −10 s, +10 s, vitesses ×0,5 / ×1 / ×2.
-   Le fichier audio est dans pj/ (chemin dans l’attribut src de <audio id="la-audio"> d’index.html).
+   Le fichier audio est dans pj/ (attribut src de l’<audio class="la-audio"> de chaque section).
+   data-titre : titre affiché par le téléphone (écran verrouillé, casque).
+   data-case : si présent, la page renvoie au calendrier tant que cette case n’est pas ouverte.
    L’ouverture de la case (date, clic) est gérée par js/jeux/miel-fleche.js, comme pour les autres cases. */
 (function(){
-  var sec=document.getElementById("livre-audio");if(!sec)return;
-  var $=function(i){return document.getElementById(i);};
+ [].forEach.call(document.querySelectorAll("section.la-page"),function(sec){
+  var $=function(c){return sec.querySelector("."+c);};
   var audio=$("la-audio"),piste=$("la-piste"),seek=$("la-seek"),abeille=$("la-abeille"),
       cur=$("la-cur"),dur=$("la-dur"),play=$("la-play"),moins=$("la-moins"),plus=$("la-plus"),st=$("la-statut"),
-      vit=sec.querySelectorAll(".la-vitesse .sd-btn");
-  if(!audio||!piste||!seek||!play)return;
+      vit=sec.querySelectorAll(".la-vitesse .sd-btn"),
+      HASH="#"+sec.id,TITRE=sec.getAttribute("data-titre")||"",CASE=+sec.getAttribute("data-case")||0;
+  if(!audio||!piste||!seek||!play||!cur||!dur||!st)return;
   var PAS=10,raf=0,glisse=false,dernierTexte=-1,vuMeta=false;
 
   function duree(){var d=audio.duration;return isFinite(d)&&d>0?d:0;}
@@ -115,25 +118,35 @@
     etatLecture();
   });
 
-  /* Écran verrouillé / casque : commandes système */
-  try{
-    if("mediaSession" in navigator){
-      navigator.mediaSession.metadata=new MediaMetadata({title:"Trévor et la salade de fruits",artist:"Loik",album:"L’abeille voyageuse · Avent"});
+  /* Écran verrouillé / casque : commandes système, rattachées à l’histoire qui joue */
+  function session(){
+    try{
+      if(!("mediaSession" in navigator))return;
+      navigator.mediaSession.metadata=new MediaMetadata({title:TITRE,artist:"Loik",album:"L’abeille voyageuse · Avent"});
       navigator.mediaSession.setActionHandler("play",function(){lire();});
       navigator.mediaSession.setActionHandler("pause",function(){audio.pause();});
       navigator.mediaSession.setActionHandler("seekbackward",function(){sauter(-PAS);});
       navigator.mediaSession.setActionHandler("seekforward",function(){sauter(PAS);});
-    }
-  }catch(e){}
+    }catch(e){}
+  }
+  audio.addEventListener("play",session);
 
   /* On quitte la page du livre audio : l’enregistrement se met en pause (on reprend là où on s’est arrêté) */
+  function actif(){return (location.hash||"")===HASH;}
+  /* case datée : tant qu’elle n’est pas ouverte, retour au calendrier */
+  function verifier(){
+    if(!CASE||!window.caseOuverte)return;
+    window.caseOuverte(CASE).then(function(o){if(!o&&actif())location.hash="#a-venir";});
+  }
   window.addEventListener("hashchange",function(){
-    if((location.hash||"")!=="#livre-audio"&&!audio.paused)audio.pause();
-    else if((location.hash||"")==="#livre-audio")image();
+    if(!actif()){if(!audio.paused)audio.pause();}
+    else{image();verifier();}
   });
+  if(actif())verifier();
 
   image();
   vitesse(1);
   etatLecture();
   dessiner();
+ });
 })();
