@@ -1279,6 +1279,25 @@
     <p class="suite"><a class="back" href="#a-venir">← Retour au calendrier</a></p>
   </section>
 
+  <section id="patinage" class="page jeu">
+    <p><a class="back" href="#a-venir">← Avent</a></p>
+    <h2>Bzzz sur la glace</h2>
+    <div class="pa-intro">
+      <p>Chère Inès, Bzzz a découvert la patinoire de Legami City et a chaussé ses patins. Aide-la à filer sur la glace : évite les caisses cadeaux, saute par-dessus les barrières rayées et ramasse un maximum de fleurs. Elle va de plus en plus vite.</p>
+    </div>
+    <div class="jeu-score" role="group" aria-label="Score"><span>Score <b id="pa-score">0</b></span><span>Fleurs <b id="pa-fleurs">0</b></span><span>Record <b id="pa-best">0</b></span></div>
+    <div class="sn-plateau">
+      <canvas id="pa-cv" role="img" aria-label="Patinoire de Legami City : une abeille en patins file sur trois lignes de glace, entre des caisses cadeaux, des barrières rayées et des fleurs"></canvas>
+      <div class="sn-voile" id="pa-voile" aria-live="polite">
+        <div class="sn-titre" id="pa-titre">Prête à glisser ?</div>
+        <div class="sn-texte" id="pa-texte">Glisse le doigt à gauche ou à droite pour changer de ligne, vers le haut pour sauter.</div>
+        <button type="button" class="sn-btn" id="pa-btn">Jouer</button>
+      </div>
+    </div>
+    <p class="sn-aide">Sur ordinateur : flèches ← → (ou Q et D) pour changer de ligne, flèche ↑ ou espace pour sauter, P pour faire une pause. Les caisses s’évitent, les barrières rayées se sautent.</p>
+    <p class="suite"><a class="back" href="#a-venir">← Retour au calendrier</a></p>
+  </section>
+
   <section id="a-venir" class="page">
     <h2>Avent</h2>
     <p>Quelque chose se prépare ici. Bzzz a glissé une énigme pour toi.</p>
@@ -1334,6 +1353,7 @@
 <script src="js/calendrier/calendrier-mode-emploi.js" defer></script>
 <script src="js/calendrier/calendrier-gratter.js" defer></script>
 <script src="js/calendrier/calendrier-piste.js" defer></script>
+<script src="js/calendrier/calendrier-patinage.js" defer></script>
 <script src="js/nettoyage-ancienne-pwa.js" defer></script>
 </body>
 </html>
