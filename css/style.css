@@ -1093,3 +1093,9 @@ nav a .pastille,.menu-liste a .pastille{margin-left:.5rem}
   .pi-etape.courante{animation:pi-apparition .5s ease both}
   @keyframes pi-apparition{from{opacity:0;transform:translateY(.5rem)}to{opacity:1;transform:none}}
 }
+
+/* Case 12 : Bzzz sur la glace (mini jeu de patinage) */
+#patinage{--sn-w:min(100%,24rem,max(15rem,calc((100vh - 17rem)*.75)))}
+@supports (height:100svh){#patinage{--sn-w:min(100%,24rem,max(15rem,calc((100svh - 17rem)*.75)))}}
+#patinage .pa-intro p{max-width:36rem}
+#patinage .sn-plateau{aspect-ratio:3/4}
