@@ -1099,3 +1099,11 @@ nav a .pastille,.menu-liste a .pastille{margin-left:.5rem}
 @supports (height:100svh){#patinage{--sn-w:min(100%,24rem,max(15rem,calc((100svh - 17rem)*.75)))}}
 #patinage .pa-intro p{max-width:36rem}
 #patinage .sn-plateau{aspect-ratio:3/4}
+
+/* Case 13 : Nos premiers mois */
+.souv-grille{display:grid;grid-template-columns:1fr;gap:2rem 1.5rem;margin-top:2rem;align-items:start}
+@media (min-width:46rem){.souv-grille{grid-template-columns:1fr 1fr}}
+.souv-item{margin:0}
+.souv-item img{display:block;width:100%;height:auto;border-radius:1.25rem;border:3px solid var(--rose)}
+.souv-item figcaption{margin-top:.75rem;font-size:.98rem;line-height:1.6}
+.souv-item figcaption b{display:block;font-family:Poppins,"Helvetica Neue",Arial,sans-serif;color:var(--sapin);font-size:1.05rem;margin-bottom:.15rem}
