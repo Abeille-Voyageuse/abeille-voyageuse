@@ -705,6 +705,13 @@ nav a .pastille,.menu-liste a .pastille{margin-left:.5rem}
 .la-vitesse .sd-btn[aria-pressed="true"]{background:rgba(var(--miel-rgb),.4);border-color:var(--miel)}
 .la-lecteur .sd-btn:disabled{opacity:.45;cursor:default}
 .la-statut{min-height:1.5em;margin:.9rem 0 0;text-align:center}
+.la-telecharger{display:flex;justify-content:center;margin:1.1rem 0 0}
+.la-telecharger .sd-btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink)}
+.la-tuto{max-width:36rem;margin-top:2rem}
+.la-tuto h3{margin:0 0 .5rem}
+.la-tuto p{margin:.9rem 0 0}
+.la-tuto ol{margin:.6rem 0 0;padding-left:1.4rem}
+.la-tuto li{margin-top:.6rem}
 @media (prefers-reduced-motion:reduce){.la-piste.joue .la-abeille{animation:none}}
 
 /* ===== Case 5 de l’Avent : le marché de Noël (réutilise .sp-phrase, .sp-ligne, .sp-opt, .sp-bas et les flocons .sp-flo de la case 1) ===== */
