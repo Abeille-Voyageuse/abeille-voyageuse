@@ -1,4 +1,4 @@
-/* Livres audio du calendrier de l’Avent : case 4 « Trévor et la salade de fruits », case 11 « Bzz et Bzztiret à Legami City ».
+/* Livres audio du calendrier de l’Avent : case 4 « Trévor et la salade de fruits », case 11 « Bzz et Bzztiret à Legami City », case 14 musique « Cœur » (data-fin = message de fin).
    Chaque <section class="la-page"> d’index.html a son propre lecteur : l’abeille marque l’avancée dans l’enregistrement et le miel remplit la durée déjà écoutée.
    Commandes : lecture / pause, −10 s, +10 s, vitesses ×0,5 / ×1 / ×2.
    Le fichier audio est dans pj/ (attribut src de l’<audio class="la-audio"> de chaque section).
@@ -107,7 +107,7 @@
   audio.addEventListener("play",function(){etatLecture();demarrer();});
   audio.addEventListener("playing",function(){statut("");});
   audio.addEventListener("pause",function(){etatLecture();dessiner();});
-  audio.addEventListener("ended",function(){etatLecture();dessiner();statut("Fin de l’histoire.");});
+  audio.addEventListener("ended",function(){etatLecture();dessiner();statut(sec.getAttribute("data-fin")||"Fin de l’histoire.");});
   audio.addEventListener("seeked",dessiner);
   audio.addEventListener("waiting",function(){statut("Chargement…");});
   audio.addEventListener("canplay",function(){if(st.textContent==="Chargement…")statut("");});
