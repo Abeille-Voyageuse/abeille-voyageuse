@@ -35,6 +35,29 @@
   var titre=$("hi-titre"),debut=$("hi-debut"),quiz=$("hi-quiz"),livre=$("hi-livre"),rep=[],i=0;
   function voir(x){[debut,quiz,livre].forEach(function(e){e.hidden=e!==x;});}
   function el(tag,texte,parent){var e=document.createElement(tag);e.textContent=texte;parent.appendChild(e);return e;}
+  /* Statistiques : une histoire terminée = +1 pour chacun de ses choix (gardé sur cet appareil). */
+  var CLE="histoire-stats",stats={};
+  try{stats=JSON.parse(localStorage.getItem(CLE))||{};}catch(e){}
+  var bloc=document.createElement("details");sec.appendChild(bloc);
+  function afficherStats(){
+    bloc.textContent="";
+    el("summary","Les choix les plus et les moins faits",bloc);
+    el("p","Histoires racontées : "+(stats.total||0),bloc);
+    Q.forEach(function(q,n){
+      el("h4",q.q,bloc);
+      var ul=el("ul","",bloc);
+      q.c.map(function(c){return [c[0],stats[n+":"+c[0]]||0];})
+        .sort(function(a,b){return b[1]-a[1];})
+        .forEach(function(x){el("li",x[0]+" : "+x[1]+" fois",ul);});
+    });
+  }
+  function compter(){
+    stats.total=(stats.total||0)+1;
+    rep.forEach(function(k,n){var id=n+":"+Q[n].c[k][0];stats[id]=(stats[id]||0)+1;});
+    try{localStorage.setItem(CLE,JSON.stringify(stats));}catch(e){}
+    afficherStats();
+  }
+  afficherStats();
   function question(){
     var h=$("hi-question"),z=$("hi-choix");
     $("hi-num").textContent="Question "+(i+1)+" sur "+Q.length;
@@ -53,6 +76,7 @@
     Q.map(function(q,n){return q.c[rep[n]][1];}).concat(FINS[rep[2]],CALINS,"Fin.").forEach(function(t){
       el("p",t.split("{H}").join(nom),p);
     });
+    compter();
     voir(livre);h.focus();
   }
   $("hi-go").onclick=function(){i=0;rep=[];question();};
