@@ -1343,6 +1343,26 @@
     <p class="suite"><a class="back" href="#a-venir">← Retour au calendrier</a></p>
   </section>
 
+  <section id="histoire" class="page">
+    <p><a class="back" href="#a-venir">← Avent</a></p>
+    <h2>Une histoire d’Inès</h2>
+    <div class="hi-debut">
+      <p>Chère Inès, aujourd’hui, c’est toi qui racontes. Donne un titre à ton histoire, puis réponds aux questions de Bzzz.</p>
+      <label>Le titre de ton histoire (tu peux le laisser vide)<input class="hi-champ hi-titre" type="text" maxlength="80"></label>
+      <button type="button" class="sd-btn hi-go">Commencer</button>
+    </div>
+    <div class="hi-quiz" hidden>
+      <p class="hi-num"></p>
+      <h3 class="hi-question" tabindex="-1"></h3>
+      <div class="hi-choix"></div>
+      <button type="button" class="sd-btn hi-retour">Revenir en arrière</button>
+    </div>
+    <div class="hi-livre" hidden>
+      <div class="hi-pages"></div>
+      <button type="button" class="sd-btn hi-encore">Inventer une autre histoire</button>
+    </div>
+  </section>
+
   <section id="souvenirs" class="page">
     <p><a class="back" href="#a-venir">← Avent</a></p>
     <h2>Nous</h2>
@@ -1419,6 +1439,7 @@
 <script src="js/calendrier/calendrier-piste.js" defer></script>
 <script src="js/calendrier/calendrier-patinage.js" defer></script>
 <script src="js/calendrier/calendrier-souvenirs.js" defer></script>
+<script src="js/calendrier/calendrier-histoire.js" defer></script>
 <script src="js/nettoyage-ancienne-pwa.js" defer></script>
 </body>
 </html>

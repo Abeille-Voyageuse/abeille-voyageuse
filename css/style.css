@@ -1114,3 +1114,10 @@ nav a .pastille,.menu-liste a .pastille{margin-left:.5rem}
 .souv-item img{display:block;width:100%;height:auto;border-radius:1.25rem;border:3px solid var(--rose)}
 .souv-item figcaption{margin-top:.75rem;font-size:.98rem;line-height:1.6}
 .souv-item figcaption b{display:block;font-family:Poppins,"Helvetica Neue",Arial,sans-serif;color:var(--sapin);font-size:1.05rem;margin-bottom:.15rem}
+
+/* Case 15 : histoire à tiroirs */
+#histoire .hi-champ{display:block;width:100%;box-sizing:border-box;margin:.5rem 0 1rem;padding:.6rem .8rem;font:inherit;font-size:max(16px,1rem);color:var(--ink);background:transparent;border:2px solid var(--line);border-radius:.6rem}
+#histoire .hi-choix{display:grid;gap:.6rem;margin:1rem 0 1.5rem}
+#histoire .hi-pages{max-width:36rem;margin:0 auto 1.5rem;padding:1.5rem 1.25rem;line-height:1.75;border:2px solid var(--line);border-left:.75rem solid var(--miel);border-radius:.25rem 1rem 1rem .25rem}
+#histoire .hi-pages h3{margin:0;text-align:center}
+#histoire .hi-auteure{margin-top:.25rem;text-align:center;font-style:italic}
