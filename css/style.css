@@ -1121,3 +1121,16 @@ nav a .pastille,.menu-liste a .pastille{margin-left:.5rem}
 #histoire .hi-pages{max-width:36rem;margin:0 auto 1.5rem;padding:1.5rem 1.25rem;line-height:1.75;border:2px solid var(--line);border-left:.75rem solid var(--miel);border-radius:.25rem 1rem 1rem .25rem}
 #histoire .hi-pages h3{margin:0;text-align:center}
 #histoire .hi-auteure{margin-top:.25rem;text-align:center;font-style:italic}
+
+/* Case 16 : diaporama sobre (sans animation) */
+#diaporama .dp{max-width:36rem;margin-top:1.5rem}
+#diaporama .dp-compte{margin:0 0 .75rem;font-family:Poppins,"Helvetica Neue",Arial,sans-serif;font-weight:700;color:var(--sapin);font-variant-numeric:tabular-nums}
+#diaporama .dp-slide{box-sizing:border-box;min-height:15rem;padding:1.5rem 1.25rem;border:2px solid var(--line);border-left:.75rem solid var(--sapin);border-radius:.25rem 1rem 1rem .25rem;font-size:1.15rem;line-height:1.8}
+#diaporama .dp-slide[hidden]{display:none}
+#diaporama .dp-slide:focus{outline:none}
+#diaporama .dp-slide:focus-visible{outline:3px solid var(--barbie);outline-offset:3px}
+#diaporama .dp-slide p{max-width:none;margin:0 0 1rem}
+#diaporama .dp-slide p:last-child{margin-bottom:0}
+#diaporama .dp-nav{display:flex;justify-content:space-between;gap:.75rem;margin-top:1rem}
+#diaporama .dp-nav .sd-btn:disabled{opacity:.4;cursor:default}
+#diaporama .dp-nav .sd-btn:disabled:hover{border-color:var(--line)}
