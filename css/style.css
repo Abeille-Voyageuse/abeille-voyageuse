@@ -1134,3 +1134,4 @@ nav a .pastille,.menu-liste a .pastille{margin-left:.5rem}
 #diaporama .dp-nav{display:flex;justify-content:space-between;gap:.75rem;margin-top:1rem}
 #diaporama .dp-nav .sd-btn:disabled{opacity:.4;cursor:default}
 #diaporama .dp-nav .sd-btn:disabled:hover{border-color:var(--line)}
+#diaporama .dp-titre{margin:0 0 1rem;font-family:Poppins,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:1rem;color:var(--sapin)}
