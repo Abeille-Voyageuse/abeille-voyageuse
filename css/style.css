@@ -1135,3 +1135,30 @@ nav a .pastille,.menu-liste a .pastille{margin-left:.5rem}
 #diaporama .dp-nav .sd-btn:disabled{opacity:.4;cursor:default}
 #diaporama .dp-nav .sd-btn:disabled:hover{border-color:var(--line)}
 #diaporama .dp-titre{margin:0 0 1rem;font-family:Poppins,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:1rem;color:var(--sapin)}
+
+/* Case 17 : Nos musiques */
+#musiques .mu-pari{max-width:36rem;margin-top:1.5rem}
+#musiques .mu-pari[hidden],#musiques .mu-show[hidden]{display:none}
+#musiques textarea{display:block;width:100%;box-sizing:border-box;min-height:9rem;margin:.75rem 0 1rem;padding:.7rem 1rem;font:inherit;font-size:max(16px,1rem);color:var(--ink);background:transparent;border:2px solid var(--line);border-radius:1.25rem;resize:vertical}
+#musiques textarea:hover{border-color:var(--rose)}
+#musiques textarea:focus-visible{outline:3px solid var(--barbie);outline-offset:3px}
+#musiques .mu-err{min-height:1.5rem;margin:.75rem 0 0;font-family:Poppins,"Helvetica Neue",Arial,sans-serif;font-weight:700;color:var(--barbie)}
+#musiques .mu-show{margin-top:1.5rem}
+#musiques .mu-score{margin:0 0 .5rem;font-family:Poppins,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:2.5rem;line-height:1.2;color:var(--sapin);font-variant-numeric:tabular-nums}
+#musiques .mu-recap{margin:0;padding:0;list-style:none}
+#musiques .mu-recap li{margin:.25rem 0;font-family:Poppins,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:1rem}
+#musiques .mu-recap li.ok{color:var(--sapin)}
+#musiques .mu-recap li.ko{color:var(--barbie)}
+#musiques .mu-slide{box-sizing:border-box;min-height:15rem;padding:1.5rem 1.25rem;border:2px solid var(--line);border-left:.75rem solid var(--sapin);border-radius:.25rem 1rem 1rem .25rem;font-size:1.15rem;line-height:1.8}
+#musiques .mu-slide:focus{outline:none}
+#musiques .mu-slide:focus-visible{outline:3px solid var(--barbie);outline-offset:3px}
+#musiques .mu-slide p{max-width:none;margin:0 0 1rem}
+#musiques .mu-titre{margin:0 0 .5rem;font-family:Poppins,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:1.2rem;color:var(--sapin)}
+#musiques .mu-verdict{font-family:Poppins,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:1rem}
+#musiques .mu-verdict.ok{color:var(--sapin)}
+#musiques .mu-verdict.ko{color:var(--barbie)}
+#musiques .mu-lecteur{display:block;width:100%;max-width:660px;height:175px;margin-top:1rem;border:0;border-radius:1rem;overflow:hidden;background:transparent}
+#musiques .mu-nav{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-top:1rem}
+#musiques .mu-nav .sd-btn:disabled{opacity:.4;cursor:default}
+#musiques .mu-nav .sd-btn:disabled:hover{border-color:var(--line)}
+#musiques .mu-compte{font-family:Poppins,"Helvetica Neue",Arial,sans-serif;font-weight:700;color:var(--sapin);font-variant-numeric:tabular-nums}
