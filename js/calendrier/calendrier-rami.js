@@ -138,7 +138,7 @@
 
   /* ---------- Répliques ---------- */
   var DIT={
-    debut:{Chuchuque:["Je bats les cartes avec soin. Très soin.","Prête ? Moi, je suis née prête."],Jack:["Je suis Jack. Justice sera faite… aux cartes.","Une partie de rami ? Je mets mon masque."],Pascal:["Je me fonds dans le décor, mais je joue pour gagner.","Bonne chance. Elle te sera utile."]},
+    debut:{Chuchuque:["Je bats les cartes avec soin. Très soin.","Prêt ? Moi, je suis né prêt."],Jack:["Je suis Jack. Justice sera faite… aux cartes.","Une partie de rami ? Je mets mon masque."],Pascal:["Je me fonds dans le décor, mais je joue pour gagner.","Bonne chance. Elle te sera utile."]},
     prend:{Chuchuque:["Merci pour la défausse, ça tombe bien.","Je prends celle-là, elle me regardait."],Jack:["Cette carte, c’est mon enquête du jour.","Je la prends, elle n’avait pas de témoin."],Pascal:["Je me sers dans la défausse.","Celle-là m’arrange."]},
     ouvre:{Chuchuque:["J’ouvre. Regardez, apprenez.","Et voilà mes 51 points, bien rangés."],Jack:["J’ouvre. Gotham dort, pas moi.","Voilà mes 51 points. Justice est rendue."],Pascal:["J’ouvre.","Les choses sérieuses commencent."]},
     pose:{Chuchuque:["Un petit jeu de plus.","Je range, je range."],Jack:["Un jeu de plus. Le crime ne paie pas.","Je pose, je pose, sans quitter ma cape."],Pascal:["Un de plus sur la table.","C’est propre."]},
