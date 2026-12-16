@@ -1,0 +1,181 @@
+/* Case 18 : rami contre Chuchuque, Jack et Pascal.
+   Écran de jeu plein écran, tout tient sans défiler sur téléphone, tablette et ordinateur.
+   Direction artistique du Yahtzee (case 6) : cartes jaune miel comme les dés, étiquettes « BZZZ » jaunes,
+   répliques à filet jaune, boutons roses, plateaux à fond de miel. */
+#rami .yz-intro{max-width:36rem}
+#rami .yz-intro p{margin:1rem 0 0}
+.rm-option{display:flex;align-items:center;gap:.6rem;min-height:2.75rem;font-family:Poppins,"Helvetica Neue",Arial,sans-serif;font-weight:700;color:var(--ink);cursor:pointer}
+.rm-option input{width:1.3rem;height:1.3rem;accent-color:var(--barbie)}
+html.rm-plein,html.rm-plein body{overflow:hidden;overscroll-behavior:none}
+
+/* ---------- Écran de jeu ---------- */
+#rami .rm-cols{position:fixed;inset:0;z-index:40;box-sizing:border-box;display:grid;gap:.4rem;width:100%;height:100vh;height:100dvh;max-width:none;margin:0;
+  padding:max(.45rem,env(safe-area-inset-top)) max(.6rem,env(safe-area-inset-right),calc((100vw - 74rem)/2)) max(.45rem,env(safe-area-inset-bottom)) max(.6rem,env(safe-area-inset-left),calc((100vw - 74rem)/2));
+  background:radial-gradient(circle at 15% 0%,rgba(var(--miel-rgb),.3),transparent 45%),radial-gradient(circle at 100% 100%,rgba(var(--rose-rgb),.32),transparent 50%),var(--bg);
+  grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto auto;
+  grid-template-areas:"bar" "adv" "board" "stage" "main" "act"}
+#rami .rm-cols[hidden]{display:none}
+#rami .rm-cols>*{min-width:0}
+#rami .rm-cols p{max-width:none;margin:0}
+
+/* Barre du haut */
+.rm-bar{grid-area:bar;display:flex;align-items:center;gap:.4rem;min-height:2.4rem}
+#rami .rm-quit{flex:none;display:inline-flex;align-items:center;min-height:2.4rem;font-family:Poppins,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:.95rem;color:var(--sapin);text-decoration:none}
+#rami .rm-tour{flex:1;min-width:0;text-align:center;font-size:.95rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rm-ib{flex:none;display:grid;place-items:center;min-width:2.4rem;height:2.4rem;padding:0 .35rem;border:2px solid var(--line);border-radius:1.2rem;background:transparent;color:var(--ink);font-family:Poppins,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:1rem;line-height:1;cursor:pointer}
+.rm-ib:hover{border-color:var(--barbie)}
+.rm-ib[aria-pressed="true"],.rm-ib.conf{border-color:var(--barbie);background:rgba(var(--rose-rgb),.5)}
+.rm-ib:focus-visible,#rami .rm-quit:focus-visible{outline:3px solid var(--barbie);outline-offset:2px}
+
+/* Adversaires : 3 pastilles côte à côte sur téléphone */
+.rm-adv{grid-area:adv;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem}
+.rm-adv-c{display:flex;flex-direction:column;align-items:center;gap:.15rem;padding:.35rem .25rem .3rem;border:2px solid var(--line);border-radius:1rem;text-align:center;transition:background .2s,border-color .2s}
+.rm-adv-c.actif{border-color:var(--miel);background:rgba(var(--miel-rgb),.25)}
+.rm-adv-c.gagne{border-color:var(--barbie);background:rgba(var(--rose-rgb),.2)}
+.rm-photo-w{position:relative;flex:none}
+.rm-photo{display:grid;place-items:center;width:3rem;height:3rem;overflow:hidden;border-radius:50%;border:3px solid var(--rose);background:rgba(var(--rose-rgb),.3);font-family:Poppins,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:1.3rem;color:#142b05;box-shadow:0 .15rem .3rem rgba(20,43,5,.22)}
+.rm-photo img{display:block;width:100%;height:100%;object-fit:cover}
+.rm-miel .rm-photo{border-color:var(--miel)}
+.rm-aile .rm-photo{border-color:var(--aile)}
+.rm-cnt{position:absolute;top:-.25rem;right:-.45rem;display:grid;place-items:center;min-width:1.3rem;height:1.3rem;padding:0 .2rem;border-radius:.45rem;background:#a8283b;border:2px solid #fff;color:#fff;font-family:Poppins,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:.7rem;line-height:1}
+.rm-adv-t{min-width:0;width:100%}
+.rm-adv-nom{display:flex;flex-direction:column;align-items:center;gap:.05rem}
+#rami .rm-adv-nom .n{font-size:.68rem;letter-spacing:.02em}
+.rm-adv-nom small{font-size:.66rem;line-height:1.1;opacity:.85}
+.rm-parole{display:none}
+.rm-parole:empty{border-left-color:transparent}
+
+/* Plateau : pioche, défausse, consigne, jeux posés */
+.rm-board{grid-area:board;display:flex;flex-direction:column;min-height:0;border:2px solid var(--line);border-radius:1.1rem;background:rgba(var(--miel-rgb),.14);overflow:hidden}
+.rm-haut{flex:none;display:flex;align-items:center;gap:.5rem;padding:.4rem .5rem;border-bottom:2px dashed var(--line)}
+#rami .rm-msg{flex:1;min-width:0;font-size:.84rem;line-height:1.3;padding-left:.7rem;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.rm-pile{flex:none;display:flex;flex-direction:column;align-items:center;gap:.15rem;padding:.3rem .4rem .25rem;border:2px solid var(--line);border-radius:.9rem;background:rgba(255,255,255,.28);color:var(--ink);font-family:Poppins,"Helvetica Neue",Arial,sans-serif;cursor:default}
+.rm-pile small{font-size:.62rem;line-height:1;opacity:.9;white-space:nowrap}
+.rm-pile.actif{cursor:pointer;border-color:var(--barbie);box-shadow:0 0 0 2px rgba(var(--rose-rgb),.65)}
+.rm-pile.actif:hover{transform:translateY(-.1rem)}
+.rm-pile:focus-visible{outline:3px solid var(--barbie);outline-offset:2px}
+.rm-pile .rm-carte{--cw:2.2rem}
+.rm-pile-dos{display:block;position:relative}
+.rm-pile-dos::before,.rm-pile-dos::after{content:"";position:absolute;inset:0;border:2px solid rgba(20,43,5,.35);border-radius:.55rem;background:var(--rose)}
+.rm-pile-dos::before{transform:translate(.22rem,.22rem)}
+.rm-pile-dos::after{transform:translate(.11rem,.11rem)}
+.rm-pile-dos .rm-carte{position:relative;z-index:1}
+.rm-table{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;flex-wrap:wrap;align-content:flex-start;gap:.45rem .6rem;padding:.55rem .6rem}
+#rami .rm-vide{margin:0;font-size:.85rem;opacity:.8}
+
+/* Cartes : jaune miel, comme les dés */
+.rm-carte{--cw:2.75rem;--ch:calc(var(--cw)*1.4);position:relative;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;flex:none;width:var(--cw);height:var(--ch);margin:0;padding:0;border:2px solid rgba(20,43,5,.42);border-radius:.6rem;background:var(--abeille);color:#142b05;font-family:Poppins,"Helvetica Neue",Arial,sans-serif;line-height:1.05;box-shadow:0 .2rem 0 rgba(20,43,5,.28);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button.rm-carte{cursor:pointer;transition:transform .18s,box-shadow .18s}
+.rm-carte b{font-size:calc(var(--cw)*.42)}
+.rm-carte i{font-style:normal;font-size:calc(var(--cw)*.46)}
+.rm-carte.rouge{color:#a30f35}
+.rm-carte.joker{background:var(--eclat)}
+.rm-carte.joker img{width:78%;height:auto;transform:scaleX(-1)}
+.rm-carte.joker u{position:absolute;bottom:.05rem;right:.15rem;text-decoration:none;font-size:calc(var(--cw)*.3);font-weight:700}
+.rm-carte.rm-dos{background:var(--rose) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='49' viewBox='0 0 28 49'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.65' stroke-width='1.6'%3E%3Cpath d='M14 2l12 7v14l-12 7-12-7V9zM14 30l12 7v10M14 30l-12 7v10'/%3E%3C/g%3E%3C/svg%3E") center/1.1rem auto;border-color:rgba(20,43,5,.5)}
+.rm-carte.rm-vide-c{background:transparent;border-style:dashed;box-shadow:none;opacity:.55}
+/* cartes des jeux posés : elles se chevauchent, on lit la valeur dans le coin */
+.rm-carte.mini{--cw:1.85rem;align-items:flex-start;justify-content:flex-start;padding:.1rem .15rem;border-width:1.5px;border-radius:.42rem;box-shadow:0 .1rem 0 rgba(20,43,5,.28)}
+.rm-carte.mini b{font-size:calc(var(--cw)*.4);line-height:1}
+.rm-carte.mini i{font-size:calc(var(--cw)*.42);line-height:1}
+.rm-carte.mini.joker img{position:absolute;right:.1rem;bottom:.1rem;width:62%}
+.rm-pose{display:inline-flex;align-items:center;padding:.2rem .3rem .2rem .25rem;border:2px solid var(--line);border-radius:.8rem;background:transparent}
+.rm-pose .rm-carte+.rm-carte{margin-left:calc(var(--cw)*-.4)}
+button.rm-pose{cursor:pointer}
+button.rm-pose:not(:disabled):hover{border-color:var(--barbie)}
+button.rm-pose:disabled{cursor:default}
+button.rm-pose:focus-visible{outline:3px solid var(--barbie);outline-offset:2px}
+.rm-ob{flex:none;display:grid;place-items:center;width:1.1rem;height:1.1rem;margin-right:.3rem;border-radius:50%;background:var(--rose);color:#142b05;font-family:Poppins,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:.62rem;line-height:1}
+.rm-ob.rm-barbie{background:var(--barbie);color:#fff}
+.rm-ob.rm-miel{background:var(--miel)}
+.rm-ob.rm-aile{background:var(--aile)}
+
+/* Ouverture en cours */
+.rm-stage{grid-area:stage;display:flex;align-items:center;gap:.4rem .5rem;overflow-x:auto;padding:.3rem .5rem;border:2px dashed var(--barbie);border-radius:1rem}
+.rm-stage[hidden]{display:none}
+.rm-stage .n{flex:none;white-space:nowrap}
+.rm-stage .rm-pose{flex:none}
+
+/* Ta main : une ou deux rangées, les cartes s’adaptent à la largeur */
+.rm-main{grid-area:main;container-type:inline-size;--per:var(--per2,7);display:flex;flex-wrap:wrap;justify-content:center;gap:.3rem;padding:.7rem .4rem .35rem;border:2px solid var(--line);border-radius:1.1rem;background:rgba(var(--miel-rgb),.14)}
+.rm-main .rm-carte{--cw:min(3.4rem,calc((100cqw - (var(--per) - 1)*.3rem - .02px)/var(--per)))}
+@supports not (width:1cqw){.rm-main .rm-carte{--cw:min(3rem,11vw)}}
+.rm-main .rm-carte:not(:disabled):hover{transform:translateY(-.15rem)}
+.rm-carte.sel{transform:translateY(-.5rem);box-shadow:0 0 0 3px var(--barbie),0 .45rem 0 -.05rem rgba(var(--rose-rgb),.9)}
+.rm-carte:disabled{cursor:default}
+.rm-carte:focus-visible{outline:3px solid var(--barbie);outline-offset:2px}
+
+/* Boutons */
+.rm-actions{grid-area:act;display:flex;gap:.4rem}
+#rami .rm-actions button{flex:1 1 0;min-width:0;min-height:2.6rem;padding:.2rem .6rem;font-size:.95rem;line-height:1.15}
+#rami .rm-actions .rm-ouvrir{flex:1.6 1 0}
+.rm-actions button:disabled{opacity:.5;cursor:default}
+
+/* Règles en cours de partie */
+.rm-regles-p{position:absolute;inset:.5rem;z-index:5;display:flex;flex-direction:column;gap:.6rem;overflow:auto;padding:1rem;border:2px solid var(--line);border-radius:1.25rem;background:var(--bg);box-shadow:0 0 0 100vmax rgba(20,43,5,.4)}
+.rm-regles-p[hidden]{display:none}
+.rm-regles-p ul{margin:0;padding-left:1.2rem;font-size:.92rem;line-height:1.5}
+.rm-regles-p li+li{margin-top:.45rem}
+
+/* Fin de manche : fenêtre au-dessus du plateau */
+#rami #rm-fin{position:fixed;z-index:70;top:50%;left:50%;transform:translate(-50%,-50%);width:min(92vw,34rem);max-height:88vh;max-height:88dvh;overflow:auto;box-sizing:border-box;background:var(--bg);box-shadow:0 0 0 100vmax rgba(20,43,5,.45)}
+#rami #rm-fin[hidden]{display:none}
+.rm-scores{font-size:.95rem}
+.n.moi{background:var(--rose);color:#142b05;padding:.05em .5em;border-radius:.4em}
+
+/* ---------- Grands écrans et paysage : adversaires à gauche, plateau à droite ---------- */
+@media (min-width:48rem),(orientation:landscape) and (max-height:34rem){
+  #rami .rm-cols{grid-template-columns:minmax(11rem,15rem) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto auto;column-gap:.7rem;
+    grid-template-areas:"bar bar" "adv board" "adv stage" "main main" "act act"}
+  .rm-adv{display:flex;flex-direction:column;gap:.45rem;min-height:0;overflow:auto}
+  .rm-adv-c{flex-direction:row;align-items:center;gap:.7rem;padding:.45rem .6rem;text-align:left}
+  .rm-adv-t{flex:1}
+  .rm-adv-nom{flex-direction:row;flex-wrap:wrap;align-items:center;gap:.1rem .5rem}
+  #rami .rm-adv-nom .n{font-size:.78rem}
+  .rm-adv-nom small{font-size:.76rem}
+  .rm-parole{display:block;min-height:0;margin:.2rem 0 0;padding-top:0;padding-bottom:0;font-size:.82rem;line-height:1.3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+  .rm-photo{width:3.4rem;height:3.4rem}
+  .rm-main{--per:var(--n,10);flex-wrap:nowrap}
+  #rami .rm-actions button{flex:0 1 11rem}
+  .rm-actions{justify-content:center}
+  #rami .rm-msg{font-size:.92rem}
+  .rm-carte.mini{--cw:2.3rem}
+}
+@media (min-width:48rem) and (min-height:34rem){
+  .rm-carte.mini{--cw:2.5rem}
+  .rm-pile .rm-carte{--cw:2.7rem}
+  .rm-pile small{font-size:.72rem}
+  .rm-photo{width:3.8rem;height:3.8rem}
+  .rm-table{gap:.7rem .9rem;padding:.8rem}
+  #rami .rm-msg{font-size:1rem}
+  .rm-main .rm-carte{--cw:min(3.6rem,calc((100cqw - (var(--per) - 1)*.3rem - .02px)/var(--per)))}
+}
+/* Téléphone en paysage : tout est plus serré */
+@media (orientation:landscape) and (max-height:34rem){
+  #rami .rm-cols{gap:.3rem;padding-top:max(.3rem,env(safe-area-inset-top));padding-bottom:max(.3rem,env(safe-area-inset-bottom))}
+  .rm-bar,#rami .rm-quit,.rm-ib{min-height:2.1rem;height:2.1rem}
+  .rm-photo{width:2.5rem;height:2.5rem;font-size:1.1rem}
+  .rm-adv{gap:.3rem}
+  .rm-adv-c{padding:.25rem .5rem;gap:.5rem}
+  .rm-parole{-webkit-line-clamp:2;font-size:.74rem}
+  .rm-main{padding:.55rem .3rem .25rem}
+  #rami .rm-actions button{min-height:2.3rem}
+  .rm-pile .rm-carte{--cw:1.8rem}
+  .rm-carte.mini{--cw:1.45rem}
+  .rm-haut{padding:.3rem .5rem}
+  .rm-table{padding:.4rem .5rem;gap:.3rem .45rem}
+  #rami .rm-msg{-webkit-line-clamp:2;font-size:.8rem}
+  .rm-main .rm-carte{--cw:min(2.6rem,calc((100cqw - (var(--per) - 1)*.3rem - .02px)/var(--per)))}
+}
+/* Petits téléphones en hauteur : on serre encore un peu */
+@media (max-height:46rem) and (orientation:portrait){
+  #rami .rm-cols{gap:.3rem}
+  .rm-photo{width:2.5rem;height:2.5rem;font-size:1.1rem}
+  .rm-pile .rm-carte{--cw:1.8rem}
+  .rm-haut{padding:.3rem .45rem}
+  .rm-pile{padding:.2rem .35rem .2rem}
+  #rami .rm-msg{-webkit-line-clamp:3;font-size:.8rem}
+  .rm-main{padding-top:.6rem}
+  .rm-adv-nom small{display:none}
+}
+@media (prefers-reduced-motion:reduce){button.rm-carte,.rm-adv-c,.rm-pile{transition:none}}
