@@ -1382,6 +1382,27 @@
     <p class="suite"><a class="back" href="#a-venir">← Retour au calendrier</a></p>
   </section>
 
+  <section id="musiques" class="page">
+    <p><a class="back" href="#a-venir">← Avent</a></p>
+    <h2>Nos musiques</h2>
+    <div class="mu-pari">
+      <p>Avant de les écouter : quelles musiques penses-tu trouver ici ? Il y en a 6. Écris tout ce qui te vient, des titres ou des artistes, dans l’ordre que tu veux. Tu n’as droit qu’à un seul essai.</p>
+      <label class="case-vh" for="mu-texte">Ton pronostic</label>
+      <textarea id="mu-texte" rows="6" autocomplete="off" spellcheck="false" placeholder="Mes pronostics…"></textarea>
+      <button type="button" class="sd-btn mu-valider">Valider mon pronostic</button>
+      <p class="mu-err" role="alert"></p>
+    </div>
+    <div class="mu-show" hidden>
+      <div class="mu-slide" tabindex="-1"></div>
+      <div class="mu-nav">
+        <button type="button" class="sd-btn mu-prec">← Précédente</button>
+        <span class="mu-compte" aria-live="polite"></span>
+        <button type="button" class="sd-btn mu-suiv">Suivante →</button>
+      </div>
+    </div>
+    <p class="suite"><a class="back" href="#a-venir">← Retour au calendrier</a></p>
+  </section>
+
   <section id="diaporama" class="page">
     <p><a class="back" href="#a-venir">← Avent</a></p>
     <h2>Une chose que je te dois</h2>
@@ -1480,6 +1501,7 @@
 <script src="js/calendrier/calendrier-piste.js" defer></script>
 <script src="js/calendrier/calendrier-patinage.js" defer></script>
 <script src="js/calendrier/calendrier-souvenirs.js" defer></script>
+<script src="js/calendrier/calendrier-musiques.js" defer></script>
 <script src="js/calendrier/calendrier-histoire.js" defer></script>
 <script src="js/calendrier/diaporama.js" defer></script>
 <script src="js/nettoyage-ancienne-pwa.js" defer></script>
