@@ -3,7 +3,9 @@
    Ouverture : 51 points minimum en une fois, avec au moins une tierce franche (suite d’au moins 3 cartes SANS joker).
    Compléter un jeu posé n’est possible qu’une fois qu’on a soi-même ouvert. Premier qui n’a plus de cartes : manche gagnée.
    Si Inès gagne, la surprise est débloquée. Après DEFAITES_POUR_ATTENDRIR défaites, elle est offerte quand même.
-   Sauvegarde sur l’appareil : partie en cours, nombre de défaites, surprise débloquée.
+   Sauvegarde sur l’appareil : partie en cours, nombre de défaites, surprise débloquée, son activé ou non.
+   Le tour d’un adversaire est d’abord calculé en entier, puis « rejoué » étape par étape (il pioche, pose, complète, défausse)
+   avec des cartes qui volent, des sons et des pauses : la partie sauvegardée reste toujours celle du début du tour.
    L’ouverture de la case (date, clic) est gérée par js/jeux/miel-fleche.js, comme pour les autres cases. */
 (function(){
   var sec=document.getElementById("rami");
@@ -17,7 +19,7 @@
     {nom:"Jack",img:"img/rami/jack.webp"},
     {nom:"Pascal",img:"img/rami/pascal.webp"}
   ];
-  var CLE_PARTIE="rami-partie",CLE_DEF="rami-defaites",CLE_SURP="rami-surprise",CLE_JOK="rami-jokers";
+  var CLE_PARTIE="rami-partie",CLE_DEF="rami-defaites",CLE_SURP="rami-surprise",CLE_JOK="rami-jokers",CLE_SON="rami-son";
   var SUITS=["♠","♥","♦","♣"],NOMS=["","A","2","3","4","5","6","7","8","9","10","V","D","R"];
 
   function $(i){return document.getElementById(i);}
@@ -26,9 +28,12 @@
   function ecrire(c,v){try{localStorage.setItem(c,JSON.stringify(v));}catch(e){}}
   function actif(){return location.hash==="#rami";}
   function au(t){return t[Math.floor(Math.random()*t.length)];}
+  function nomPos(v){return v===14?"A":NOMS[v];}
+  function clone(o){return JSON.parse(JSON.stringify(o));}
+  var REDUIT=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
   var zAccueil=$("rm-accueil"),zJeu=$("rm-jeu"),zAdv=$("rm-adv"),zStock=$("rm-stock"),zDef=$("rm-def"),zMsg=$("rm-msg"),
       zTable=$("rm-table"),zTour=$("rm-tour"),zStage=$("rm-stage"),zMain=$("rm-main"),zAct=$("rm-actions"),zFin=$("rm-fin"),
-      zSurHaut=$("rm-surprise-haut"),chkJok=$("rm-jokers"),btnStart=$("rm-commencer");
+      zSurHaut=$("rm-surprise-haut"),chkJok=$("rm-jokers"),btnStart=$("rm-commencer"),btnSon=$("rm-son");
   if(!zJeu||!zMain||!btnStart)return;
 
   /* ---------- Cartes et jeux ---------- */
@@ -151,22 +156,76 @@
   };
   function dire(i,ev){return au(DIT[ev][JOUEURS[i].nom]);}
 
+  /* ---------- Sons (synthétisés dans le navigateur : aucun fichier à ajouter) ---------- */
+  var AC=null,sonOn=lire(CLE_SON,true);
+  function audio(){
+    if(!sonOn)return null;
+    try{
+      if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();}
+      if(AC.state==="suspended"&&AC.resume)AC.resume();
+      return AC;
+    }catch(e){return null;}
+  }
+  function ton(f,t,d,type,v,f2){
+    var a=audio();if(!a)return;
+    var o=a.createOscillator(),g=a.createGain(),t0=a.currentTime+t;
+    o.type=type||"sine";o.frequency.setValueAtTime(f,t0);
+    if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+d);
+    g.gain.setValueAtTime(0.0001,t0);
+    g.gain.exponentialRampToValueAtTime(v||0.12,t0+0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001,t0+d);
+    o.connect(g);g.connect(a.destination);o.start(t0);o.stop(t0+d+0.03);
+  }
+  /* bruit filtré : froissement d’une carte */
+  function souffle(t,d,f,v,q){
+    var a=audio();if(!a)return;
+    var n=Math.max(1,Math.floor(a.sampleRate*d)),buf=a.createBuffer(1,n,a.sampleRate),dt=buf.getChannelData(0),k;
+    for(k=0;k<n;k++)dt[k]=(Math.random()*2-1)*(1-k/n);
+    var s=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain(),t0=a.currentTime+t;
+    s.buffer=buf;fl.type="bandpass";fl.frequency.value=f;fl.Q.value=q||0.8;
+    g.gain.setValueAtTime(v||0.25,t0);g.gain.exponentialRampToValueAtTime(0.0001,t0+d);
+    s.connect(fl);fl.connect(g);g.connect(a.destination);s.start(t0);
+  }
+  var SONS={
+    melange:function(){for(var k=0;k<5;k++)souffle(k*0.08,0.09,2200+k*150,0.22);},
+    glisse:function(){souffle(0,0.14,2600,0.3,0.7);},
+    pose:function(){souffle(0,0.05,1400,0.35,0.9);ton(190,0,0.09,"sine",0.18,90);},
+    tic:function(){ton(900,0,0.05,"triangle",0.07);},
+    joker:function(){[1047,1319,1568,2093].forEach(function(f,k){ton(f,k*0.07,0.18,"sine",0.09);});},
+    ouvre:function(){[523,659,784].forEach(function(f,k){ton(f,k*0.09,0.28,"triangle",0.11);});},
+    toi:function(){ton(660,0,0.12,"sine",0.06);ton(880,0.1,0.14,"sine",0.06);},
+    erreur:function(){ton(180,0,0.14,"square",0.045,120);},
+    gagne:function(){[523,659,784,1047,784,1047].forEach(function(f,k){ton(f,k*0.12,0.3,"triangle",0.12);});},
+    perd:function(){[392,349,294,262].forEach(function(f,k){ton(f,k*0.2,0.35,"triangle",0.1);});}
+  };
+  function son(n){try{if(sonOn&&SONS[n])SONS[n]();}catch(e){}}
+  function majSon(){
+    if(!btnSon)return;
+    btnSon.textContent=sonOn?"🔊":"🔇";
+    btnSon.setAttribute("aria-pressed",sonOn?"false":"true");
+    btnSon.title=sonOn?"Couper le son":"Remettre le son";
+    btnSon.setAttribute("aria-label",btnSon.title);
+  }
+
   /* ---------- Partie ---------- */
-  var G=null,SEL={},occupe=false,jeton=0,parole=null,dits={},vitesse=1,modeTri="couleur";
+  var G=null,SEL={},occupe=false,jeton=0,parole=null,dits={},vitesse=1,vols=[],drag=null,clicBloque=0;
   function sauver(){ecrire(CLE_PARTIE,G);}
   function nouvelle(){
     var jok=!!chkJok.checked;ecrire(CLE_JOK,jok);
+    nettoyerVols();
     var d=melanger(paquet(jok));
-    G={v:1,jok:jok,j:[0,1,2,3].map(function(){return {main:[],ouvert:false};}),stock:d,def:[],table:[],tour:0,nt:1,phase:"pioche",prise:null,stage:[],fin:null};
+    G={v:1,jok:jok,j:[0,1,2,3].map(function(){return {main:[],ouvert:false};}),stock:d,def:[],table:[],tour:0,nt:1,phase:"pioche",prise:null,neuve:null,tri:"couleur",stage:[],fin:null};
     for(var k=0;k<13;k++)for(var i=0;i<4;i++)G.j[i].main.push(G.stock.pop());
     G.def.push(G.stock.pop());
     trier("couleur");
     SEL={};parole=null;dits={};sauver();
     zFin.hidden=true;afficherVue();render();
+    son("melange");
     msg("C’est à toi : pioche une carte ou prends la défausse.");
     var qui=1+Math.floor(Math.random()*3);dits[qui]=dire(qui,"debut");render();
   }
   function msg(t){zMsg.textContent=t;}
+  function non(t){msg(t);son("erreur");}
   function piocher(){
     if(!G.stock.length){
       var top=G.def.pop();G.stock=melanger(G.def);G.def=top?[top]:[];
@@ -179,6 +238,8 @@
       return mode==="valeur"?(a.r-b.r||a.s-b.s):(a.s-b.s||a.r-b.r);
     });
   }
+  /* Tri automatique tant que le joueur n’a pas rangé sa main lui-même ; ensuite (mode « perso ») la carte reçue va à la fin. */
+  function rangerMain(){if(G.tri!=="perso")trier(G.tri||"couleur");}
   function ids(){return Object.keys(SEL).filter(function(k){return SEL[k];}).map(Number);}
   function selCartes(){var s=ids();return G.j[0].main.filter(function(c){return s.indexOf(c.id)>=0;});}
   function retirer(cs){
@@ -187,95 +248,282 @@
     SEL={};
   }
   function totalStage(){var t=0;G.stage.forEach(function(m){t+=m.pts;});return t;}
+  function totalMain(){var t=0;G.j[0].main.forEach(function(c){t+=pen(c);});return t;}
+  function aJoker(m){return cartesDe(m).some(function(z){return z.j;});}
+
+  /* ---------- Animations : cartes qui volent ---------- */
+  function nettoyerVols(){
+    vols.forEach(function(n){if(n&&n.parentNode)n.parentNode.removeChild(n);});
+    vols=[];
+  }
+  /* Fait voler une copie de « node » du rectangle a vers le rectangle b (objets {left,top,width,height}). */
+  function voler(node,a,b,ms,opt,done){
+    var fini=false;
+    function fin(){
+      if(fini)return;fini=true;
+      if(node&&node.parentNode)node.parentNode.removeChild(node);
+      var ix=vols.indexOf(node);if(ix>=0)vols.splice(ix,1);
+      if(done)done();
+    }
+    if(!node||!a||!b||REDUIT||!node.animate){fin();return;}
+    opt=opt||{};
+    node.classList.add("rm-vol");
+    node.style.setProperty("--cw",b.width+"px");
+    node.style.left=b.left+"px";node.style.top=b.top+"px";
+    node.style.width=b.width+"px";node.style.height=b.height+"px";
+    document.body.appendChild(node);vols.push(node);
+    var dx=(a.left+a.width/2)-(b.left+b.width/2),dy=(a.top+a.height/2)-(b.top+b.height/2),sc=Math.max(.1,a.width/b.width);
+    var an=node.animate([
+      {transform:"translate("+dx+"px,"+dy+"px) scale("+sc+")",opacity:opt.de!=null?opt.de:1},
+      {transform:"translate(0,0) scale(1)",opacity:opt.vers!=null?opt.vers:1}
+    ],{duration:Math.max(60,ms),easing:"cubic-bezier(.25,.8,.3,1)",fill:"both"});
+    an.onfinish=fin;
+    setTimeout(fin,ms+400);
+  }
+  function petit(rc,w){
+    var h=w*1.4,cx=rc.left+rc.width/2,cy=rc.top+rc.height/2;
+    return {left:cx-w/2,top:cy-h/2,width:w,height:h};
+  }
+  function rectAvatar(i){
+    var c=zAdv.children[i-1],w=c?c.querySelector(".rm-photo-w"):null;
+    return w?w.getBoundingClientRect():null;
+  }
+  function voirDansTable(e){
+    var tr=zTable.getBoundingClientRect(),er=e.getBoundingClientRect();
+    if(er.bottom>tr.bottom)zTable.scrollTop+=er.bottom-tr.bottom+8;
+    else if(er.top<tr.top)zTable.scrollTop-=tr.top-er.top+8;
+  }
+  function pulse(e){if(!e)return;e.classList.add("rm-pulse");setTimeout(function(){e.classList.remove("rm-pulse");},900);}
 
   /* ---------- Actions d’Inès ---------- */
   function prendreStock(){
     if(!G||G.phase!=="pioche"||occupe)return;
+    var src=zStock.querySelector(".rm-pile-dos .rm-carte"),ra=src?src.getBoundingClientRect():null;
     var c=piocher();
     if(!c){finir(null);return;}
-    G.j[0].main.push(c);G.prise=c.id;G.phase="jeu";SEL={};SEL[c.id]=false;
-    trier("couleur");sauver();render();
-    msg("Tu as pioché : "+libelle(c)+". Pose des jeux ou défausse une carte.");
+    G.j[0].main.push(c);G.prise=null;G.neuve=c.id;G.phase="jeu";SEL={};
+    rangerMain();sauver();render();
+    son("glisse");
+    arriveeMain(c,ra);
+    msg("Tu as pioché : "+libelle(c)+". Pose des jeux ou défausse une carte (celle-ci comprise).");
   }
   function prendreDef(){
     if(!G||G.phase!=="pioche"||occupe||!G.def.length)return;
+    var src=zDef.querySelector(".rm-carte"),ra=src?src.getBoundingClientRect():null;
     var c=G.def.pop();
-    G.j[0].main.push(c);G.prise=c.id;G.phase="jeu";SEL={};
-    trier("couleur");sauver();render();
+    G.j[0].main.push(c);G.prise=c.id;G.neuve=c.id;G.phase="jeu";SEL={};
+    rangerMain();sauver();render();
+    son("glisse");
+    arriveeMain(c,ra);
     msg("Tu as pris : "+libelle(c)+". Tu ne peux pas la rejeter ce tour-ci.");
+  }
+  /* la carte reçue glisse jusqu’à sa place dans la main */
+  function arriveeMain(c,ra){
+    var nel=zMain.querySelector('[data-id="'+c.id+'"]');
+    if(!nel||!ra)return;
+    var rb=nel.getBoundingClientRect(),node=nel.cloneNode(true);
+    nel.style.visibility="hidden";
+    voler(node,ra,rb,420,{},function(){nel.style.visibility="";});
   }
   function libelle(c){return c.j?"un joker":NOMS[c.r]+" "+SUITS[c.s];}
   function poser(){
     var cs=selCartes();
     if(G.phase!=="jeu")return;
-    if(cs.length<3){msg("Sélectionne au moins 3 cartes pour faire un jeu.");return;}
+    if(cs.length<3){non("Sélectionne au moins 3 cartes pour faire un jeu.");return;}
     var v=valider(cs);
-    if(!v){msg("Ce n’est pas un jeu valide : une suite (même couleur, valeurs qui se suivent) ou un brelan/carré (même valeur, couleurs différentes).");return;}
+    if(!v){non("Ce n’est pas un jeu valide : une suite (même couleur, valeurs qui se suivent) ou un brelan/carré (même valeur, couleurs différentes).");return;}
     v.o=0;retirer(cs);
     if(G.j[0].ouvert){G.table.push(v);msg("Jeu posé : "+v.pts+" points.");}
     else{G.stage.push(v);msg("Jeu mis de côté pour ton ouverture : "+totalStage()+" / "+SEUIL+" points.");}
+    son("pose");if(aJoker(v))setTimeout(function(){son("joker");},200);
     sauver();render();
     if(G.j[0].ouvert&&!G.j[0].main.length)finir(0);
   }
   function ouvrir(){
     if(G.phase!=="jeu"||!G.stage.length)return;
     var f=G.stage.some(function(m){return m.franche;});
-    if(totalStage()<SEUIL){msg("Il te faut "+SEUIL+" points pour ouvrir : tu en as "+totalStage()+".");return;}
-    if(!f){msg("Il manque une tierce franche : une suite d’au moins 3 cartes sans joker.");return;}
+    if(totalStage()<SEUIL){non("Il te faut "+SEUIL+" points pour ouvrir : tu en as "+totalStage()+".");return;}
+    if(!f){non("Il manque une tierce franche : une suite d’au moins 3 cartes sans joker.");return;}
     G.stage.forEach(function(m){G.table.push(m);});
     G.stage=[];G.j[0].ouvert=true;sauver();render();
+    son("ouvre");
     msg("Tu as ouvert ! Tu peux maintenant poser et compléter des jeux.");
     if(!G.j[0].main.length)finir(0);
   }
   function reprendre(){
     G.stage.forEach(function(m){cartesDe(m).forEach(function(c){G.j[0].main.push(c);});});
-    G.stage=[];SEL={};trier("couleur");sauver();render();msg("Tes cartes sont revenues dans ta main.");
+    G.stage=[];SEL={};rangerMain();sauver();render();msg("Tes cartes sont revenues dans ta main.");
   }
   function completer(mi){
     if(G.phase!=="jeu")return;
     var cs=selCartes();
-    if(!cs.length){msg("Sélectionne d’abord les cartes à ajouter, puis touche le jeu.");return;}
-    if(!G.j[0].ouvert){msg("Tu ne peux compléter un jeu qu’après avoir ouvert avec "+SEUIL+" points.");return;}
+    if(!cs.length){non("Sélectionne d’abord les cartes à ajouter, puis touche le jeu.");return;}
+    if(!G.j[0].ouvert){non("Tu ne peux compléter un jeu qu’après avoir ouvert avec "+SEUIL+" points.");return;}
     var m=G.table[mi],v=valider(cartesDe(m).concat(cs));
-    if(!v){msg("Ces cartes ne vont pas avec ce jeu.");return;}
-    v.o=m.o;G.table[mi]=v;retirer(cs);sauver();render();msg("Jeu complété.");
+    if(!v){non("Ces cartes ne vont pas avec ce jeu.");return;}
+    v.o=m.o;G.table[mi]=v;retirer(cs);sauver();render();
+    son("pose");if(cs.some(function(z){return z.j;}))setTimeout(function(){son("joker");},200);
+    msg("Jeu complété.");
     if(!G.j[0].main.length)finir(0);
   }
+  /* On peut défausser la carte qu’on vient de piocher ; pas celle qu’on vient de prendre dans la défausse. */
   function defausser(){
     if(G.phase!=="jeu")return;
     var cs=selCartes();
-    if(cs.length!==1){msg("Sélectionne une seule carte à défausser.");return;}
-    if(G.stage.length){msg("Valide ton ouverture ou reprends tes cartes avant de défausser.");return;}
-    if(cs[0].id===G.prise){msg("Tu ne peux pas rejeter la carte que tu viens de prendre.");return;}
-    G.def.push(cs[0]);retirer(cs);G.prise=null;
+    if(cs.length!==1){non("Sélectionne une seule carte à défausser.");return;}
+    if(G.stage.length){non("Valide ton ouverture ou reprends tes cartes avant de défausser.");return;}
+    if(cs[0].id===G.prise){non("Tu ne peux pas rejeter la carte que tu viens de prendre dans la défausse.");return;}
+    var cel=zMain.querySelector(".rm-carte.sel"),ra=cel?cel.getBoundingClientRect():null,nd=cel?cel.cloneNode(true):null;
+    if(nd)nd.classList.remove("sel","neuve");
+    G.def.push(cs[0]);retirer(cs);G.prise=null;G.neuve=null;
     if(!G.j[0].main.length){sauver();finir(0);return;}
-    G.tour=1;G.phase="bots";sauver();render();tourBots();
+    G.tour=1;G.phase="bots";sauver();render();
+    son("pose");
+    var t=zDef.querySelector(".rm-carte");
+    if(t&&nd&&ra){t.style.visibility="hidden";voler(nd,ra,t.getBoundingClientRect(),380,{},function(){t.style.visibility="";});}
+    tourBots();
   }
 
-  /* ---------- Tour des adversaires ---------- */
-  function tourBots(){
-    if(!G||G.phase!=="bots")return;
-    var mon=++jeton;occupe=true;
-    var i=G.tour;msg(JOUEURS[i].nom+" réfléchit…");
-    var r=jouerBot(i);
-    sauver();
-    var etapes=r.dits.slice(),k=0;
-    (function suivant(){
-      if(mon!==jeton)return;
-      if(k<etapes.length){
-        var tt=etapes[k++]||"";if(tt){dits[i]=tt;parler(i,tt);}parole={i:i};render();
-        setTimeout(suivant,1100*vitesse);
-        return;
-      }
-      occupe=false;
-      if(G.fin){afficherFin();return;}
-      if(G.tour===0){G.nt=(G.nt||1)+1;G.phase="pioche";sauver();parole=null;render();msg("À toi : pioche une carte ou prends la défausse.");}
-      else tourBots();
-    })();
+  /* ---------- Tri par glisser-déposer dans la main ---------- */
+  function dragCible(x,y){
+    var cs=[].slice.call(zMain.querySelectorAll(".rm-carte")).filter(function(c){return c!==drag.el;});
+    if(!cs.length)return;
+    var best=null,bd=1e9;
+    cs.forEach(function(c){
+      var r=c.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,d=Math.abs(x-cx)+Math.abs(y-cy)*2.2;
+      if(d<bd){bd=d;best={c:c,avant:x<cx};}
+    });
+    var ref=best.avant?best.c:best.c.nextSibling;
+    if(ref===drag.el||drag.el.nextSibling===ref)return;
+    zMain.insertBefore(drag.el,ref);
+  }
+  zMain.addEventListener("pointerdown",function(e){
+    if(!G||(e.pointerType==="mouse"&&e.button!==0))return;
+    var c=e.target.closest?e.target.closest(".rm-carte"):null;
+    if(!c||c.parentNode!==zMain)return;
+    drag={el:c,pid:e.pointerId,x0:e.clientX,y0:e.clientY,on:false,gh:null,ox:0,oy:0};
+  });
+  zMain.addEventListener("pointermove",function(e){
+    if(!drag||e.pointerId!==drag.pid)return;
+    if(!drag.on){
+      if(Math.abs(e.clientX-drag.x0)+Math.abs(e.clientY-drag.y0)<10)return;
+      var r=drag.el.getBoundingClientRect();
+      drag.on=true;drag.ox=e.clientX-r.left;drag.oy=e.clientY-r.top;
+      try{zMain.setPointerCapture(e.pointerId);}catch(x){}
+      var g=drag.el.cloneNode(true);
+      g.classList.remove("sel","neuve");g.classList.add("rm-vol","rm-ghost");
+      g.style.setProperty("--cw",r.width+"px");g.style.width=r.width+"px";g.style.height=r.height+"px";
+      document.body.appendChild(g);drag.gh=g;
+      drag.el.classList.add("rm-ph");zMain.classList.add("glisse");
+    }
+    drag.gh.style.left=(e.clientX-drag.ox)+"px";drag.gh.style.top=(e.clientY-drag.oy)+"px";
+    dragCible(e.clientX,e.clientY);
+    e.preventDefault();
+  });
+  function finDrag(e){
+    if(!drag||e.pointerId!==drag.pid)return;
+    var d=drag;drag=null;
+    if(!d.on)return;
+    clicBloque=Date.now();
+    if(d.gh&&d.gh.parentNode)d.gh.parentNode.removeChild(d.gh);
+    zMain.classList.remove("glisse");
+    try{zMain.releasePointerCapture(e.pointerId);}catch(x){}
+    if(!G)return;
+    var ordre=[].map.call(zMain.querySelectorAll(".rm-carte"),function(c){return Number(c.getAttribute("data-id"));});
+    var avant=G.j[0].main.map(function(c){return c.id;}).join(","),apres=ordre.join(",");
+    if(avant!==apres&&ordre.length===G.j[0].main.length){
+      G.j[0].main.sort(function(a,b){return ordre.indexOf(a.id)-ordre.indexOf(b.id);});
+      G.tri="perso";sauver();son("tic");
+    }
     render();
   }
+  zMain.addEventListener("pointerup",finDrag);
+  zMain.addEventListener("pointercancel",finDrag);
+
+  /* ---------- Tour des adversaires ---------- */
+  function attendre(mon,ms,fn){
+    setTimeout(function(){if(mon!==jeton)return;fn();},Math.max(30,ms*vitesse));
+  }
+  /* Applique une étape à l’état affiché (même résultat que celui calculé par jouerBot). */
+  function retirerIds(p,idl){p.main=p.main.filter(function(z){return idl.indexOf(z.id)<0;});}
+  function appliquer(i,s){
+    var p=G.j[i];
+    if(s.k==="prend"){if(s.src==="def")G.def.pop();else if(G.stock.length)G.stock.pop();p.main.push(s.c);}
+    else if(s.k==="pose"){retirerIds(p,s.ids);G.table.push(s.m);if(s.open)p.ouvert=true;}
+    else if(s.k==="complete"){retirerIds(p,[s.c.id]);G.table[s.t]=s.m;}
+    else if(s.k==="defausse"){retirerIds(p,[s.c.id]);G.def.push(s.c);}
+  }
+  function etape(i,s,mon,fin){
+    function ok(f){return function(){if(mon!==jeton)return;f();};}
+    var av=rectAvatar(i),dep=av?petit(av,26):null,D=520*vitesse,a,b,node,e2;
+    if(s.k==="prend"){
+      var src=s.src==="def"?zDef.querySelector(".rm-carte"):zStock.querySelector(".rm-pile-dos .rm-carte");
+      a=src?src.getBoundingClientRect():null;node=src?src.cloneNode(true):null;
+      son("glisse");appliquer(i,s);render();
+      voler(node,a,dep,D,{vers:0.2},ok(fin));
+    }else if(s.k==="pose"){
+      appliquer(i,s);render();
+      son(s.ouvre?"ouvre":"pose");if(s.joker)setTimeout(function(){son("joker");},220);
+      e2=zTable.querySelector('[data-ix="'+(G.table.length-1)+'"]');
+      if(!e2){fin();return;}
+      voirDansTable(e2);
+      b=e2.getBoundingClientRect();node=e2.cloneNode(true);e2.style.visibility="hidden";
+      voler(node,dep,b,D+150,{de:0.3},ok(function(){e2.style.visibility="";pulse(e2);fin();}));
+    }else if(s.k==="complete"){
+      appliquer(i,s);render();
+      son("pose");if(s.c.j)setTimeout(function(){son("joker");},220);
+      e2=zTable.querySelector('[data-ix="'+s.t+'"]');
+      if(!e2){fin();return;}
+      voirDansTable(e2);
+      var q=-1;s.m.items.forEach(function(x,n){if(x.c.id===s.c.id)q=n;});
+      var ce=e2.children[q+1];
+      if(!ce){pulse(e2);fin();return;}
+      b=ce.getBoundingClientRect();node=ce.cloneNode(true);ce.style.visibility="hidden";
+      voler(node,dep,b,D,{de:0.3},ok(function(){ce.style.visibility="";pulse(e2);fin();}));
+    }else if(s.k==="defausse"){
+      appliquer(i,s);render();
+      son("pose");
+      var t=zDef.querySelector(".rm-carte");
+      if(!t){fin();return;}
+      b=t.getBoundingClientRect();node=t.cloneNode(true);t.style.visibility="hidden";
+      voler(node,dep,b,D,{de:0.4},ok(function(){t.style.visibility="";fin();}));
+    }else{fin();}
+  }
+  function texteEtape(i,s){
+    var n=JOUEURS[i].nom;
+    if(s.k==="prend")return n+(s.src==="def"?" prend la carte de la défausse.":" pioche.");
+    if(s.k==="pose")return n+(s.ouvre?" ouvre.":" pose un jeu.");
+    if(s.k==="complete")return n+" complète un jeu.";
+    if(s.k==="defausse")return n+" défausse.";
+    return "";
+  }
+  function rejouer(i,r,k,mon,fini){
+    if(mon!==jeton)return;
+    if(k>=r.steps.length){attendre(mon,500,fini);return;}
+    var s=r.steps[k];
+    if(s.dit){dits[i]=s.dit;parler(i,s.dit);}
+    else{var tx=texteEtape(i,s);if(tx)msg(tx);}
+    etape(i,s,mon,function(){attendre(mon,s.k==="parle"?900:600,function(){rejouer(i,r,k+1,mon,fini);});});
+  }
+  function tourBots(){
+    if(!G||G.phase!=="bots")return;
+    var mon=++jeton;occupe=true;nettoyerVols();
+    var i=G.tour;msg(JOUEURS[i].nom+" réfléchit…");
+    /* 1) on calcule tout le tour sur l’état réel, 2) on revient à l’état de départ, 3) on rejoue étape par étape */
+    var depart=clone(G),r=jouerBot(i),arrivee=G;
+    G=depart;render();
+    attendre(mon,900,function(){
+      rejouer(i,r,0,mon,function(){
+        G=arrivee;occupe=false;
+        if(r.fin!==undefined){finir(r.fin);return;}
+        if(G.tour===0){G.nt=(G.nt||1)+1;G.phase="pioche";sauver();parole=null;render();son("toi");msg("À toi : pioche une carte ou prends la défausse.");}
+        else{sauver();render();tourBots();}
+      });
+    });
+  }
+  /* Calcule le tour complet d’un adversaire et renvoie la liste de ses étapes ; ne touche ni à l’écran ni à la sauvegarde. */
   function jouerBot(i){
-    var p=G.j[i],h=p.main,dits=[],top=G.def[G.def.length-1];
+    var p=G.j[i],h=p.main,steps=[],top=G.def[G.def.length-1];
     var prendre=false;
     if(top){
       var base=partition(h,false).pts,avec=partition(h.concat([top]),false).pts;
@@ -285,26 +533,28 @@
       else if(!p.ouvert&&garde(top,h)>4&&Math.random()<0.25)prendre=true;
     }
     var c;
-    if(prendre){c=G.def.pop();dits.push(dire(i,"prend"));}else{c=piocher();}
-    if(!c){G.tour=0;finir(null);return {dits:dits};}
+    if(prendre){c=G.def.pop();}else{c=piocher();}
+    if(!c){G.tour=0;return {steps:steps,fin:null};}
+    steps.push({k:"prend",src:prendre?"def":"stock",c:c,dit:prendre?dire(i,"prend"):""});
     h.push(c);
-    var nbPoses=0,jokerPose=false,complete=false;
-    function poserListe(list){
+    var nbPoses=0,jokerPose=false,complete=false,ouvreMaintenant=false,premierOuvre=true;
+    function poserListe(list,ouv){
       list.forEach(function(x){
         var m=x.m;m.o=i;G.table.push(m);nbPoses++;
-        if(cartesDe(m).some(function(z){return z.j;}))jokerPose=true;
+        var cs=cartesDe(m),aj=cs.some(function(z){return z.j;});
+        if(aj)jokerPose=true;
+        steps.push({k:"pose",m:m,ids:cs.map(function(z){return z.id;}),open:!!ouv,ouvre:!!ouv&&premierOuvre,joker:aj});
+        if(ouv)premierOuvre=false;
       });
       var ids2=[];list.forEach(function(x){cartesDe(x.m).forEach(function(z){ids2.push(z.id);});});
       p.main=h=h.filter(function(z){return ids2.indexOf(z.id)<0;});
     }
-    var ouvreMaintenant=false;
     if(!p.ouvert){
       var o=partition(h,true);
-      if(o.pts>=SEUIL){poserListe(o.list);p.ouvert=true;ouvreMaintenant=true;}
+      if(o.pts>=SEUIL){poserListe(o.list,true);p.ouvert=true;ouvreMaintenant=true;}
     }
     if(p.ouvert){
-      if(!ouvreMaintenant){var o2=partition(h,false);if(o2.list.length)poserListe(o2.list);}
-      else{var o3=partition(h,false);if(o3.list.length)poserListe(o3.list);}
+      var o2=partition(h,false);if(o2.list.length)poserListe(o2.list,false);
       var bouge=true;
       while(bouge&&h.length){
         bouge=false;
@@ -313,15 +563,18 @@
           if(cc.j&&h.length>2)continue;
           for(var t=0;t<G.table.length;t++){
             var v=valider(cartesDe(G.table[t]).concat([cc]));
-            if(v){v.o=G.table[t].o;G.table[t]=v;h.splice(a,1);complete=true;bouge=true;break;}
+            if(v){v.o=G.table[t].o;G.table[t]=v;h.splice(a,1);complete=true;bouge=true;steps.push({k:"complete",t:t,m:v,c:cc});break;}
           }
         }
       }
     }
-    if(ouvreMaintenant)dits.push(dire(i,"ouvre"));
-    else if(nbPoses)dits.push(dire(i,jokerPose?"joker":"pose"));
-    if(complete&&!nbPoses)dits.push(dire(i,"complete"));
-    if(!h.length){G.tour=i;finir(i);dits.push(dire(i,"gagne"));return {dits:dits};}
+    /* répliques : prise, ouverture / pose, complétion */
+    var iP=-1,iC=-1,k,aDit=!!steps[0].dit;
+    for(k=0;k<steps.length;k++){if(steps[k].k==="pose"&&iP<0)iP=k;if(steps[k].k==="complete"&&iC<0)iC=k;}
+    if(ouvreMaintenant&&iP>=0){steps[iP].dit=dire(i,"ouvre");aDit=true;}
+    else if(nbPoses&&iP>=0){steps[iP].dit=dire(i,jokerPose?"joker":"pose");aDit=true;}
+    if(complete&&!nbPoses&&iC>=0){steps[iC].dit=dire(i,"complete");aDit=true;}
+    if(!h.length){G.tour=i;steps.push({k:"parle",dit:dire(i,"gagne")});return {steps:steps,fin:i};}
     /* défausse : la carte la moins utile (jamais un joker, jamais celle qui sert à un jeu) */
     var pp=partition(h,false),utiles=pp.mask,choix=-1,meilleur=1e9,idx;
     for(idx=0;idx<h.length;idx++){
@@ -330,11 +583,10 @@
       if(sc<meilleur){meilleur=sc;choix=idx;}
     }
     var d=h.splice(choix,1)[0];G.def.push(d);
-    if(Math.random()<0.3&&!dits.length)dits.push(dire(i,"defausse"));
-    if(!h.length){G.tour=i;finir(i);dits.push(dire(i,"gagne"));return {dits:dits};}
-    if(!dits.length)dits.push("");
+    steps.push({k:"defausse",c:d,dit:(Math.random()<0.3&&!aDit)?dire(i,"defausse"):""});
+    if(!h.length){G.tour=i;steps.push({k:"parle",dit:dire(i,"gagne")});return {steps:steps,fin:i};}
     G.tour=(i+1)%4;
-    return {dits:dits};
+    return {steps:steps};
   }
 
   /* ---------- Fin de manche ---------- */
@@ -355,6 +607,7 @@
   }
   function afficherFin(){
     var F=G.fin;parole=null;render();
+    if(F.g!=null)son(F.g===0?"gagne":"perd");
     zFin.hidden=false;zFin.textContent="";
     var g=F.g,def=lire(CLE_DEF,0);
     zFin.appendChild(el("h3",null,g===0?"Tu as gagné, Inès !":g==null?"Plus de cartes : match nul.":JOUEURS[g].nom+" a gagné cette manche."));
@@ -373,7 +626,6 @@
     var b=el("button","sn-btn","Rejouer une manche");b.type="button";b.addEventListener("click",function(){nouvelle();});
     zFin.appendChild(b);
     rendreSurpriseHaut();
-    
   }
   function carteSurprise(){
     var c=el("div","yz-surprise");
@@ -399,9 +651,16 @@
     b.setAttribute("aria-label",libelle(c));
     return b;
   }
-  function carteJeu(x){
+  /* Carte d’un jeu posé. Un joker affiche la valeur (et la couleur, dans une suite) de la carte qu’il remplace. */
+  function carteJeu(x,m){
     var e=carteEl(x.c,"mini");
-    if(x.c.j){e.appendChild(el("u",null,"="+NOMS[x.v]));e.setAttribute("aria-label","joker valant "+NOMS[x.v]);}
+    if(x.c.j){
+      var suit=null,k,premier=e.firstChild;
+      if(m&&m.type==="suite")for(k=0;k<m.items.length;k++)if(!m.items[k].c.j){suit=m.items[k].c.s;break;}
+      e.insertBefore(el("b",null,nomPos(x.v)),premier);
+      if(suit!=null){e.insertBefore(el("i",null,SUITS[suit]),premier);if(suit===1||suit===2)e.classList.add("rouge");}
+      e.setAttribute("aria-label","joker valant "+nomPos(x.v)+(suit!=null?" de "+SUITS[suit]:""));
+    }
     return e;
   }
   function plein(){document.documentElement.classList.toggle("rm-plein",!!G&&actif()&&!zJeu.hidden);}
@@ -455,7 +714,8 @@
         if(m.o!==i)return;
         var bt=el("button","rm-pose");bt.type="button";
         bt.appendChild(el("span","rm-ob rm-"+BAGUE[m.o],JOUEURS[m.o].nom.charAt(0)));
-        m.items.forEach(function(x){bt.appendChild(carteJeu(x));});
+        bt.setAttribute("data-ix",String(ix));
+        m.items.forEach(function(x){bt.appendChild(carteJeu(x,m));});
         bt.setAttribute("aria-label","Jeu de "+JOUEURS[m.o].nom+" ("+m.pts+" points) : compléter avec la sélection");
         bt.disabled=G.phase!=="jeu";
         bt.addEventListener("click",function(){completer(ix);});
@@ -465,20 +725,33 @@
     zStage.hidden=!G.stage.length;zStage.textContent="";
     if(G.stage.length){
       zStage.appendChild(el("span","n moi","OUVERTURE "+totalStage()+"/"+SEUIL));
-      G.stage.forEach(function(m){var d=el("div","rm-pose");m.items.forEach(function(x){d.appendChild(carteJeu(x));});zStage.appendChild(d);});
+      G.stage.forEach(function(m){var d=el("div","rm-pose");m.items.forEach(function(x){d.appendChild(carteJeu(x,m));});zStage.appendChild(d);});
     }
-    zMain.textContent="";
-    var nb=G.j[0].main.length;
-    zMain.style.setProperty("--n",String(Math.max(1,nb)));
-    zMain.style.setProperty("--per2",String(Math.max(1,nb<=8?nb:Math.ceil(nb/2))));
-    G.j[0].main.forEach(function(c){
-      var b=carteEl(c);
-      if(SEL[c.id])b.classList.add("sel");
-      b.setAttribute("aria-pressed",SEL[c.id]?"true":"false");
-      b.disabled=G.phase!=="jeu";
-      b.addEventListener("click",function(){SEL[c.id]=!SEL[c.id];render();});
-      zMain.appendChild(b);
-    });
+    if(!(drag&&drag.on)){
+      zMain.textContent="";
+      var nb=G.j[0].main.length;
+      zMain.style.setProperty("--n",String(Math.max(1,nb)));
+      zMain.style.setProperty("--per2",String(Math.max(1,nb<=8?nb:Math.ceil(nb/2))));
+      var peutJouer=G.phase==="jeu";
+      G.j[0].main.forEach(function(c){
+        var b=carteEl(c);
+        b.setAttribute("data-id",String(c.id));
+        if(SEL[c.id])b.classList.add("sel");
+        if(G.neuve===c.id&&G.phase==="jeu")b.classList.add("neuve");
+        b.setAttribute("aria-pressed",SEL[c.id]?"true":"false");
+        if(!peutJouer)b.setAttribute("aria-disabled","true");
+        b.addEventListener("click",function(){
+          if(Date.now()-clicBloque<400)return;
+          if(!G||G.phase!=="jeu")return;
+          SEL[c.id]=!SEL[c.id];son("tic");render();
+        });
+        zMain.appendChild(b);
+      });
+      var tot=totalMain(),tt=el("span","rm-total","Ta main : "+tot+" pt"+(tot>1?"s":""));
+      tt.setAttribute("aria-label","Total des points de ta main : "+tot);
+      tt.title=G.j[0].ouvert?"Points de pénalité si un adversaire gagne maintenant":"Points de ta main ; si un adversaire gagne avant ton ouverture, tu en prends 100";
+      zMain.appendChild(tt);
+    }
     zAct.textContent="";
     var n=ids().length,jeu=G.phase==="jeu";
     function bouton(txt,cls,fn,off){var b=el("button",cls,txt);b.type="button";b.disabled=!!off;b.addEventListener("click",fn);zAct.appendChild(b);return b;}
@@ -487,17 +760,18 @@
       bouton("Ouvrir "+totalStage()+" pts","sn-btn rm-ouvrir",ouvrir,!jeu);
       bouton("Reprendre","sd-btn",reprendre,!jeu);
     }else bouton("Défausser","sn-btn",defausser,!jeu||n!==1);
-    bouton("Trier","sd-btn",function(){modeTri=modeTri==="couleur"?"valeur":"couleur";trier(modeTri);sauver();render();});
+    bouton("Trier","sd-btn",function(){G.tri=G.tri==="couleur"?"valeur":"couleur";trier(G.tri);sauver();son("glisse");render();});
   }
 
   /* ---------- Entrée / sortie de la page ---------- */
   function charger(){
     var g=lire(CLE_PARTIE,null);
     if(!g||g.v!==1||!g.j||g.j.length!==4)return null;
+    if(!g.tri)g.tri="couleur";
     return g;
   }
   function demarrer(){
-    jeton++;occupe=false;SEL={};parole=null;dits={};
+    jeton++;occupe=false;SEL={};parole=null;dits={};nettoyerVols();drag=null;
     chkJok.checked=lire(CLE_JOK,true);
     G=charger();
     afficherVue();rendreSurpriseHaut();
@@ -510,7 +784,7 @@
   }
   function entrer(){
     plein();
-    if(!actif()){jeton++;occupe=false;return;}
+    if(!actif()){jeton++;occupe=false;nettoyerVols();return;}
     if(!window.caseOuverte){demarrer();return;}
     window.caseOuverte(NUMERO_CASE).then(function(o){
       if(!actif())return;
@@ -537,12 +811,15 @@
     vitesse=vitesse===1?0.35:1;vt.setAttribute("aria-pressed",vitesse===1?"false":"true");
     vt.title=vitesse===1?"Accélérer les adversaires":"Vitesse normale";
   });
+  if(btnSon)btnSon.addEventListener("click",function(){sonOn=!sonOn;ecrire(CLE_SON,sonOn);majSon();if(sonOn)son("tic");});
+  sec.addEventListener("pointerdown",function(){audio();},{passive:true});
+  majSon();
   window.addEventListener("hashchange",entrer);
   window.addEventListener("pagehide",function(){document.documentElement.classList.remove("rm-plein");});
   document.addEventListener("visibilitychange",function(){
     if(!actif()||!G)return;
-    if(document.hidden){jeton++;occupe=false;}
-    else if(G.phase==="bots"&&!occupe)tourBots();
+    if(document.hidden){jeton++;occupe=false;nettoyerVols();}
+    else if(G.phase==="bots"&&!occupe){var g=charger();if(g)G=g;render();tourBots();}
   });
   entrer();
 })();
