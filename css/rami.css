@@ -78,7 +78,8 @@ button.rm-carte{cursor:pointer;transition:transform .18s,box-shadow .18s}
 .rm-carte.mini{--cw:1.85rem;align-items:flex-start;justify-content:flex-start;padding:.1rem .15rem;border-width:1.5px;border-radius:.42rem;box-shadow:0 .1rem 0 rgba(20,43,5,.28)}
 .rm-carte.mini b{font-size:calc(var(--cw)*.4);line-height:1}
 .rm-carte.mini i{font-size:calc(var(--cw)*.42);line-height:1}
-.rm-carte.mini.joker img{position:absolute;right:.1rem;bottom:.1rem;width:62%}
+.rm-carte.mini.joker{border-style:dashed}
+.rm-carte.mini.joker img{position:absolute;left:.12rem;bottom:.1rem;right:auto;width:58%;height:auto}
 .rm-pose{display:inline-flex;align-items:center;padding:.2rem .3rem .2rem .25rem;border:2px solid var(--line);border-radius:.8rem;background:transparent}
 .rm-pose .rm-carte+.rm-carte{margin-left:calc(var(--cw)*-.4)}
 button.rm-pose{cursor:pointer}
@@ -97,10 +98,14 @@ button.rm-pose:focus-visible{outline:3px solid var(--barbie);outline-offset:2px}
 .rm-stage .rm-pose{flex:none}
 
 /* Ta main : une ou deux rangées, les cartes s’adaptent à la largeur */
-.rm-main{grid-area:main;container-type:inline-size;--per:var(--per2,7);display:flex;flex-wrap:wrap;justify-content:center;gap:.3rem;padding:.7rem .4rem .35rem;border:2px solid var(--line);border-radius:1.1rem;background:rgba(var(--miel-rgb),.14)}
+.rm-main{grid-area:main;position:relative;margin-top:.2rem;touch-action:none;container-type:inline-size;--per:var(--per2,7);display:flex;flex-wrap:wrap;justify-content:center;gap:.3rem;padding:.7rem .4rem .35rem;border:2px solid var(--line);border-radius:1.1rem;background:rgba(var(--miel-rgb),.14)}
 .rm-main .rm-carte{--cw:min(3.4rem,calc((100cqw - (var(--per) - 1)*.3rem - .02px)/var(--per)))}
 @supports not (width:1cqw){.rm-main .rm-carte{--cw:min(3rem,11vw)}}
-.rm-main .rm-carte:not(:disabled):hover{transform:translateY(-.15rem)}
+.rm-main .rm-carte:not([aria-disabled="true"]):hover{transform:translateY(-.15rem)}
+.rm-main .rm-carte{cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.rm-main .rm-carte[aria-disabled="true"]{cursor:default}
+.rm-main.glisse,.rm-main.glisse .rm-carte{cursor:grabbing}
+.rm-main .rm-carte.rm-ph{opacity:.25;transform:none}
 .rm-carte.sel{transform:translateY(-.5rem);box-shadow:0 0 0 3px var(--barbie),0 .45rem 0 -.05rem rgba(var(--rose-rgb),.9)}
 .rm-carte:disabled{cursor:default}
 .rm-carte:focus-visible{outline:3px solid var(--barbie);outline-offset:2px}
@@ -179,3 +184,16 @@ button.rm-pose:focus-visible{outline:3px solid var(--barbie);outline-offset:2px}
   .rm-adv-nom small{display:none}
 }
 @media (prefers-reduced-motion:reduce){button.rm-carte,.rm-adv-c,.rm-pile{transition:none}}
+
+/* Total des points de la main : pastille posée sur le bord haut de la main */
+.rm-total{position:absolute;top:-.62rem;left:.9rem;z-index:2;padding:.08rem .55rem;border-radius:.7rem;background:var(--sapin);color:var(--bg);font-family:Poppins,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:.7rem;line-height:1.25;white-space:nowrap;pointer-events:none}
+/* Carte nouvellement reçue */
+.rm-carte.neuve:not(.sel){box-shadow:0 0 0 2px var(--miel),0 .2rem 0 rgba(20,43,5,.28)}
+/* Cartes qui volent (copies créées par le script) et carte tenue en main pendant le tri */
+.rm-vol{position:fixed;z-index:95;margin:0;pointer-events:none;box-sizing:border-box;transform-origin:center;will-change:transform,opacity}
+.rm-vol.rm-pose{display:inline-flex}
+.rm-ghost{z-index:96;opacity:.95;box-shadow:0 .6rem 1rem rgba(20,43,5,.35),0 0 0 3px var(--barbie);transform:scale(1.1) rotate(-4deg)}
+/* Jeu qui vient de recevoir une carte */
+@keyframes rm-pulse{0%{box-shadow:0 0 0 0 rgba(209,111,214,.8)}100%{box-shadow:0 0 0 .7rem rgba(209,111,214,0)}}
+.rm-pose.rm-pulse{animation:rm-pulse .8s ease-out}
+@media (prefers-reduced-motion:reduce){.rm-pose.rm-pulse{animation:none}}
