@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Libre+Baskerville:ital,wght@0,400;1,400&family=Caveat:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="css/rami.css?v=20261218">
+<link rel="stylesheet" href="css/rami.css?v=20261219">
 
 </head>
 <body>
@@ -1458,6 +1458,8 @@
         <li>Deux paquets de 52 cartes, avec 4 jokers si tu le choisis. Chacun reçoit 13 cartes ; une carte est retournée pour la défausse.</li>
         <li>À ton tour, tu pioches (dans la pioche ou en prenant la carte du dessus de la défausse), tu poses si tu peux, puis tu défausses une carte. Tu peux rejeter la carte que tu viens de piocher, mais pas celle que tu viens de prendre dans la défausse.</li>
         <li><b>Ranger ta main</b> : fais glisser une carte pour la placer où tu veux ; « Trier » range par couleur puis par valeur. Le total de points de ta main reste affiché au-dessus.</li>
+        <li><b>Récupérer un joker</b> : une fois ouvert, sélectionne la carte exacte que le joker remplace (même valeur, et même couleur dans une suite), puis touche le joker sur la table. Il revient dans ta main : pose-le avant de défausser, ou annule.</li>
+        <li><b>Annuler</b> : ↶ défait ta dernière action de pose ou d’échange, tant que tu n’as pas défaussé. <b>Indice</b> : 💡 te montre un coup possible (pioche ou défausse, jeu à poser, joker à récupérer, carte à défausser).</li>
         <li><b>Un jeu</b> : une suite (au moins 3 cartes de même couleur qui se suivent, l’as vaut 1 ou vient après le roi, pas de passage roi-as-2) ou un brelan / carré (3 ou 4 cartes de même valeur, de couleurs toutes différentes). Un joker au maximum par jeu, il remplace la carte qui manque.</li>
         <li><b>Ouverture</b> : ton premier dépôt doit valoir au moins 51 points et contenir au moins une tierce franche (une suite d’au moins 3 cartes sans joker). As = 1 dans A-2-3, 11 dans un brelan ou après le roi ; figures = 10 ; autres cartes = leur valeur.</li>
         <li>Tant que tu n’as pas ouvert, tu ne peux ni poser de jeu à l’unité ni compléter un jeu de la table. Une fois ouverte, tu peux poser d’autres jeux et compléter n’importe quel jeu de la table : sélectionne tes cartes, puis touche le jeu.</li>
@@ -1476,6 +1478,7 @@
       <div class="rm-bar">
         <a class="rm-quit" href="#a-venir">← Avent</a>
         <p class="yz-tour rm-tour" id="rm-tour"></p>
+        <button type="button" class="rm-ib" id="rm-indice" aria-label="Indice" title="Indice">💡</button>
         <button type="button" class="rm-ib" id="rm-regles" aria-label="Les règles" title="Les règles">?</button>
         <button type="button" class="rm-ib" id="rm-son" aria-pressed="false" aria-label="Couper le son" title="Couper le son">🔊</button>
         <button type="button" class="rm-ib" id="rm-vite" aria-pressed="false" aria-label="Accélérer les adversaires" title="Accélérer les adversaires">⚡</button>
@@ -1559,7 +1562,7 @@
 <script src="js/calendrier/calendrier-patinage.js" defer></script>
 <script src="js/calendrier/calendrier-souvenirs.js" defer></script>
 <script src="js/calendrier/calendrier-musiques.js?v=20261217" defer></script>
-<script src="js/calendrier/calendrier-rami.js?v=20261218" defer></script>
+<script src="js/calendrier/calendrier-rami.js?v=20261219" defer></script>
 <script src="js/calendrier/calendrier-histoire.js" defer></script>
 <script src="js/calendrier/diaporama.js" defer></script>
 <script src="js/nettoyage-ancienne-pwa.js" defer></script>
