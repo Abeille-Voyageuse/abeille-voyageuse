@@ -33,7 +33,7 @@
   var REDUIT=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
   var zAccueil=$("rm-accueil"),zJeu=$("rm-jeu"),zAdv=$("rm-adv"),zStock=$("rm-stock"),zDef=$("rm-def"),zMsg=$("rm-msg"),
       zTable=$("rm-table"),zTour=$("rm-tour"),zStage=$("rm-stage"),zMain=$("rm-main"),zAct=$("rm-actions"),zFin=$("rm-fin"),
-      zSurHaut=$("rm-surprise-haut"),chkJok=$("rm-jokers"),btnStart=$("rm-commencer"),btnSon=$("rm-son");
+      zSurHaut=$("rm-surprise-haut"),chkJok=$("rm-jokers"),btnStart=$("rm-commencer"),btnSon=$("rm-son"),btnInd=$("rm-indice");
   if(!zJeu||!zMain||!btnStart)return;
 
   /* ---------- Cartes et jeux ---------- */
@@ -148,6 +148,7 @@
     ouvre:{Chuchuque:["J’ouvre. Regardez, apprenez.","Et voilà mes 51 points, bien rangés."],Jack:["J’ouvre. Gotham dort, pas moi.","Voilà mes 51 points. Justice est rendue."],Pascal:["J’ouvre.","Les choses sérieuses commencent."]},
     pose:{Chuchuque:["Un petit jeu de plus.","Je range, je range."],Jack:["Un jeu de plus. Le crime ne paie pas.","Je pose, je pose, sans quitter ma cape."],Pascal:["Un de plus sur la table.","C’est propre."]},
     complete:{Chuchuque:["Je complète, merci du jeu.","Ça s’ajoute parfaitement."],Jack:["Je complète. Un vrai travail d’équipe.","Une carte de plus, tout simplement."],Pascal:["Je complète ce jeu.","Ça rentre, je le pose."]},
+    recup:{Chuchuque:["Je récupère ce joker, merci du cadeau.","Ce joker rentre dans ma poche."],Jack:["Un joker récupéré. Gotham reprend ses droits.","Je prends ce joker, justice est rendue."],Pascal:["Je récupère le joker.","Échange de joker. C’est propre."]},
     joker:{Chuchuque:["Mon joker. Ne le regarde pas trop.","Le joker fait le travail."],Jack:["Un joker : l’effet de surprise, mon spécialiste.","Joker posé. Même moi, je ne l’avais pas vu venir."],Pascal:["Le joker sert à ça.","Un joker bien placé."]},
     defausse:{Chuchuque:["Celle-là, je n’en ai pas besoin.","Je défausse."],Jack:["Cette carte n’a plus sa place ici.","Je défausse. Elle s’en remettra."],Pascal:["Défausse.","Rien d’intéressant."]},
     reagit:{Chuchuque:["Ah, Inès ouvre. Je surveille.","Pas mal du tout."],Jack:["Bravo Inès ! Mais Gotham n’abandonne jamais.","Tu ouvres… Je te garde à l’œil."],Pascal:["Tu ouvres. Bien joué.","Je prends note."]},
@@ -208,17 +209,17 @@
   }
 
   /* ---------- Partie ---------- */
-  var G=null,SEL={},occupe=false,jeton=0,parole=null,dits={},vitesse=1,vols=[],drag=null,clicBloque=0;
+  var G=null,SEL={},occupe=false,jeton=0,parole=null,dits={},vitesse=1,vols=[],drag=null,clicBloque=0,hintMeld=null,hintPile=null;
   function sauver(){ecrire(CLE_PARTIE,G);}
   function nouvelle(){
     var jok=!!chkJok.checked;ecrire(CLE_JOK,jok);
     nettoyerVols();
     var d=melanger(paquet(jok));
-    G={v:1,jok:jok,j:[0,1,2,3].map(function(){return {main:[],ouvert:false};}),stock:d,def:[],table:[],tour:0,nt:1,phase:"pioche",prise:null,neuve:null,tri:"couleur",stage:[],fin:null};
+    G={v:1,jok:jok,j:[0,1,2,3].map(function(){return {main:[],ouvert:false};}),stock:d,def:[],table:[],tour:0,nt:1,phase:"pioche",prise:null,neuve:null,tri:"couleur",annul:[],jokerRecup:[],stage:[],fin:null};
     for(var k=0;k<13;k++)for(var i=0;i<4;i++)G.j[i].main.push(G.stock.pop());
     G.def.push(G.stock.pop());
     trier("couleur");
-    SEL={};parole=null;dits={};sauver();
+    SEL={};parole=null;dits={};sansIndice();sauver();
     zFin.hidden=true;afficherVue();render();
     son("melange");
     msg("C’est à toi : pioche une carte ou prends la défausse.");
@@ -301,7 +302,7 @@
     var src=zStock.querySelector(".rm-pile-dos .rm-carte"),ra=src?src.getBoundingClientRect():null;
     var c=piocher();
     if(!c){finir(null);return;}
-    G.j[0].main.push(c);G.prise=null;G.neuve=c.id;G.phase="jeu";SEL={};
+    G.j[0].main.push(c);G.prise=null;G.neuve=c.id;G.phase="jeu";SEL={};G.annul=[];G.jokerRecup=[];sansIndice();
     rangerMain();sauver();render();
     son("glisse");
     arriveeMain(c,ra);
@@ -311,7 +312,7 @@
     if(!G||G.phase!=="pioche"||occupe||!G.def.length)return;
     var src=zDef.querySelector(".rm-carte"),ra=src?src.getBoundingClientRect():null;
     var c=G.def.pop();
-    G.j[0].main.push(c);G.prise=c.id;G.neuve=c.id;G.phase="jeu";SEL={};
+    G.j[0].main.push(c);G.prise=c.id;G.neuve=c.id;G.phase="jeu";SEL={};G.annul=[];G.jokerRecup=[];sansIndice();
     rangerMain();sauver();render();
     son("glisse");
     arriveeMain(c,ra);
@@ -332,6 +333,7 @@
     if(cs.length<3){non("Sélectionne au moins 3 cartes pour faire un jeu.");return;}
     var v=valider(cs);
     if(!v){non("Ce n’est pas un jeu valide : une suite (même couleur, valeurs qui se suivent) ou un brelan/carré (même valeur, couleurs différentes).");return;}
+    empiler();sansIndice();
     v.o=0;retirer(cs);
     if(G.j[0].ouvert){G.table.push(v);msg("Jeu posé : "+v.pts+" points.");}
     else{G.stage.push(v);msg("Jeu mis de côté pour ton ouverture : "+totalStage()+" / "+SEUIL+" points.");}
@@ -344,15 +346,12 @@
     var f=G.stage.some(function(m){return m.franche;});
     if(totalStage()<SEUIL){non("Il te faut "+SEUIL+" points pour ouvrir : tu en as "+totalStage()+".");return;}
     if(!f){non("Il manque une tierce franche : une suite d’au moins 3 cartes sans joker.");return;}
+    empiler();sansIndice();
     G.stage.forEach(function(m){G.table.push(m);});
     G.stage=[];G.j[0].ouvert=true;sauver();render();
     son("ouvre");
     msg("Tu as ouvert ! Tu peux maintenant poser et compléter des jeux.");
     if(!G.j[0].main.length)finir(0);
-  }
-  function reprendre(){
-    G.stage.forEach(function(m){cartesDe(m).forEach(function(c){G.j[0].main.push(c);});});
-    G.stage=[];SEL={};rangerMain();sauver();render();msg("Tes cartes sont revenues dans ta main.");
   }
   function completer(mi){
     if(G.phase!=="jeu")return;
@@ -361,6 +360,7 @@
     if(!G.j[0].ouvert){non("Tu ne peux compléter un jeu qu’après avoir ouvert avec "+SEUIL+" points.");return;}
     var m=G.table[mi],v=valider(cartesDe(m).concat(cs));
     if(!v){non("Ces cartes ne vont pas avec ce jeu.");return;}
+    empiler();sansIndice();
     v.o=m.o;G.table[mi]=v;retirer(cs);sauver();render();
     son("pose");if(cs.some(function(z){return z.j;}))setTimeout(function(){son("joker");},200);
     msg("Jeu complété.");
@@ -373,15 +373,158 @@
     if(cs.length!==1){non("Sélectionne une seule carte à défausser.");return;}
     if(G.stage.length){non("Valide ton ouverture ou reprends tes cartes avant de défausser.");return;}
     if(cs[0].id===G.prise){non("Tu ne peux pas rejeter la carte que tu viens de prendre dans la défausse.");return;}
+    var jr=(G.jokerRecup||[]).filter(function(id){return G.j[0].main.some(function(c){return c.id===id;});});
+    if(jr.length){non("Tu dois d’abord poser le joker que tu as récupéré (nouveau jeu ou complément), ou annuler l’échange.");return;}
     var cel=zMain.querySelector(".rm-carte.sel"),ra=cel?cel.getBoundingClientRect():null,nd=cel?cel.cloneNode(true):null;
     if(nd)nd.classList.remove("sel","neuve");
-    G.def.push(cs[0]);retirer(cs);G.prise=null;G.neuve=null;
+    G.def.push(cs[0]);retirer(cs);G.prise=null;G.neuve=null;G.annul=[];G.jokerRecup=[];sansIndice();
     if(!G.j[0].main.length){sauver();finir(0);return;}
     G.tour=1;G.phase="bots";sauver();render();
     son("pose");
     var t=zDef.querySelector(".rm-carte");
     if(t&&nd&&ra){t.style.visibility="hidden";voler(nd,ra,t.getBoundingClientRect(),380,{},function(){t.style.visibility="";});}
     tourBots();
+  }
+
+  /* ---------- Récupérer un joker, annuler, indice ---------- */
+  function sansIndice(){hintMeld=null;hintPile=null;}
+  /* Un jeu posé contient un joker : renvoie sa position si la carte c le remplace EXACTEMENT, sinon -1. */
+  function indexJoker(m,c){
+    if(c.j)return -1;
+    var q,x,k,suit=null;
+    for(q=0;q<m.items.length;q++){
+      x=m.items[q];
+      if(!x.c.j)continue;
+      if(m.type==="suite"){
+        for(k=0;k<m.items.length;k++)if(!m.items[k].c.j){suit=m.items[k].c.s;break;}
+        if(c.s!==suit||!(c.r===x.v||(c.r===1&&x.v===14)))return -1;
+      }else if(c.r!==x.v)return -1;
+      return valider(cartesDe(m).map(function(z){return z===x.c?c:z;}))?q:-1;
+    }
+    return -1;
+  }
+  function quelleCarte(m){
+    var q,k,x,suit=null;
+    for(q=0;q<m.items.length;q++){
+      x=m.items[q];if(!x.c.j)continue;
+      if(m.type==="suite"){for(k=0;k<m.items.length;k++)if(!m.items[k].c.j){suit=m.items[k].c.s;break;}return nomPos(x.v)+" "+SUITS[suit];}
+      return "un "+nomPos(x.v);
+    }
+    return "";
+  }
+  function decrireMeld(m){
+    if(m.type==="suite"){var s=null;m.items.forEach(function(x){if(s==null&&!x.c.j)s=x.c.s;});return "suite de "+SUITS[s];}
+    return "brelan de "+nomPos(m.items[0].v);
+  }
+  /* Premier échange possible : une carte de la main remplace un joker de la table, et ce joker peut être reposé aussitôt sur un jeu. */
+  function essaiEchange(table,h){
+    var t,a,q,u,m,carte,jk,vN,vJ,tmp;
+    for(t=0;t<table.length;t++){
+      m=table[t];if(!aJoker(m))continue;
+      for(a=0;a<h.length;a++){
+        q=indexJoker(m,h[a]);if(q<0)continue;
+        carte=h[a];jk=m.items[q].c;
+        vN=valider(cartesDe(m).map(function(z){return z===jk?carte:z;}));if(!vN)continue;
+        vN.o=m.o;tmp=table.slice();tmp[t]=vN;
+        for(u=0;u<tmp.length;u++){
+          vJ=valider(cartesDe(tmp[u]).concat([jk]));
+          if(vJ){vJ.o=tmp[u].o;return {t:t,a:a,carte:carte,jk:jk,vN:vN,u:u,vJ:vJ};}
+        }
+      }
+    }
+    return null;
+  }
+  function echangerJoker(mi){
+    if(G.phase!=="jeu")return;
+    var m=G.table[mi],cs=selCartes();
+    if(!G.j[0].ouvert){non("Tu ne peux récupérer un joker qu’après avoir ouvert avec "+SEUIL+" points.");return;}
+    if(cs.length!==1){non("Pour récupérer ce joker, sélectionne d’abord la carte qu’il remplace : "+quelleCarte(m)+".");return;}
+    var q=indexJoker(m,cs[0]);
+    if(q<0){non("Cette carte ne remplace pas ce joker : il vaut "+quelleCarte(m)+".");return;}
+    empiler();sansIndice();
+    var jk=m.items[q].c,v=valider(cartesDe(m).map(function(z){return z===jk?cs[0]:z;}));
+    v.o=m.o;G.table[mi]=v;retirer(cs);
+    G.j[0].main.push(jk);G.jokerRecup=(G.jokerRecup||[]).concat([jk.id]);G.neuve=jk.id;
+    rangerMain();sauver();render();son("joker");
+    msg("Joker récupéré ! Pose-le avant de défausser (nouveau jeu ou complément), ou annule l’échange.");
+  }
+  /* Annulation : on mémorise l’état de la main et de la table avant chaque action du tour (jusqu’à 12). */
+  function empiler(){
+    if(!G.annul)G.annul=[];
+    G.annul.push(clone({main:G.j[0].main,ouvert:G.j[0].ouvert,table:G.table,stage:G.stage,jr:G.jokerRecup||[]}));
+    if(G.annul.length>12)G.annul.shift();
+  }
+  function annuler(){
+    if(!G||G.phase!=="jeu"||!G.annul||!G.annul.length)return;
+    var e=G.annul.pop();
+    G.j[0].main=e.main;G.j[0].ouvert=e.ouvert;G.table=e.table;G.stage=e.stage;G.jokerRecup=e.jr;
+    SEL={};sansIndice();sauver();render();son("glisse");
+    msg("Dernière action annulée.");
+  }
+  function indice(){
+    if(!G||occupe)return;
+    var h=G.j[0].main,ouv=G.j[0].ouvert,i,t;
+    function viser(cs,txt,meld){
+      SEL={};cs.forEach(function(c){SEL[c.id]=true;});
+      hintPile=null;hintMeld=meld==null?null:meld;
+      msg("Indice : "+txt);render();son("tic");
+    }
+    function dire2(txt){SEL={};hintPile=null;hintMeld=null;msg("Indice : "+txt);render();son("tic");}
+    if(G.phase==="pioche"){
+      var top=G.def[G.def.length-1],pourquoi=null;
+      if(top){
+        var base=partition(h,false).pts,avec=partition(h.concat([top]),false).pts;
+        if(avec-base>=3)pourquoi="elle te permet de former un nouveau jeu";
+        else if(ouv&&peutPoser(top,G.table))pourquoi="tu pourras la poser sur la table";
+        else if(!ouv&&partition(h,true).pts<SEUIL&&partition(h.concat([top]),true).pts>=SEUIL)pourquoi="elle te donne l’ouverture à "+SEUIL+" points";
+      }
+      hintMeld=null;hintPile=pourquoi?"def":"stock";
+      msg(pourquoi?"Indice : prends la défausse ("+libelle(top)+"), "+pourquoi+". Tu ne pourras pas la rejeter ce tour-ci.":"Indice : la défausse ne t’apporte rien, pioche.");
+      render();son("tic");return;
+    }
+    if(G.phase!=="jeu")return;
+    /* carte à défausser : la moins utile, jamais un joker, jamais la carte prise dans la défausse ni un joker récupéré */
+    function conseilDefausse(){
+      if(G.stage.length)return null;
+      var pp=partition(h,false),ut=pp.mask,best=null,bs=1e9,sc;
+      for(var x=0;x<h.length;x++){
+        if(h[x].j||h[x].id===G.prise||(G.jokerRecup||[]).indexOf(h[x].id)>=0)continue;
+        sc=garde(h[x],h)+((ut>>x)&1?30:0);
+        if(sc<bs){bs=sc;best=h[x];}
+      }
+      return best;
+    }
+    function finDeTour(prefixe){
+      var d=conseilDefausse();
+      if(d)viser([d],prefixe+"défausse ce "+libelle(d)+".");
+      else dire2(prefixe+"tu ne peux pas défausser tant que ton ouverture n’est pas validée ou annulée.");
+    }
+    if(ouv){
+      var e=essaiEchange(G.table,h);
+      if(e){viser([e.carte],"tu peux récupérer un joker : avec ce "+libelle(e.carte)+", touche le joker du jeu en surbrillance. Tu pourras le reposer aussitôt.",e.t);return;}
+      for(i=0;i<h.length;i++){
+        if(h[i].j)continue;
+        for(t=0;t<G.table.length;t++){
+          if(valider(cartesDe(G.table[t]).concat([h[i]]))){viser([h[i]],"ce "+libelle(h[i])+" complète le jeu en surbrillance : sélectionne-le puis touche ce jeu.",t);return;}
+        }
+      }
+      var pm=partition(h,false);
+      if(pm.list.length){
+        var mm=pm.list.slice().sort(function(a,b){return b.m.pts-a.m.pts;})[0].m;
+        viser(cartesDe(mm),"pose ce jeu ("+decrireMeld(mm)+", "+mm.pts+" pts) avec « Poser ».");return;
+      }
+      finDeTour("plus rien à poser : ");return;
+    }
+    var S=totalStage(),F=G.stage.some(function(m){return m.franche;});
+    if(S>=SEUIL&&F){dire2("tu as déjà "+S+" points avec une tierce franche : touche « Ouvrir ».");return;}
+    var po=partition(h,!F);
+    if(po.pts>=0&&po.list.length&&S+po.pts>=SEUIL){
+      var l=po.list.slice().sort(function(a,b){return (b.m.franche?1:0)-(a.m.franche?1:0)||b.m.pts-a.m.pts;}),ms=l[0].m;
+      viser(cartesDe(ms),"tu peux ouvrir (jusqu’à "+(S+po.pts)+"/"+SEUIL+" pts). Commence par ce jeu ("+decrireMeld(ms)+", "+ms.pts+" pts) avec « Poser ».");return;
+    }
+    var p0=partition(h,false).pts;
+    if(G.stage.length){dire2("tu n’atteins pas "+SEUIL+" points avec une tierce franche. Touche ↶ pour reprendre tes cartes.");return;}
+    finDeTour("pas encore de quoi ouvrir ("+Math.max(0,p0)+" pts de jeux ; il en faut "+SEUIL+", dont une tierce franche). Pour l’instant, ");
   }
 
   /* ---------- Tri par glisser-déposer dans la main ---------- */
@@ -451,6 +594,7 @@
     if(s.k==="prend"){if(s.src==="def")G.def.pop();else if(G.stock.length)G.stock.pop();p.main.push(s.c);}
     else if(s.k==="pose"){retirerIds(p,s.ids);G.table.push(s.m);if(s.open)p.ouvert=true;}
     else if(s.k==="complete"){retirerIds(p,[s.c.id]);G.table[s.t]=s.m;}
+    else if(s.k==="swap"){retirerIds(p,[s.c.id]);G.table[s.t]=s.m;p.main.push(s.j);}
     else if(s.k==="defausse"){retirerIds(p,[s.c.id]);G.def.push(s.c);}
   }
   function etape(i,s,mon,fin){
@@ -469,9 +613,10 @@
       voirDansTable(e2);
       b=e2.getBoundingClientRect();node=e2.cloneNode(true);e2.style.visibility="hidden";
       voler(node,dep,b,D+150,{de:0.3},ok(function(){e2.style.visibility="";pulse(e2);fin();}));
-    }else if(s.k==="complete"){
+    }else if(s.k==="complete"||s.k==="swap"){
       appliquer(i,s);render();
-      son("pose");if(s.c.j)setTimeout(function(){son("joker");},220);
+      if(s.k==="swap")son("joker");
+      else{son("pose");if(s.c.j)setTimeout(function(){son("joker");},220);}
       e2=zTable.querySelector('[data-ix="'+s.t+'"]');
       if(!e2){fin();return;}
       voirDansTable(e2);
@@ -494,6 +639,7 @@
     if(s.k==="prend")return n+(s.src==="def"?" prend la carte de la défausse.":" pioche.");
     if(s.k==="pose")return n+(s.ouvre?" ouvre.":" pose un jeu.");
     if(s.k==="complete")return n+" complète un jeu.";
+    if(s.k==="swap")return n+" récupère un joker.";
     if(s.k==="defausse")return n+" défausse.";
     return "";
   }
@@ -553,7 +699,17 @@
       var o=partition(h,true);
       if(o.pts>=SEUIL){poserListe(o.list,true);p.ouvert=true;ouvreMaintenant=true;}
     }
+    var echange=false;
     if(p.ouvert){
+      /* un joker de la table peut être récupéré s’il est reposé aussitôt */
+      var ec=essaiEchange(G.table,h);
+      if(ec){
+        h.splice(ec.a,1);G.table[ec.t]=ec.vN;
+        steps.push({k:"swap",t:ec.t,m:ec.vN,c:ec.carte,j:ec.jk,dit:dire(i,"recup")});
+        G.table[ec.u]=ec.vJ;
+        steps.push({k:"complete",t:ec.u,m:ec.vJ,c:ec.jk});
+        complete=true;echange=true;
+      }
       var o2=partition(h,false);if(o2.list.length)poserListe(o2.list,false);
       var bouge=true;
       while(bouge&&h.length){
@@ -573,7 +729,8 @@
     for(k=0;k<steps.length;k++){if(steps[k].k==="pose"&&iP<0)iP=k;if(steps[k].k==="complete"&&iC<0)iC=k;}
     if(ouvreMaintenant&&iP>=0){steps[iP].dit=dire(i,"ouvre");aDit=true;}
     else if(nbPoses&&iP>=0){steps[iP].dit=dire(i,jokerPose?"joker":"pose");aDit=true;}
-    if(complete&&!nbPoses&&iC>=0){steps[iC].dit=dire(i,"complete");aDit=true;}
+    if(complete&&!nbPoses&&!echange&&iC>=0){steps[iC].dit=dire(i,"complete");aDit=true;}
+    if(echange)aDit=true;
     if(!h.length){G.tour=i;steps.push({k:"parle",dit:dire(i,"gagne")});return {steps:steps,fin:i};}
     /* défausse : la carte la moins utile (jamais un joker, jamais celle qui sert à un jeu) */
     var pp=partition(h,false),utiles=pp.mask,choix=-1,meilleur=1e9,idx;
@@ -707,6 +864,8 @@
     pile(zDef,top?carteEl(top,"plein"):el("span","rm-carte rm-vide-c"),"Défausse",G.def.length);
     zDef.disabled=G.phase!=="pioche"||occupe||!top;
     zStock.classList.toggle("actif",!zStock.disabled);zDef.classList.toggle("actif",!zDef.disabled);
+    zStock.classList.toggle("indice",hintPile==="stock");zDef.classList.toggle("indice",hintPile==="def");
+    if(btnInd)btnInd.disabled=occupe||!(G.phase==="pioche"||G.phase==="jeu");
     zTable.textContent="";
     if(!G.table.length)zTable.appendChild(el("p","rm-vide","Aucun jeu posé pour l’instant. Les jeux des quatre joueurs apparaîtront ici."));
     for(i=0;i<4;i++){
@@ -718,7 +877,15 @@
         m.items.forEach(function(x){bt.appendChild(carteJeu(x,m));});
         bt.setAttribute("aria-label","Jeu de "+JOUEURS[m.o].nom+" ("+m.pts+" points) : compléter avec la sélection");
         bt.disabled=G.phase!=="jeu";
-        bt.addEventListener("click",function(){completer(ix);});
+        if(hintMeld===ix)bt.classList.add("rm-indice");
+        bt.addEventListener("click",function(ev){
+          /* toucher le joker lui-même = tenter de le récupérer ; ailleurs sur le jeu = le compléter */
+          var jk=ev.target&&ev.target.closest?ev.target.closest(".rm-carte.joker"):null;
+          var sc=selCartes();
+          if(jk&&sc.length===0)echangerJoker(ix);
+          else if(jk&&sc.length===1&&indexJoker(G.table[ix],sc[0])>=0)echangerJoker(ix);
+          else completer(ix);
+        });
         zTable.appendChild(bt);
       });
     }
@@ -756,11 +923,11 @@
     var n=ids().length,jeu=G.phase==="jeu";
     function bouton(txt,cls,fn,off){var b=el("button",cls,txt);b.type="button";b.disabled=!!off;b.addEventListener("click",fn);zAct.appendChild(b);return b;}
     bouton("Poser","sn-btn",poser,!jeu||n<3);
-    if(G.stage.length){
-      bouton("Ouvrir "+totalStage()+" pts","sn-btn rm-ouvrir",ouvrir,!jeu);
-      bouton("Reprendre","sd-btn",reprendre,!jeu);
-    }else bouton("Défausser","sn-btn",defausser,!jeu||n!==1);
+    if(G.stage.length)bouton("Ouvrir "+totalStage()+" pts","sn-btn rm-ouvrir",ouvrir,!jeu);
+    else bouton("Défausser","sn-btn",defausser,!jeu||n!==1);
     bouton("Trier","sd-btn",function(){G.tri=G.tri==="couleur"?"valeur":"couleur";trier(G.tri);sauver();son("glisse");render();});
+    var ba=bouton("↶","sd-btn rm-annuler",annuler,!jeu||!(G.annul&&G.annul.length));
+    ba.setAttribute("aria-label","Annuler la dernière action");ba.title="Annuler la dernière action";
   }
 
   /* ---------- Entrée / sortie de la page ---------- */
@@ -768,10 +935,12 @@
     var g=lire(CLE_PARTIE,null);
     if(!g||g.v!==1||!g.j||g.j.length!==4)return null;
     if(!g.tri)g.tri="couleur";
+    if(!g.annul)g.annul=[];
+    if(!g.jokerRecup)g.jokerRecup=[];
     return g;
   }
   function demarrer(){
-    jeton++;occupe=false;SEL={};parole=null;dits={};nettoyerVols();drag=null;
+    jeton++;occupe=false;SEL={};parole=null;dits={};nettoyerVols();drag=null;sansIndice();
     chkJok.checked=lire(CLE_JOK,true);
     G=charger();
     afficherVue();rendreSurpriseHaut();
@@ -814,6 +983,7 @@
   if(btnSon)btnSon.addEventListener("click",function(){sonOn=!sonOn;ecrire(CLE_SON,sonOn);majSon();if(sonOn)son("tic");});
   sec.addEventListener("pointerdown",function(){audio();},{passive:true});
   majSon();
+  if(btnInd)btnInd.addEventListener("click",indice);
   window.addEventListener("hashchange",entrer);
   window.addEventListener("pagehide",function(){document.documentElement.classList.remove("rm-plein");});
   document.addEventListener("visibilitychange",function(){
