@@ -197,3 +197,19 @@ button.rm-pose:focus-visible{outline:3px solid var(--barbie);outline-offset:2px}
 @keyframes rm-pulse{0%{box-shadow:0 0 0 0 rgba(209,111,214,.8)}100%{box-shadow:0 0 0 .7rem rgba(209,111,214,0)}}
 .rm-pose.rm-pulse{animation:rm-pulse .8s ease-out}
 @media (prefers-reduced-motion:reduce){.rm-pose.rm-pulse{animation:none}}
+
+/* Indice : pioche / défausse / jeu en surbrillance */
+.rm-pile.indice{border-color:var(--miel);box-shadow:0 0 0 3px rgba(var(--miel-rgb),.9);animation:rm-pulse .9s ease-out 2}
+.rm-pose.rm-indice{border-color:var(--miel);box-shadow:0 0 0 3px rgba(var(--miel-rgb),.9)}
+/* Bouton Annuler : compact, pour garder quatre boutons sur une ligne */
+#rami .rm-actions .rm-annuler{flex:0 0 2.8rem;padding:.2rem 0;font-size:1.25rem}
+.rm-ib:disabled{opacity:.45;cursor:default}
+/* Petits écrans : barre du haut et boutons un peu plus serrés */
+@media (max-width:23.5rem){
+  .rm-bar{gap:.25rem}
+  .rm-ib{min-width:2.1rem;height:2.1rem;padding:0 .2rem}
+  #rami .rm-tour{font-size:.8rem}
+  #rami .rm-actions button{font-size:.82rem;padding:.2rem .3rem}
+  #rami .rm-actions .rm-annuler{font-size:1.2rem;padding:.2rem 0}
+}
+@media (prefers-reduced-motion:reduce){.rm-pile.indice{animation:none}}
