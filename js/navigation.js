@@ -83,11 +83,32 @@
     }
     raf=requestAnimationFrame(frame);
   }
+  /* Yahtzee et Rami sont accessibles depuis l’Avent ET depuis l’onglet Jeux : on retient d’où on vient
+     (pour le lien de retour et l’onglet mis en évidence). */
+  var origine="avent",prec="";
+  try{origine=sessionStorage.getItem("origine-jeu-avent")||"avent";}catch(e){}
+  window.origineJeu=function(){return origine==="jeux";};   /* utilisé par Yahtzee et Rami : pas de surprise quand on vient de l’onglet Jeux */
+  function majOrigine(h){
+    if((h==="yahtzee"||h==="rami")&&prec&&prec!==h){
+      origine=prec==="jeux"?"jeux":"avent";
+      try{sessionStorage.setItem("origine-jeu-avent",origine);}catch(e){}
+    }
+    if(h==="yahtzee"||h==="rami"){
+      var j=origine==="jeux";
+      [].forEach.call(document.querySelectorAll("#"+h+" .sp-surprise"),function(e){e.hidden=j;});
+      [].forEach.call(document.querySelectorAll("#"+h+' a[href="#a-venir"], #'+h+' a[href="#jeux"]'),function(a){
+        a.setAttribute("href",j?"#jeux":"#a-venir");
+        a.textContent=a.textContent.indexOf("calendrier")>=0||a.textContent.indexOf("aux jeux")>=0?(j?"← Retour aux jeux":"← Retour au calendrier"):(j?"← Jeux":"← Avent");
+      });
+    }
+    prec=h;
+  }
   var JEUX_NAV=["snake","sudoku","juste-miel","miel-fleche","memory","bzzz-en-vol","abeille-2048","pots-de-miel"];
-  function cleNav(h){return h.indexOf("acte-")===0?"theatre":(h==="petales"||h==="sapin"||h==="tableau"||h==="livre-audio"||h==="livre-audio-11"||h==="livre-audio-14"||h==="livre-audio-19"||h==="marche"||h==="yahtzee"||h==="mode-emploi"||h==="gratter"||h==="piste"||h==="patinage"||h==="souvenirs"||h==="histoire"||h==="diaporama"||h==="musiques"||h==="rami")?"a-venir":(JEUX_NAV.indexOf(h)>=0?"jeux":h);}
+  function cleNav(h){if((h==="yahtzee"||h==="rami")&&origine==="jeux")return "jeux";return h.indexOf("acte-")===0?"theatre":(h==="petales"||h==="sapin"||h==="tableau"||h==="livre-audio"||h==="livre-audio-11"||h==="livre-audio-14"||h==="livre-audio-19"||h==="marche"||h==="yahtzee"||h==="mode-emploi"||h==="gratter"||h==="piste"||h==="patinage"||h==="souvenirs"||h==="histoire"||h==="diaporama"||h==="musiques"||h==="rami")?"a-venir":(JEUX_NAV.indexOf(h)>=0?"jeux":h);}
   function show(){
     var h=(location.hash||"").replace("#","");
     if(ids.indexOf(h)<0)h="accueil";
+    majOrigine(h);
     var avant=!premier&&preparer();
     ids.forEach(function(i){var el=document.getElementById(i);if(el)el.classList.toggle("on",i===h)});
     document.querySelectorAll("nav a").forEach(function(a){
