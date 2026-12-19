@@ -200,6 +200,8 @@
   function lire(cle,def){try{var v=JSON.parse(localStorage.getItem(cle));return v==null?def:v;}catch(e){return def;}}
   function ecrire(cle,val){try{localStorage.setItem(cle,JSON.stringify(val));}catch(e){}}
   function actif(){return location.hash==="#yahtzee";}
+  /* Venue de l’onglet Jeux : pas de surprise (ni affichée, ni débloquée). */
+  function libre(){return !!(window.origineJeu&&window.origineJeu());}
   function pluriel(n,mot){return n+" "+mot+(n>1?"s":"");}
   function au(t){return t[Math.floor(Math.random()*t.length)];}
 
@@ -470,7 +472,7 @@
   function rendreSurpriseHaut(){
     zSurHaut.textContent="";
     var debloquee=lire(CLE_SURPRISE,null);
-    if(!debloquee)return;
+    if(libre()||!debloquee)return;
     if(P&&P.phase==="fin"&&P.debloque)return; /* elle est déjà affichée dans le bilan de la partie */
     var d=el("details","yz-surprise-d"),s=el("summary",null,"🎁 Ta surprise");
     d.appendChild(s);d.appendChild(carteSurprise());zSurHaut.appendChild(d);
@@ -597,7 +599,7 @@
     var dernier=P.bot.tours[12].rolls;P.des=dernier[dernier.length-1].slice(); /* la table garde les derniers dés de Bzzz */
     var B=bilan(),deja=lire(CLE_SURPRISE,null);
     if(P.resultat==="gagne")B.v++;else if(P.resultat==="perdu")B.d++;else B.n++;
-    if(!deja){
+    if(!deja&&!libre()){
       if(P.resultat==="gagne"){ecrire(CLE_SURPRISE,"gagne");P.debloque="gagne";}
       else if(P.resultat==="perdu"&&B.d>=DEFAITES_POUR_ATTENDRIR){ecrire(CLE_SURPRISE,"attendri");P.debloque="attendri";}
     }
@@ -609,14 +611,14 @@
   function afficherFin(neuf){
     if(!P||P.phase!=="fin")return;
     var a=totaux(P.moi).total,b=totaux(P.botF).total,B=bilan(),deja=!!lire(CLE_SURPRISE,null);
-    var titre,paras=[];
+    var titre,paras=[],deb=libre()?null:P.debloque;
     if(P.resultat==="gagne"){
-      if(P.debloque==="gagne"){
+      if(deb==="gagne"){
         titre="Inès a battu Bzzz !";
         paras=["Je n’y crois pas… Tu m’as battu, et proprement.","Une promesse est une promesse : voici ta surprise."];
       }else{titre="Encore une victoire !";paras=["Tu continues de me battre. Et moi, je continue d’être ravi."];}
     }else if(P.resultat==="perdu"){
-      if(P.debloque==="attendri"){
+      if(deb==="attendri"){
         titre="Bzzz s’attendrit";
         paras=["Trois défaites, et tu as chaque fois relancé les dés avec le sourire.",
                "J’ai fini par comprendre que je n’avais pas envie de gagner contre toi. Cette surprise est à toi, de toute façon. Elle l’a toujours été."];
@@ -631,8 +633,8 @@
     var zt=$("yz-fin-texte");zt.textContent="";
     paras.forEach(function(p){zt.appendChild(el("p",null,p));});
     var zs=$("yz-fin-surprise");zs.textContent="";
-    if(P.debloque)zs.appendChild(carteSurprise());
-    btnRejouer.textContent=deja||P.debloque?"Rejouer pour le plaisir":"Rejouer";
+    if(deb)zs.appendChild(carteSurprise());
+    btnRejouer.textContent=deja||deb?"Rejouer pour le plaisir":"Rejouer";
     zFin.hidden=false;
     dire(P.resultat==="gagne"?"Bravo, Inès !":P.resultat==="perdu"?"Bien joué, Inès.":"Égalité parfaite !");
     if(neuf){

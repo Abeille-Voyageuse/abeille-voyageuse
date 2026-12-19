@@ -28,6 +28,8 @@
   function lire(c,d){try{var v=JSON.parse(localStorage.getItem(c));return v==null?d:v;}catch(e){return d;}}
   function ecrire(c,v){try{localStorage.setItem(c,JSON.stringify(v));}catch(e){}}
   function actif(){return location.hash==="#rami";}
+  /* Venue de l’onglet Jeux : pas de surprise (ni affichée, ni débloquée). */
+  function libre(){return !!(window.origineJeu&&window.origineJeu());}
   function au(t){return t[Math.floor(Math.random()*t.length)];}
   function nomPos(v){return v===14?"A":NOMS[v];}
   function clone(o){return JSON.parse(JSON.stringify(o));}
@@ -765,7 +767,7 @@
       else sc[i]=G.j[i].main.reduce(function(t,c){return t+pen(c);},0);
     }
     G.phase="fin";G.fin={g:g,sc:sc};
-    if(g===0){ecrire(CLE_SURP,true);}
+    if(g===0){if(!libre())ecrire(CLE_SURP,true);}
     else if(g!=null){ecrire(CLE_DEF,lire(CLE_DEF,0)+1);}
     sauver();
     if(!occupe)afficherFin();
@@ -780,10 +782,10 @@
     ul.textContent=JOUEURS.map(function(j,i){return j.nom+" : "+F.sc[i]+" pt"+(F.sc[i]>1?"s":"");}).join("  ·  ");
     zFin.appendChild(ul);
     zFin.appendChild(el("p",null,"Les points sont des points de pénalité : moins on en a, mieux c’est. Qui n’a pas ouvert en prend 100."));
-    var debloque=lire(CLE_SURP,false);
+    var debloque=!libre()&&lire(CLE_SURP,false);
     if(g===0)zFin.appendChild(el("p",null,au(DIT.perd[JOUEURS[1].nom])+" "+au(DIT.perd[JOUEURS[2].nom])));
     else if(g>0)zFin.appendChild(el("p",null,au(DIT.gagne[JOUEURS[g].nom])));
-    if(!debloque&&def>=DEFAITES_POUR_ATTENDRIR){
+    if(!libre()&&!debloque&&def>=DEFAITES_POUR_ATTENDRIR){
       ecrire(CLE_SURP,true);debloque=true;
       zFin.appendChild(el("p",null,"Vous vous êtes concertés, tous les trois, et vous avez décidé que cette surprise était à toi de toute façon."));
     }
@@ -801,7 +803,7 @@
   }
   function rendreSurpriseHaut(){
     zSurHaut.textContent="";
-    if(!lire(CLE_SURP,false))return;
+    if(libre()||!lire(CLE_SURP,false))return;
     var d=el("details","yz-surprise-d"),s=el("summary",null,"🎁 Ta surprise");
     d.appendChild(s);d.appendChild(carteSurprise());zSurHaut.appendChild(d);
   }
