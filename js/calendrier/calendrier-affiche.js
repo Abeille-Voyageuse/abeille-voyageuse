@@ -56,15 +56,16 @@
     for(i=0;i<6;i++)s+='<g transform="rotate('+i*60+' 50 50)"><path d="M50 50 V8 M50 24 L40 14 M50 24 L60 14 M50 36 L43 29 M50 36 L57 29"/></g>';
     return s+'</g>';
   }
-  function fleur(){
-    var s='',i;
-    for(i=0;i<5;i++)s+='<ellipse cx="50" cy="26" rx="14" ry="22" fill="#f4a6b8" stroke="#d16fd6" stroke-width="2.5" transform="rotate('+i*72+' 50 50)"/>';
-    return s+'<circle cx="50" cy="50" r="12" fill="#f7dc5b" stroke="#f7c531" stroke-width="3"/>';
-  }
-  function trefle(){
-    var s='<path d="M50 52 Q53 76 63 91" stroke="#1f4d3a" stroke-width="4.5" fill="none" stroke-linecap="round"/>',i,k=1.9;
-    for(i=0;i<4;i++)s+='<path transform="rotate('+i*90+' 50 50) translate(50 '+(50-9*k)+') scale('+k+')" d="'+CO+'" fill="#2f7d4a" stroke="#1f4d3a" stroke-width="1.4" stroke-linejoin="round"/>';
-    return s;
+  /* Dessins du site (ceux du Memory, js/jeux/miel-fleche.js) : trèfle et pot de miel, tracés sur 64 × 64. */
+  var F='<path transform="translate(32 33) scale(.9)@" d="M0 0C-14 -10 -13 -25 0 -16C13 -25 14 -10 0 0Z"/>';
+  var TREFLE='<g fill="#2f7a52" stroke="#1f4d3a" stroke-width="2" stroke-linejoin="round">'+F.replace("@","")+F.replace("@"," rotate(120)")+F.replace("@"," rotate(240)")+'</g><path d="M32 33Q31 47 37 58" fill="none" stroke="#1f4d3a" stroke-width="3.5" stroke-linecap="round"/>';
+  var POT='<rect x="17" y="22" width="30" height="32" rx="8" fill="#f7c531" stroke="#142b05" stroke-width="2.5"/><rect x="19" y="13" width="26" height="10" rx="3" fill="#d16fd6" stroke="#142b05" stroke-width="2.5"/><rect x="22" y="31" width="20" height="13" rx="3" fill="#f3f4e7" stroke="#142b05" stroke-width="2"/><path d="M28 37.5h8" stroke="#142b05" stroke-width="2.5" stroke-linecap="round"/>';
+  /* La marguerite du site : celle de l’animation de transition (#transition .fleur), copiée telle quelle. */
+  function margueriteUri(){
+    var f=document.querySelector("#transition .fleur svg");
+    if(!f)return "";
+    try{var c=f.cloneNode(true);c.setAttribute("xmlns","http://www.w3.org/2000/svg");c.setAttribute("width","456");c.setAttribute("height","456");c.removeAttribute("focusable");
+      return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(c));}catch(e){return "";}
   }
   var STICKERS=[
     {id:"abeille",nom:"Abeille",png:1,vw:360,vh:274,bw:240},
@@ -94,16 +95,12 @@
       '<g stroke="#142b05" stroke-width="2"><circle cx="34" cy="44" r="10" fill="#e5392f"/><circle cx="57" cy="38" r="11" fill="#ff9f2e"/><circle cx="57" cy="38" r="6" fill="#ffc46b" stroke="none"/><circle cx="80" cy="42" r="11" fill="#8bc34a"/><circle cx="80" cy="42" r="6" fill="#d7ec9c" stroke="none"/><circle cx="62" cy="50" r="8" fill="#f7dc5b"/><circle cx="22" cy="53" r="5" fill="#3b5bdb"/><circle cx="96" cy="51" r="5" fill="#3b5bdb"/><circle cx="46" cy="28" r="6" fill="#3b5bdb"/></g>'+
       '<g fill="#f7dc5b"><circle cx="31" cy="41" r="1.4"/><circle cx="37" cy="46" r="1.4"/><circle cx="35" cy="38" r="1.4"/></g><g fill="#142b05"><circle cx="76" cy="40" r="1.3"/><circle cx="84" cy="42" r="1.3"/><circle cx="80" cy="47" r="1.3"/></g>'+
       '<path d="M66 28 C70 14 84 14 88 20 C82 28 72 30 66 28Z" fill="#2f7d4a" stroke="#1f4d3a" stroke-width="2"/>'},
-    {id:"trefle",nom:"Trèfle",vw:100,vh:100,bw:150,svg:trefle()},
+    {id:"trefle",nom:"Trèfle",vw:64,vh:64,bw:150,svg:TREFLE},
     {id:"coeur",nom:"Cœur",vw:100,vh:100,bw:150,svg:'<path transform="translate(50 52) scale(3.9)" d="'+CO+'" fill="#f4a6b8" stroke="#142b05" stroke-width=".85" stroke-linejoin="round"/>'},
-    {id:"fleur",nom:"Fleur",vw:100,vh:100,bw:150,svg:fleur()},
+    {id:"fleur",nom:"Fleur",dyn:"marguerite",vw:228,vh:228,bw:170,svg:'<circle cx="114" cy="114" r="40" fill="#f4a6b8" stroke="#142b05" stroke-width="6"/>'},   /* la marguerite du site */
     {id:"etoile",nom:"Étoile",vw:100,vh:100,bw:130,svg:etoile()},
     {id:"flocon",nom:"Flocon",vw:100,vh:100,bw:150,svg:flocon()},
-    {id:"miel",nom:"Pot de miel",vw:100,vh:110,bw:150,svg:
-      '<path d="M22 34 Q14 40 14 54 V86 Q14 100 28 100 H72 Q86 100 86 86 V54 Q86 40 78 34 Z" fill="#f7c531" stroke="#142b05" stroke-width="3.5"/>'+
-      '<rect x="24" y="14" width="52" height="22" rx="6" fill="#8a5a2b" stroke="#142b05" stroke-width="3.5"/>'+
-      '<rect x="26" y="52" width="48" height="34" rx="6" fill="#f3f4e7" stroke="#142b05" stroke-width="2.5"/>'+
-      '<text x="50" y="75" text-anchor="middle" font-family="'+ARIAL+'" font-weight="700" font-size="17" fill="#1f4d3a">MIEL</text>'}
+    {id:"miel",nom:"Pot de miel",vw:64,vh:64,bw:150,svg:POT}
   ];
   var DEF={};STICKERS.forEach(function(s){DEF[s.id]=s;});
 
@@ -140,6 +137,7 @@
     if(d.png)return srcAbeille();
     if(d.img==="cocci"&&window.POLLEN&&POLLEN.coccinelle)return POLLEN.coccinelle;
     if(d.dyn==="sapin")construireSapin(d);
+    if(d.dyn==="marguerite"){var u=margueriteUri();if(u)return u;}
     return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 '+d.vw+' '+d.vh+'" width="'+d.vw*6+'" height="'+d.vh*6+'">'+d.svg+'</svg>');
   }
 
