@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Libre+Baskerville:ital,wght@0,400;1,400&family=Caveat:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="css/rami.css?v=20261219">
+<link rel="stylesheet" href="css/rami.css?v=20261219b">
 
 </head>
 <body>
@@ -1501,12 +1501,21 @@
         <li><b>Ouverture</b> : ton premier dépôt doit valoir au moins 51 points et contenir au moins une tierce franche (une suite d’au moins 3 cartes sans joker) ou un brelan sans joker (l’un ou l’autre suffit). As = 1 dans A-2-3, 11 dans un brelan ou après le roi ; figures = 10 ; autres cartes = leur valeur.</li>
         <li>Tant que tu n’as pas ouvert, tu ne peux ni poser de jeu à l’unité ni compléter un jeu de la table. Une fois ouverte, tu peux poser d’autres jeux et compléter n’importe quel jeu de la table : sélectionne tes cartes, puis touche le jeu.</li>
         <li><b>Fin de manche</b> : celui qui n’a plus de cartes gagne. Les autres comptent leurs cartes restantes en points de pénalité (joker 25) ; qui n’a pas ouvert en prend 100.</li>
+        <li><b>Modes</b> : « Une manche » s’arrête à la fin de la manche et affiche les scores. « Sans limites » enchaîne les manches et cumule tes points : si tu gagnes, tu marques les points de pénalité de tes trois adversaires ; si tu perds, tu perds tes propres points de pénalité (100 si tu n’avais pas ouvert) ; match nul, rien ne change. Ton total est gardé sur l’appareil, même si tu quittes la page.</li>
       </ul>
     </details>
     <div id="rm-surprise-haut"></div>
     <div class="yz-accueil" id="rm-accueil">
       <p class="sn-titre">Prête à t’asseoir à la table ?</p>
       <p class="sn-texte">Une manche dure une dizaine de minutes. Tu peux la quitter : elle sera là à ton retour.</p>
+      <fieldset class="rm-modes">
+        <legend>Mode de jeu</legend>
+        <label class="rm-option"><input type="radio" name="rm-mode" value="manche" checked> Une manche</label>
+        <p class="rm-mode-d">Une seule manche : ton score s’affiche à la fin.</p>
+        <label class="rm-option"><input type="radio" name="rm-mode" value="infini"> Sans limites</label>
+        <p class="rm-mode-d">Tu enchaînes les manches aussi longtemps que tu veux : tes points se cumulent, ils montent quand tu gagnes et baissent quand tu perds.</p>
+      </fieldset>
+      <p class="rm-serie" id="rm-serie" hidden></p>
       <label class="rm-option"><input type="checkbox" id="rm-jokers" checked> Jouer avec les jokers</label>
       <button type="button" class="sn-btn" id="rm-commencer">Commencer la partie</button>
     </div>
@@ -1599,7 +1608,7 @@
 <script src="js/calendrier/calendrier-patinage.js" defer></script>
 <script src="js/calendrier/calendrier-souvenirs.js" defer></script>
 <script src="js/calendrier/calendrier-musiques.js?v=20261217" defer></script>
-<script src="js/calendrier/calendrier-rami.js?v=20261219b" defer></script>
+<script src="js/calendrier/calendrier-rami.js?v=20261219d" defer></script>
 <script src="js/calendrier/calendrier-histoire.js" defer></script>
 <script src="js/calendrier/diaporama.js" defer></script>
 <script src="js/nettoyage-ancienne-pwa.js" defer></script>
