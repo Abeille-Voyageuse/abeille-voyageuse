@@ -8,6 +8,8 @@
    - écrire du texte (3 polices, couleur, taille) ;
    - annuler / rétablir, tout effacer, enregistrer l’image en PNG.
    Le travail est gardé automatiquement sur l’appareil (localStorage, clé ci-dessous).
+   Autocollants repris d’autres cases : coccinelle = image de la Pollinisation ; sapin = celui de la case 1 (redessiné à chaque arrivée sur l’affiche) ;
+   dés = ceux du Yams (case 6) ; cartes = celles du Rami (case 18).
    Pour ajouter un autocollant : ajouter une entrée dans STICKERS (viewBox vw × vh, largeur de base bw sur la feuille).
    L’ouverture de la case (date, clic) est gérée par js/jeux/miel-fleche.js, comme pour les autres cases. */
 (function(){
@@ -23,19 +25,26 @@
 
   /* ===================== AUTOCOLLANTS ===================== */
   var CO="M0 9 C-16 -3 -11 -13 -4 -11 C-2 -10 0 -8 0 -5 C0 -8 2 -10 4 -11 C11 -13 16 -3 0 9Z"; /* un cœur, pointe en bas */
-  var SUITS={c:CO,p:"M0 -10 C-16 2 -11 12 -4 10 C-2 9 0 7 0 4 L-4 13 L4 13 L0 4 C0 7 2 9 4 10 C11 12 16 2 0 -10Z",k:"M0 -11 L8 0 L0 11 L-8 0Z"};
   var ARIAL="Arial,Helvetica,sans-serif";
-  function suit(t,x,y,k,col){return '<path transform="translate('+x+' '+y+') scale('+k+')" d="'+SUITS[t]+'" fill="'+col+'"/>';}
+  /* Dés : exactement ceux du Yams (case 6) : dé jaune abeille, bord vert foncé translucide, coins à 22 %, petite ombre dessous, points vert très foncé. */
   function pips(n,s){
-    var a=s*.26,b=s*.5,c=s*.74,P={1:[[b,b]],2:[[a,a],[c,c]],3:[[a,a],[b,b],[c,c]],4:[[a,a],[c,a],[a,c],[c,c]],5:[[a,a],[c,a],[b,b],[a,c],[c,c]],6:[[a,a],[c,a],[a,b],[c,b],[a,c],[c,c]]};
-    return P[n].map(function(p){return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(s*.075)+'" fill="#142b05"/>';}).join("");
+    var a=s*.24,b=s*.5,c=s*.76,P={1:[[b,b]],2:[[a,a],[c,c]],3:[[a,a],[b,b],[c,c]],4:[[a,a],[c,a],[a,c],[c,c]],5:[[a,a],[c,a],[b,b],[a,c],[c,c]],6:[[a,a],[c,a],[a,b],[c,b],[a,c],[c,c]]};
+    return P[n].map(function(p){return '<circle cx="'+p[0].toFixed(2)+'" cy="'+p[1].toFixed(2)+'" r="'+(s*.105).toFixed(2)+'" fill="#142b05"/>';}).join("");
   }
-  function de(x,y,s,n,rot,col){
-    return '<g transform="translate('+x+' '+y+') rotate('+rot+' '+s/2+' '+s/2+')"><rect width="'+s+'" height="'+s+'" rx="'+s*.18+'" fill="'+col+'" stroke="#142b05" stroke-width="3"/>'+pips(n,s)+'</g>';
+  function de(x,y,s,n,rot){
+    var ep=Math.max(2,s*.032).toFixed(2),r=(s*.22).toFixed(2),o=(s*.055).toFixed(2);
+    return '<g transform="translate('+x+' '+y+') rotate('+rot+' '+s/2+' '+s/2+')">'+
+      '<rect y="'+o+'" width="'+s+'" height="'+s+'" rx="'+r+'" fill="rgba(20,43,5,.28)"/>'+
+      '<rect x="'+ep/2+'" y="'+ep/2+'" width="'+(s-ep)+'" height="'+(s-ep)+'" rx="'+r+'" fill="#f7dc5b" stroke="rgba(20,43,5,.42)" stroke-width="'+ep+'"/>'+pips(n,s)+'</g>';
   }
-  function carte(rot,lettre,t,col){
-    return '<g transform="translate(40 24) rotate('+rot+' 25 66)"><rect width="50" height="70" rx="6" fill="#fff" stroke="#142b05" stroke-width="2.5"/>'+
-      '<text x="7" y="18" font-family="'+ARIAL+'" font-weight="700" font-size="15" fill="'+col+'">'+lettre+'</text>'+suit(t,12,28,.45,col)+suit(t,25,47,1.5,col)+'</g>';
+  /* Cartes : exactement celles du Rami (case 18) : carte jaune abeille, valeur au-dessus de la couleur, au centre ; ♥ et ♦ en rouge sombre, ♠ et ♣ en vert très foncé. */
+  var SYM={p:"\u2660",c:"\u2665",k:"\u2666",t:"\u2663"};
+  function carte(dx,rot,lettre,t,col){
+    return '<g transform="translate('+(60+dx)+' 24) rotate('+rot+' 25 66)">'+
+      '<rect y="3.6" width="50" height="70" rx="10.9" fill="rgba(20,43,5,.28)"/>'+
+      '<rect x="1" y="1" width="48" height="68" rx="10" fill="#f7dc5b" stroke="rgba(20,43,5,.42)" stroke-width="2"/>'+
+      '<text x="25" y="30" text-anchor="middle" font-family="'+ARIAL+'" font-weight="700" font-size="21" fill="'+col+'">'+lettre+'</text>'+
+      '<text x="25" y="53" text-anchor="middle" font-family="'+ARIAL+'" font-size="23" fill="'+col+'">'+SYM[t]+'</text></g>';
   }
   function etoile(){
     var p=[],i,a,r;
@@ -59,15 +68,10 @@
   }
   var STICKERS=[
     {id:"abeille",nom:"Abeille",png:1,vw:360,vh:274,bw:240},
-    {id:"coccinelle",nom:"Coccinelle",vw:100,vh:100,bw:150,svg:
-      '<g stroke="#142b05" stroke-width="3" stroke-linecap="round" fill="none"><path d="M36 22 Q32 10 22 7 M64 22 Q68 10 78 7"/><path d="M15 42 L29 47 M12 62 L27 62 M17 83 L31 76 M85 42 L71 47 M88 62 L73 62 M83 83 L69 76"/></g>'+
-      '<ellipse cx="50" cy="60" rx="34" ry="35" fill="#e5392f" stroke="#142b05" stroke-width="3"/>'+
-      '<path d="M50 28 V95" stroke="#142b05" stroke-width="3"/>'+
-      '<path d="M27 30 Q50 2 73 30 Q50 40 27 30Z" fill="#142b05"/>'+
-      '<circle cx="42" cy="22" r="4" fill="#fff"/><circle cx="58" cy="22" r="4" fill="#fff"/>'+
-      '<g fill="#142b05"><circle cx="34" cy="52" r="6"/><circle cx="66" cy="52" r="6"/><circle cx="30" cy="70" r="5.5"/><circle cx="70" cy="70" r="5.5"/><circle cx="41" cy="84" r="5"/><circle cx="59" cy="84" r="5"/><circle cx="50" cy="66" r="4.5"/></g>'},
-    {id:"des",nom:"Dés",vw:150,vh:110,bw:240,svg:de(8,40,62,5,-10,"#ffffff")+de(78,8,62,3,14,"#f4a6b8")},
-    {id:"cartes",nom:"Cartes",vw:130,vh:100,bw:240,svg:carte(-20,"D","k","#e5392f")+carte(0,"R","p","#142b05")+carte(20,"A","c","#e5392f")},
+    {id:"coccinelle",nom:"Coccinelle",img:"cocci",vw:720,vh:548,bw:240},   /* l’image de la Pollinisation (POLLEN.coccinelle) */
+    {id:"sapin",nom:"Sapin",dyn:"sapin",vw:260,vh:300,bw:300,svg:""},      /* le sapin de la case 1, tel que tu l’as décoré (reconstruit à chaque ouverture) */
+    {id:"des",nom:"Dés",vw:150,vh:110,bw:240,svg:de(8,40,62,5,-10)+de(78,8,62,3,14)},
+    {id:"cartes",nom:"Cartes",vw:170,vh:100,bw:300,svg:carte(-38,-18,"D","k","#a30f35")+carte(0,0,"R","p","#142b05")+carte(38,18,"A","c","#a30f35")},
     {id:"crepe",nom:"Crêpe de Noël",vw:110,vh:100,bw:210,svg:
       '<ellipse cx="55" cy="84" rx="50" ry="13" fill="#fff" stroke="#142b05" stroke-width="3"/><ellipse cx="55" cy="82" rx="36" ry="8" fill="none" stroke="#d9dac8" stroke-width="2"/>'+
       '<path d="M55 14 L14 74 Q55 94 96 74 Z" fill="#f1bc62" stroke="#142b05" stroke-width="3" stroke-linejoin="round"/>'+
@@ -109,9 +113,34 @@
     if(!src&&window.POLLEN)src=POLLEN.orig||"";
     return src||"ABEILLE_TRANSPARENTE.png";
   }
+  /* Le sapin de la case 1 : on copie le dessin vivant de la case (#sp-svg : arbre, pot, étoile, guirlandes, décorations, cadeaux), tel que tu l’as décoré.
+     Les couleurs et les styles de la case 1 sont réécrits ici, car une image n’hérite pas de la feuille de style de la page. Sans la case 1, un petit sapin tout simple prend sa place. */
+  function sapinSecours(){
+    var t="";[[150,200,200,2],[150,150,164,1],[150,102,128,0]].forEach(function(a){
+      t+='<path d="M150 '+(a[1]-62)+'L'+(150+a[2]/2)+' '+a[1]+'Q'+(150+a[2]/4)+' '+(a[1]+16)+' 150 '+(a[1]+4)+'Q'+(150-a[2]/4)+' '+(a[1]+16)+' '+(150-a[2]/2)+' '+a[1]+'Z" fill="#2e6b4c" stroke="#142b05" stroke-width="2.5" stroke-linejoin="round"/>';});
+    return {vw:260,vh:300,svg:'<g transform="translate(-20 20)"><rect x="138" y="196" width="24" height="24" fill="#8a5a38" stroke="#142b05" stroke-width="2.5"/>'+t+
+      '<path d="M100 220L108 252L192 252L200 220Z" fill="#f7c531" stroke="#142b05" stroke-width="2.5"/><rect x="92" y="206" width="116" height="15" rx="5" fill="#d16fd6" stroke="#142b05" stroke-width="2.5"/>'+
+      '<polygon points="150,36 154,48 167,48 157,56 161,68 150,61 139,68 143,56 133,48 146,48" fill="#f7c531" stroke="#142b05" stroke-width="2.5" stroke-linejoin="round"/></g>'};
+  }
+  function construireSapin(d){
+    var arbre=document.getElementById("sp-arbre"),sv=document.getElementById("sp-svg"),g=arbre&&arbre.parentNode,r;
+    if(!g||!sv||!arbre.children.length){r=sapinSecours();d.vw=r.vw;d.vh=r.vh;d.svg=r.svg;return;}
+    var etages=arbre.children.length,haut=Math.round(290-(etages-1)*34-74-34),x0=130,w=260,bas=362,ser=new XMLSerializer(),corps=ser.serializeToString(g),defs="",df=sv.querySelector("defs");
+    if(df)Array.prototype.forEach.call(df.children,function(e){
+      var id=e.getAttribute("id");
+      if(id==="sp-flou"||(id&&corps.indexOf("#"+id+'"')>=0))defs+=ser.serializeToString(e);
+    });
+    d.vw=w;d.vh=bas-haut;
+    d.svg='<defs>'+defs+'</defs><style>svg{--ink:#142b05}path,rect,polygon{stroke-linejoin:round}'+
+      '.sp-led .sp-amp{fill:#cfcabb}.sp-led .sp-halo{fill:var(--c);opacity:0}.sp-on .sp-led .sp-amp{fill:var(--c)}.sp-on .sp-led .sp-halo{opacity:.55}'+
+      '.sp-fil{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round}</style>'+
+      '<g transform="translate('+(-x0)+' '+(-haut)+')">'+corps.replace(/ xmlns="[^"]*"/g,"")+'</g>';
+  }
   function srcSticker(d){
     if(d.png)return srcAbeille();
-    return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+d.vw+' '+d.vh+'" width="'+d.vw*6+'" height="'+d.vh*6+'">'+d.svg+'</svg>');
+    if(d.img==="cocci"&&window.POLLEN&&POLLEN.coccinelle)return POLLEN.coccinelle;
+    if(d.dyn==="sapin")construireSapin(d);
+    return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 '+d.vw+' '+d.vh+'" width="'+d.vw*6+'" height="'+d.vh*6+'">'+d.svg+'</svg>');
   }
 
   /* ===================== ÉTAT ===================== */
@@ -144,7 +173,7 @@
     im.src=srcSticker(d);
     imgs[d.id]=im;
   });
-  function ratio(d){var im=imgs[d.id];return(d.png&&im&&im.naturalWidth)?im.naturalHeight/im.naturalWidth:d.vh/d.vw;}
+  function ratio(d){var im=imgs[d.id];return((d.png||d.img)&&im&&im.naturalWidth)?im.naturalHeight/im.naturalWidth:d.vh/d.vw;}
 
   /* ===================== DIMENSIONS ===================== */
   function fontStr(f,fs){
@@ -465,10 +494,18 @@
   STICKERS.forEach(function(d){
     var b=document.createElement("button");b.type="button";b.className="af-tuile";b.setAttribute("data-id",d.id);
     b.setAttribute("aria-label",d.nom+" : l’ajouter à la feuille");
-    var im=document.createElement("img");im.alt="";im.src=srcSticker(d);im.draggable=false;
+    var im=document.createElement("img");im.alt="";im.src=srcSticker(d);im.draggable=false;d.tuile=im;
     var sp=document.createElement("span");sp.textContent=d.nom;
     b.appendChild(im);b.appendChild(sp);tray.appendChild(b);
   });
+  /* Le sapin suit la case 1 : on le redessine à chaque arrivée sur l’affiche (et au chargement). */
+  function majSapin(){
+    var d=DEF.sapin,u=srcSticker(d);
+    if(imgs.sapin)imgs.sapin.src=u;
+    if(d.tuile)d.tuile.src=u;
+  }
+  window.addEventListener("hashchange",function(){if(location.hash==="#affiche")majSapin();});
+  if(location.hash==="#affiche")majSapin();
   tray.addEventListener("pointerdown",function(e){
     var b=e.target.closest&&e.target.closest("button[data-id]");
     if(!b||e.button>0||td)return;
