@@ -1162,3 +1162,51 @@ nav a .pastille,.menu-liste a .pastille{margin-left:.5rem}
 #musiques .mu-nav .sd-btn:disabled{opacity:.4;cursor:default}
 #musiques .mu-nav .sd-btn:disabled:hover{border-color:var(--line)}
 #musiques .mu-compte{font-family:Poppins,"Helvetica Neue",Arial,sans-serif;font-weight:700;color:var(--sapin);font-variant-numeric:tabular-nums}
+
+/* Case 20 : « Ton affiche voyageuse » (atelier de création d’affiche) */
+#affiche .af-intro{max-width:40rem}
+.af-atelier{display:grid;grid-template-columns:minmax(0,1fr);gap:1.25rem;margin-top:1.25rem;align-items:start}
+.af-gauche{position:sticky;top:.4rem;z-index:5;padding:.4rem 0 .5rem;background:var(--bg)}
+.af-scene{width:fit-content;max-width:100%;margin:0 auto;line-height:0;border:2px solid var(--line);border-radius:.6rem;overflow:hidden;box-shadow:0 .4rem 1.2rem rgba(0,0,0,.12)}
+.af-scene canvas{display:block;width:auto;height:auto;max-width:100%;max-height:42vh;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:default}
+.af-scene canvas[data-outil="crayon"],.af-scene canvas[data-outil="feutre"],.af-scene canvas[data-outil="pinceau"],.af-scene canvas[data-outil="surligneur"],.af-scene canvas[data-outil="spray"],.af-scene canvas[data-outil="gomme"]{cursor:crosshair}
+.af-scene canvas:focus-visible{outline:3px solid var(--barbie);outline-offset:-3px}
+.af-actions,.af-barre{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center;margin-top:.5rem}
+.af-actions[hidden]{display:none}
+.af-actions .sd-btn,.af-barre .sd-btn{flex:0 1 auto;min-height:2.5rem;padding:.2rem .8rem;font-size:.88rem;white-space:nowrap}
+.af-barre .sd-btn:disabled{opacity:.4;cursor:default}
+#affiche .af-enreg{background:var(--abeille);border-color:var(--miel);color:#142b05}
+.af-statut{max-width:none;min-height:1.4em;margin:.4rem 0 0;text-align:center;font-size:.85rem}
+.af-onglets{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1rem}
+.af-onglets .sd-btn{flex:1 1 auto;padding:.3rem .7rem;font-size:.92rem}
+#affiche .af-onglet[aria-selected="true"]{background:var(--abeille);border-color:var(--miel);color:#142b05}
+.af-volet[hidden]{display:none}
+.af-lab{display:block;margin:1rem 0 .4rem;font-family:Poppins,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:.95rem;color:var(--sapin)}
+.af-volet>.af-lab:first-child{margin-top:0}
+.af-tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.4rem,1fr));gap:.6rem}
+.af-tuile{display:flex;flex-direction:column;align-items:center;gap:.25rem;padding:.45rem .3rem .4rem;border:2px solid var(--line);border-radius:1rem;background:#f3f4e7;color:#142b05;font-family:Poppins,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:.72rem;line-height:1.15;text-align:center;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
+.af-tuile:hover{border-color:var(--rose)}
+.af-tuile:focus-visible{outline:3px solid var(--barbie);outline-offset:3px}
+.af-tuile img{width:100%;height:3.6rem;object-fit:contain;pointer-events:none}
+.af-fantome{position:fixed;z-index:1000;width:80px;height:80px;object-fit:contain;pointer-events:none;opacity:.85;filter:drop-shadow(0 4px 6px rgba(0,0,0,.3))}
+.af-outils{display:flex;flex-wrap:wrap;gap:.4rem}
+.af-outils .sd-btn{flex:0 1 auto;padding:.3rem .9rem;font-size:.92rem}
+#affiche .af-outils .sd-btn[aria-pressed="true"]{background:var(--rose);border-color:var(--rose);color:#142b05}
+.af-p-poppins{font-family:Poppins,"Helvetica Neue",Arial,sans-serif}
+.af-p-bask{font-family:"Libre Baskerville",Georgia,serif;font-style:italic;font-weight:400}
+.af-p-caveat{font-family:Caveat,"Comic Sans MS",cursive;font-weight:500;font-size:1.15rem}
+.af-pal{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
+.af-pastille{box-sizing:border-box;width:2.4rem;height:2.4rem;padding:0;border:3px solid var(--line);border-radius:50%;cursor:pointer}
+.af-pastille:hover{border-color:var(--rose)}
+.af-pastille[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 3px var(--rose)}
+.af-pastille:focus-visible,.af-perso:focus-within{outline:3px solid var(--barbie);outline-offset:3px}
+.af-perso{display:inline-flex;align-items:center;gap:.4rem;min-height:2.4rem;padding:0 .4rem 0 .8rem;border:2px solid var(--line);border-radius:999px;font-family:Poppins,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:.85rem;cursor:pointer}
+.af-perso input{width:1.8rem;height:1.8rem;padding:0;border:0;background:none;cursor:pointer}
+#af-taille{display:block;width:100%;max-width:22rem;accent-color:var(--barbie)}
+#af-apercu{display:block;width:100%;max-width:22rem;height:auto;margin-top:.8rem;border:2px solid var(--line);border-radius:.6rem}
+.af-ajout{margin-top:1.1rem}
+@media (min-width:60rem){
+  .af-atelier{grid-template-columns:minmax(0,28rem) minmax(0,1fr);gap:2rem}
+  .af-scene canvas{max-height:calc(100vh - 12rem)}
+}
+@media (prefers-reduced-motion:reduce){.af-fantome{filter:none}}
