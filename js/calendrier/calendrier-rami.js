@@ -1,6 +1,7 @@
 /* Case 18 du calendrier de l’Avent : rami français contre Chuchuque, Jack et Pascal.
    Règles : 2 paquets de 52 cartes (+ 4 jokers en option), 13 cartes chacun, on pioche puis on défausse.
-   Ouverture : 51 points minimum en une fois, avec au moins une tierce franche (suite d’au moins 3 cartes SANS joker).
+   Ouverture : 51 points minimum en une fois, avec au moins une tierce franche (suite d’au moins 3 cartes SANS joker)
+   OU un brelan / carré SANS joker (l’un des deux suffit, pas besoin des deux).
    Compléter un jeu posé n’est possible qu’une fois qu’on a soi-même ouvert. Premier qui n’a plus de cartes : manche gagnée.
    Si Inès gagne, la surprise est débloquée. Après DEFAITES_POUR_ATTENDRIR défaites, elle est offerte quand même.
    Sauvegarde sur l’appareil : partie en cours, nombre de défaites, surprise débloquée, son activé ou non.
@@ -80,7 +81,7 @@
     if(cs.length<3||cs.length>4||J.length>1||R.length<2)return null;
     var r=R[0].r,vus={},i;
     for(i=0;i<R.length;i++){if(R[i].r!==r||vus[R[i].s])return null;vus[R[i].s]=1;}
-    return {type:"brelan",items:R.concat(J).map(function(c){return {c:c,v:r};}),pts:cs.length*valRang(r),franche:false};
+    return {type:"brelan",items:R.concat(J).map(function(c){return {c:c,v:r};}),pts:cs.length*valRang(r),franche:J.length===0};
   }
   function valider(cs){return suite(cs)||brelan(cs);}
   function cartesDe(m){return m.items.map(function(x){return x.c;});}
@@ -110,7 +111,7 @@
     for(r=1;r<=13;r++){var b2=[];h.forEach(function(c,ix){if(!c.j&&c.r===r)b2.push(ix);});if(b2.length>=2)groupe(b2);}
     return res;
   }
-  /* Meilleure combinaison de jeux disjoints (franche = au moins une tierce franche exigée). */
+  /* Meilleure combinaison de jeux disjoints (franche = au moins un jeu « franc » exigé : tierce franche OU brelan/carré sans joker). */
   function partition(h,franche){
     var C=candidats(h).sort(function(a,b){return b.m.pts-a.m.pts;}),best={pts:-1,list:[],mask:0},nodes=0;
     function rec(i,used,pts,list,f){
@@ -345,7 +346,7 @@
     if(G.phase!=="jeu"||!G.stage.length)return;
     var f=G.stage.some(function(m){return m.franche;});
     if(totalStage()<SEUIL){non("Il te faut "+SEUIL+" points pour ouvrir : tu en as "+totalStage()+".");return;}
-    if(!f){non("Il manque une tierce franche : une suite d’au moins 3 cartes sans joker.");return;}
+    if(!f){non("Il manque un jeu franc : une tierce franche (suite d’au moins 3 cartes sans joker) ou un brelan sans joker.");return;}
     empiler();sansIndice();
     G.stage.forEach(function(m){G.table.push(m);});
     G.stage=[];G.j[0].ouvert=true;sauver();render();
@@ -516,15 +517,15 @@
       finDeTour("plus rien à poser : ");return;
     }
     var S=totalStage(),F=G.stage.some(function(m){return m.franche;});
-    if(S>=SEUIL&&F){dire2("tu as déjà "+S+" points avec une tierce franche : touche « Ouvrir ».");return;}
+    if(S>=SEUIL&&F){dire2("tu as déjà "+S+" points avec un jeu franc (tierce ou brelan sans joker) : touche « Ouvrir ».");return;}
     var po=partition(h,!F);
     if(po.pts>=0&&po.list.length&&S+po.pts>=SEUIL){
       var l=po.list.slice().sort(function(a,b){return (b.m.franche?1:0)-(a.m.franche?1:0)||b.m.pts-a.m.pts;}),ms=l[0].m;
       viser(cartesDe(ms),"tu peux ouvrir (jusqu’à "+(S+po.pts)+"/"+SEUIL+" pts). Commence par ce jeu ("+decrireMeld(ms)+", "+ms.pts+" pts) avec « Poser ».");return;
     }
     var p0=partition(h,false).pts;
-    if(G.stage.length){dire2("tu n’atteins pas "+SEUIL+" points avec une tierce franche. Touche ↶ pour reprendre tes cartes.");return;}
-    finDeTour("pas encore de quoi ouvrir ("+Math.max(0,p0)+" pts de jeux ; il en faut "+SEUIL+", dont une tierce franche). Pour l’instant, ");
+    if(G.stage.length){dire2("tu n’atteins pas "+SEUIL+" points avec une tierce franche ou un brelan. Touche ↶ pour reprendre tes cartes.");return;}
+    finDeTour("pas encore de quoi ouvrir ("+Math.max(0,p0)+" pts de jeux ; il en faut "+SEUIL+", dont une tierce franche ou un brelan sans joker). Pour l’instant, ");
   }
 
   /* ---------- Tri par glisser-déposer dans la main ---------- */
@@ -584,6 +585,13 @@
   zMain.addEventListener("pointercancel",finDrag);
 
   /* ---------- Tour des adversaires ---------- */
+  /* Pendant le tour des robots, l’écran montre une copie de la partie : le tri fait à la main (glisser, bouton Trier)
+     est reporté sur l’état d’arrivée, sinon il serait perdu quand le tour se termine. */
+  function reporterTri(src,dst){
+    var o=src.j[0].main.map(function(c){return c.id;});
+    dst.j[0].main.sort(function(a,b){return o.indexOf(a.id)-o.indexOf(b.id);});
+    dst.tri=src.tri;
+  }
   function attendre(mon,ms,fn){
     setTimeout(function(){if(mon!==jeton)return;fn();},Math.max(30,ms*vitesse));
   }
@@ -660,7 +668,7 @@
     G=depart;render();
     attendre(mon,900,function(){
       rejouer(i,r,0,mon,function(){
-        G=arrivee;occupe=false;
+        reporterTri(G,arrivee);G=arrivee;occupe=false;
         if(r.fin!==undefined){finir(r.fin);return;}
         if(G.tour===0){G.nt=(G.nt||1)+1;G.phase="pioche";sauver();parole=null;render();son("toi");msg("À toi : pioche une carte ou prends la défausse.");}
         else{sauver();render();tourBots();}
