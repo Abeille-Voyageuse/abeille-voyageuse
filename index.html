@@ -1550,6 +1550,94 @@
     <p class="suite"><a class="back" href="#a-venir">← Retour au calendrier</a></p>
   </section>
 
+  <section id="affiche" class="page jeu" data-titre="Ton affiche voyageuse" data-case="20">
+    <p><a class="back" href="#a-venir">← Avent</a></p>
+    <h2>Ton affiche voyageuse</h2>
+    <p class="af-intro">Chère Inès, aujourd’hui, c’est toi qui crées : pose des autocollants, dessine, choisis ton fond et écris ce que tu veux. Quand ton affiche te plaît, enregistre-la.</p>
+    <div class="af-atelier">
+      <div class="af-gauche">
+        <div class="af-scene"><canvas id="af-cv" width="900" height="1200" tabindex="0" aria-label="Ta feuille d’affiche. Avec un autocollant ou un texte sélectionné : flèches pour le déplacer, plus et moins pour sa taille, crochets pour le tourner, Suppr pour l’enlever."></canvas></div>
+        <div class="af-actions" id="af-sel" role="group" aria-label="Pour l’élément sélectionné" hidden>
+          <button type="button" class="sd-btn" id="af-devant">Devant</button>
+          <button type="button" class="sd-btn" id="af-derriere">Derrière</button>
+          <button type="button" class="sd-btn" id="af-miroir">Retourner</button>
+          <button type="button" class="sd-btn" id="af-dupliquer">Dupliquer</button>
+          <button type="button" class="sd-btn" id="af-suppr">Supprimer</button>
+        </div>
+        <div class="af-barre" role="group" aria-label="Ton affiche">
+          <button type="button" class="sd-btn" id="af-annuler">Annuler</button>
+          <button type="button" class="sd-btn" id="af-refaire">Rétablir</button>
+          <button type="button" class="sd-btn" id="af-effacer">Tout effacer</button>
+          <button type="button" class="sd-btn af-enreg" id="af-enreg">Enregistrer</button>
+        </div>
+        <p class="sn-aide af-statut" role="status" aria-live="polite">Dans la boîte à outils, glisse un autocollant sur la feuille, ou touche-le pour le poser.</p>
+      </div>
+      <div class="af-droite">
+        <div class="af-onglets" role="tablist" aria-label="Boîte à outils">
+          <button type="button" role="tab" class="sd-btn af-onglet" id="af-t-stickers" aria-controls="af-v-stickers" aria-selected="true">Autocollants</button>
+          <button type="button" role="tab" class="sd-btn af-onglet" id="af-t-dessin" aria-controls="af-v-dessin" aria-selected="false" tabindex="-1">Dessiner</button>
+          <button type="button" role="tab" class="sd-btn af-onglet" id="af-t-fond" aria-controls="af-v-fond" aria-selected="false" tabindex="-1">Fond</button>
+          <button type="button" role="tab" class="sd-btn af-onglet" id="af-t-texte" aria-controls="af-v-texte" aria-selected="false" tabindex="-1">Texte</button>
+        </div>
+        <div class="af-volet" id="af-v-stickers" role="tabpanel" aria-labelledby="af-t-stickers">
+          <div class="af-tray" id="af-tray"></div>
+          <p class="sn-aide">Une fois posé, un autocollant se déplace du doigt, s’agrandit avec la poignée jaune et se tourne avec le rond du haut.</p>
+        </div>
+        <div class="af-volet" id="af-v-dessin" role="tabpanel" aria-labelledby="af-t-dessin" hidden>
+          <span class="af-lab" id="af-l-outils">Outil</span>
+          <div class="af-outils" role="group" aria-labelledby="af-l-outils">
+            <button type="button" class="sd-btn" data-outil="deplacer" aria-pressed="true">Déplacer</button>
+            <button type="button" class="sd-btn" data-outil="crayon" aria-pressed="false">Crayon</button>
+            <button type="button" class="sd-btn" data-outil="feutre" aria-pressed="false">Feutre</button>
+            <button type="button" class="sd-btn" data-outil="pinceau" aria-pressed="false">Pinceau</button>
+            <button type="button" class="sd-btn" data-outil="surligneur" aria-pressed="false">Surligneur</button>
+            <button type="button" class="sd-btn" data-outil="spray" aria-pressed="false">Spray</button>
+            <button type="button" class="sd-btn" data-outil="gomme" aria-pressed="false">Gomme</button>
+          </div>
+          <span class="af-lab">Couleur</span>
+          <div class="af-pal" id="af-pal-dessin" role="group" aria-label="Couleur du trait"></div>
+          <label class="af-lab" for="af-taille">Épaisseur</label>
+          <input type="range" id="af-taille" min="2" max="60" value="14">
+          <canvas id="af-apercu" width="240" height="64" aria-hidden="true"></canvas>
+          <p class="sn-aide">« Déplacer » sert à bouger les autocollants et les textes ; les autres outils dessinent sur la feuille.</p>
+        </div>
+        <div class="af-volet" id="af-v-fond" role="tabpanel" aria-labelledby="af-t-fond" hidden>
+          <span class="af-lab" id="af-l-motif">Motif du fond</span>
+          <div class="af-outils" role="group" aria-labelledby="af-l-motif">
+            <button type="button" class="sd-btn" data-motif="uni" aria-pressed="true">Uni</button>
+            <button type="button" class="sd-btn" data-motif="degrade" aria-pressed="false">Dégradé</button>
+            <button type="button" class="sd-btn" data-motif="pois" aria-pressed="false">Pois</button>
+            <button type="button" class="sd-btn" data-motif="rayures" aria-pressed="false">Rayures</button>
+            <button type="button" class="sd-btn" data-motif="ruche" aria-pressed="false">Nid d’abeille</button>
+            <button type="button" class="sd-btn" data-motif="etoiles" aria-pressed="false">Étoiles</button>
+          </div>
+          <span class="af-lab">Couleur du fond</span>
+          <div class="af-pal" id="af-pal-c1" role="group" aria-label="Couleur du fond"></div>
+          <div id="af-bloc-c2" hidden>
+            <span class="af-lab">Deuxième couleur (dégradé et motif)</span>
+            <div class="af-pal" id="af-pal-c2" role="group" aria-label="Deuxième couleur"></div>
+          </div>
+        </div>
+        <div class="af-volet" id="af-v-texte" role="tabpanel" aria-labelledby="af-t-texte" hidden>
+          <label class="af-lab" for="af-texte">Ton texte</label>
+          <input type="text" id="af-texte" class="hi-champ" maxlength="60" autocomplete="off">
+          <span class="af-lab" id="af-l-police">Police</span>
+          <div class="af-outils" role="group" aria-labelledby="af-l-police">
+            <button type="button" class="sd-btn af-p-poppins" data-police="poppins" aria-pressed="true">Titre</button>
+            <button type="button" class="sd-btn af-p-bask" data-police="baskerville" aria-pressed="false">Classique</button>
+            <button type="button" class="sd-btn af-p-caveat" data-police="caveat" aria-pressed="false">Écriture</button>
+          </div>
+          <span class="af-lab">Couleur du texte</span>
+          <div class="af-pal" id="af-pal-texte" role="group" aria-label="Couleur du texte"></div>
+          <button type="button" class="sd-btn af-ajout" id="af-ajout-texte">Ajouter le texte</button>
+          <p class="sn-aide">Un texte posé se règle comme un autocollant : déplacer, agrandir, tourner. Tu peux aussi le modifier ici tant qu’il est sélectionné.</p>
+        </div>
+      </div>
+    </div>
+    <p class="sn-aide">Ton travail est gardé automatiquement sur cet appareil : tu peux revenir le finir plus tard.</p>
+    <p class="suite"><a class="back" href="#a-venir">← Retour au calendrier</a></p>
+  </section>
+
   <section id="a-venir" class="page">
     <h2>Avent</h2>
     <p>Quelque chose se prépare ici. Bzzz a glissé une énigme pour toi.</p>
@@ -1585,14 +1673,14 @@
 <footer>Fait avec patience, sincérité et tendresse.
 </footer>
 <div id="pm-toast" role="status" aria-live="polite"></div>
-<script src="js/navigation.js?v=20261219b" defer></script>
+<script src="js/navigation.js?v=20261220" defer></script>
 <script src="js/particules.js" defer></script>
 <script src="js/ruche-animee.js" defer></script>
 <script src="js/progression-lecture.js" defer></script>
 <script src="js/jeux/ruche-jeu.js" defer></script>
 <script src="js/jeux/sudoku.js" defer></script>
 <script src="js/jeux/juste-miel.js" defer></script>
-<script src="js/jeux/miel-fleche.js?v=20261219b" defer></script>
+<script src="js/jeux/miel-fleche.js?v=20261220" defer></script>
 <script src="js/archives-emiel.js" defer></script>
 <script src="js/pollinisation-visuelle.js" defer></script>
 <script src="js/pots-de-miel.js" defer></script>
@@ -1609,6 +1697,7 @@
 <script src="js/calendrier/calendrier-souvenirs.js" defer></script>
 <script src="js/calendrier/calendrier-musiques.js?v=20261217" defer></script>
 <script src="js/calendrier/calendrier-rami.js?v=20261219d" defer></script>
+<script src="js/calendrier/calendrier-affiche.js?v=20261220" defer></script>
 <script src="js/calendrier/calendrier-histoire.js" defer></script>
 <script src="js/calendrier/diaporama.js" defer></script>
 <script src="js/nettoyage-ancienne-pwa.js" defer></script>
