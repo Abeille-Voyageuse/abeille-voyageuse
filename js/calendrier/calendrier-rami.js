@@ -20,7 +20,7 @@
     {nom:"Jack",img:"img/rami/jack.webp"},
     {nom:"Pascal",img:"img/rami/pascal.webp"}
   ];
-  var CLE_PARTIE="rami-partie",CLE_DEF="rami-defaites",CLE_SURP="rami-surprise",CLE_JOK="rami-jokers",CLE_SON="rami-son";
+  var CLE_PARTIE="rami-partie",CLE_DEF="rami-defaites",CLE_SURP="rami-surprise",CLE_JOK="rami-jokers",CLE_SON="rami-son",CLE_MODE="rami-mode",CLE_CUMUL="rami-cumul";
   var SUITS=["♠","♥","♦","♣"],NOMS=["","A","2","3","4","5","6","7","8","9","10","V","D","R"];
 
   function $(i){return document.getElementById(i);}
@@ -36,7 +36,7 @@
   var REDUIT=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
   var zAccueil=$("rm-accueil"),zJeu=$("rm-jeu"),zAdv=$("rm-adv"),zStock=$("rm-stock"),zDef=$("rm-def"),zMsg=$("rm-msg"),
       zTable=$("rm-table"),zTour=$("rm-tour"),zStage=$("rm-stage"),zMain=$("rm-main"),zAct=$("rm-actions"),zFin=$("rm-fin"),
-      zSurHaut=$("rm-surprise-haut"),chkJok=$("rm-jokers"),btnStart=$("rm-commencer"),btnSon=$("rm-son"),btnInd=$("rm-indice");
+      zSerie=$("rm-serie"),zSurHaut=$("rm-surprise-haut"),chkJok=$("rm-jokers"),btnStart=$("rm-commencer"),btnSon=$("rm-son"),btnInd=$("rm-indice");
   if(!zJeu||!zMain||!btnStart)return;
 
   /* ---------- Cartes et jeux ---------- */
@@ -214,11 +214,34 @@
   /* ---------- Partie ---------- */
   var G=null,SEL={},occupe=false,jeton=0,parole=null,dits={},vitesse=1,vols=[],drag=null,clicBloque=0,hintMeld=null,hintPile=null;
   function sauver(){ecrire(CLE_PARTIE,G);}
-  function nouvelle(){
+  /* ---------- Modes de jeu : « manche » (une seule manche) ou « infini » (manches enchaînées, points cumulés) ---------- */
+  /* En mode sans limites, le total de points d’Inès est permanent (pas de record) : il monte quand elle gagne, baisse quand elle perd. */
+  function cumul(){var c=lire(CLE_CUMUL,null);return c&&typeof c.pts==="number"?c:{pts:0,manches:0,vict:0};}
+  function pluriel(n,m){return n+" "+m+(Math.abs(n)>1?"s":"");}
+  function signe(n){return (n>0?"+":n<0?"−":"")+Math.abs(n);}
+  /* Points d’une manche en mode sans limites : victoire = + les points de pénalité des trois adversaires ;
+     défaite = − ses propres points de pénalité (100 si elle n’avait pas ouvert) ; match nul = 0. */
+  function pointsManche(g,sc){return g===0?sc[1]+sc[2]+sc[3]:g>0?-sc[0]:0;}
+  function modeChoisi(){var r=sec.querySelector('input[name="rm-mode"]:checked');return r&&r.value==="infini"?"infini":"manche";}
+  function majMenu(){
+    var m=lire(CLE_MODE,"manche");
+    [].forEach.call(sec.querySelectorAll('input[name="rm-mode"]'),function(r){r.checked=r.value===m;});
+    var c=cumul();
+    zSerie.textContent=c.manches>0?"Ton total en mode sans limites : "+pluriel(c.pts,"point")+" en "+pluriel(c.manches,"manche")+".":"";
+    zSerie.hidden=!(c.manches>0);
+  }
+  function retourMenu(){
+    ecrire(CLE_PARTIE,null);
+    jeton++;occupe=false;nettoyerVols();G=null;SEL={};parole=null;dits={};
+    zFin.hidden=true;afficherVue();
+  }
+  function nouvelle(mode){
+    var md=(mode==="manche"||mode==="infini")?mode:((G&&G.mode)||lire(CLE_MODE,"manche"));
+    ecrire(CLE_MODE,md);
     var jok=!!chkJok.checked;ecrire(CLE_JOK,jok);
     nettoyerVols();
     var d=melanger(paquet(jok));
-    G={v:1,jok:jok,j:[0,1,2,3].map(function(){return {main:[],ouvert:false};}),stock:d,def:[],table:[],tour:0,nt:1,phase:"pioche",prise:null,neuve:null,tri:"couleur",annul:[],jokerRecup:[],stage:[],fin:null};
+    G={v:1,mode:md,jok:jok,j:[0,1,2,3].map(function(){return {main:[],ouvert:false};}),stock:d,def:[],table:[],tour:0,nt:1,phase:"pioche",prise:null,neuve:null,tri:"couleur",annul:[],jokerRecup:[],stage:[],fin:null};
     for(var k=0;k<13;k++)for(var i=0;i<4;i++)G.j[i].main.push(G.stock.pop());
     G.def.push(G.stock.pop());
     trier("couleur");
@@ -766,7 +789,9 @@
       else if(!G.j[i].ouvert)sc[i]=100;
       else sc[i]=G.j[i].main.reduce(function(t,c){return t+pen(c);},0);
     }
-    G.phase="fin";G.fin={g:g,sc:sc};
+    var pts=pointsManche(g,sc);
+    G.phase="fin";G.fin={g:g,sc:sc,pts:pts};
+    if(G.mode==="infini"){var cu=cumul();cu.pts+=pts;cu.manches+=1;if(g===0)cu.vict+=1;ecrire(CLE_CUMUL,cu);}
     if(g===0){if(!libre())ecrire(CLE_SURP,true);}
     else if(g!=null){ecrire(CLE_DEF,lire(CLE_DEF,0)+1);}
     sauver();
@@ -782,6 +807,10 @@
     ul.textContent=JOUEURS.map(function(j,i){return j.nom+" : "+F.sc[i]+" pt"+(F.sc[i]>1?"s":"");}).join("  ·  ");
     zFin.appendChild(ul);
     zFin.appendChild(el("p",null,"Les points sont des points de pénalité : moins on en a, mieux c’est. Qui n’a pas ouvert en prend 100."));
+    if(G.mode==="infini"){
+      var cu=cumul();
+      zFin.appendChild(el("p","rm-cumul","Cette manche : "+signe(F.pts||0)+" · Ton total : "+pluriel(cu.pts,"point")+" en "+pluriel(cu.manches,"manche")+" ("+pluriel(cu.vict,"victoire")+")."));
+    }
     var debloque=!libre()&&lire(CLE_SURP,false);
     if(g===0)zFin.appendChild(el("p",null,au(DIT.perd[JOUEURS[1].nom])+" "+au(DIT.perd[JOUEURS[2].nom])));
     else if(g>0)zFin.appendChild(el("p",null,au(DIT.gagne[JOUEURS[g].nom])));
@@ -790,8 +819,12 @@
       zFin.appendChild(el("p",null,"Vous vous êtes concertés, tous les trois, et vous avez décidé que cette surprise était à toi de toute façon."));
     }
     if(debloque)zFin.appendChild(carteSurprise());
-    var b=el("button","sn-btn","Rejouer une manche");b.type="button";b.addEventListener("click",function(){nouvelle();});
-    zFin.appendChild(b);
+    var bw=el("div","rm-fin-btns"),inf=G.mode==="infini";
+    var b=el("button","sn-btn",inf?"Manche suivante":"Rejouer une manche");b.type="button";b.addEventListener("click",function(){nouvelle();});
+    bw.appendChild(b);
+    var b2=el("button","sd-btn","Retour au menu");b2.type="button";b2.addEventListener("click",retourMenu);
+    bw.appendChild(b2);
+    zFin.appendChild(bw);
     rendreSurpriseHaut();
   }
   function carteSurprise(){
@@ -831,7 +864,7 @@
     return e;
   }
   function plein(){document.documentElement.classList.toggle("rm-plein",!!G&&actif()&&!zJeu.hidden);}
-  function afficherVue(){zAccueil.hidden=!!G;zJeu.hidden=!G;if(!G)zFin.hidden=true;plein();}
+  function afficherVue(){zAccueil.hidden=!!G;zJeu.hidden=!G;if(!G){zFin.hidden=true;majMenu();}plein();}
   function parler(i,t){
     zMsg.textContent="";
     zMsg.appendChild(el("span","n bzz",JOUEURS[i].nom.toUpperCase()));
@@ -866,6 +899,7 @@
     if(G.phase==="bots")txt+=JOUEURS[G.tour].nom+" joue…";
     else if(G.phase==="fin")txt="Manche terminée";
     else txt+="À toi";
+    if(G.mode==="infini")txt+=" · "+cumul().pts+" pt"+(Math.abs(cumul().pts)>1?"s":"");
     zTour.textContent=txt;
     var sw=el("span","rm-pile-dos");sw.appendChild(el("span","rm-carte rm-dos"));
     pile(zStock,sw,"Pioche",G.stock.length);
@@ -945,6 +979,7 @@
     var g=lire(CLE_PARTIE,null);
     if(!g||g.v!==1||!g.j||g.j.length!==4)return null;
     if(!g.tri)g.tri="couleur";
+    if(!g.mode)g.mode="manche";
     if(!g.annul)g.annul=[];
     if(!g.jokerRecup)g.jokerRecup=[];
     return g;
@@ -971,7 +1006,8 @@
       demarrer();
     });
   }
-  btnStart.addEventListener("click",nouvelle);
+  btnStart.addEventListener("click",function(){nouvelle(modeChoisi());});
+  [].forEach.call(sec.querySelectorAll('input[name="rm-mode"]'),function(r){r.addEventListener("change",function(){ecrire(CLE_MODE,modeChoisi());});});
   zStock.addEventListener("click",prendreStock);
   zDef.addEventListener("click",prendreDef);
   var rp=$("rm-regles-p"),rl=$("rm-regles-l"),src=sec.querySelector(".yz-regles ul");
