@@ -1328,3 +1328,8 @@ nav a .pastille,.menu-liste a .pastille{margin-left:.5rem}
 #enquete .en-pc.ok{box-shadow:inset 0 0 0 3px #ffd84a;cursor:default}
 #enquete .en-pc.drag{z-index:5;opacity:.85}
 #enquete .en-code{font-size:1.2rem;text-align:center;width:10rem;letter-spacing:.2em}
+#enquete .en-final{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem;padding:1rem;text-align:center;line-height:1.4;background:#000;color:#fff6a8;opacity:0;pointer-events:none;transition:opacity 1.2s ease}
+#enquete .en-final.on{opacity:1;pointer-events:auto}
+#enquete .en-final .en-f1{font-size:clamp(.85rem,2.6vw,1.3rem);margin:0}
+#enquete .en-final .en-f2{font-size:clamp(.95rem,3vw,1.5rem);font-weight:700;margin:0}
+#enquete .en-final a{line-height:1.2;text-decoration:none}
