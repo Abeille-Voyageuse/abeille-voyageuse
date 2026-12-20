@@ -1319,3 +1319,12 @@ nav a .pastille,.menu-liste a .pastille{margin-left:.5rem}
   #enquete .en-gerard.parle,#enquete .en-gerard.indice,#enquete .en-bslot img.pop,#enquete .en-billet.complet .en-billet-complet{animation:none}
   #enquete .en-scene.sw .en-rideau{transition:none}
 }
+
+#enquete .en-choix{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin:.6rem 0}
+#enquete .en-choix[hidden]{display:none}
+#enquete .en-puzzle{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;max-width:34rem;margin:1rem auto;aspect-ratio:900/500;touch-action:none;background:#2a1a0c;padding:3px;border-radius:.6rem}
+#enquete .en-pc{position:relative;overflow:hidden;cursor:grab;border-radius:.3rem;touch-action:none}
+#enquete .en-pc img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+#enquete .en-pc.ok{box-shadow:inset 0 0 0 3px #ffd84a;cursor:default}
+#enquete .en-pc.drag{z-index:5;opacity:.85}
+#enquete .en-code{font-size:1.2rem;text-align:center;width:10rem;letter-spacing:.2em}
