@@ -105,11 +105,11 @@
 
   /* ----- progression sauvegardée ----- */
   var IDS=ZONES.filter(function(z){return z.indice;}).map(function(z){return z.id;});
-  var S={intro:false,trouves:[],parle:0,fin:false,scene:"boutique",quaiVu:false,pieces:[],ticket:false,gdem:false,pomme:false,deduit:false,qs:[],caisse:false,puz:false,boite:false};
+  var S={intro:false,trouves:[],parle:0,fin:false,scene:"boutique",quaiVu:false,pieces:[],ticket:false,gdem:false,pomme:false,deduit:false,qs:[],caisse:false,puz:false,boite:false,parti:false};
   try{var j=JSON.parse(localStorage.getItem(CLE)||"null");
     if(j&&typeof j==="object"){S.intro=!!j.intro;S.fin=!!j.fin;S.parle=+j.parle||0;
       S.trouves=(Array.isArray(j.trouves)?j.trouves:[]).filter(function(i){return IDS.indexOf(i)>=0;});
-      S.quaiVu=!!j.quaiVu;S.ticket=!!j.ticket;S.gdem=!!j.gdem;S.pomme=!!j.pomme;S.deduit=!!j.deduit;S.caisse=!!j.caisse;S.puz=!!j.puz;S.boite=!!j.boite;S.qs=Array.isArray(j.qs)?j.qs:[];
+      S.quaiVu=!!j.quaiVu;S.ticket=!!j.ticket;S.gdem=!!j.gdem;S.pomme=!!j.pomme;S.deduit=!!j.deduit;S.caisse=!!j.caisse;S.puz=!!j.puz;S.boite=!!j.boite;S.parti=!!j.parti;S.qs=Array.isArray(j.qs)?j.qs:[];
       S.pieces=(Array.isArray(j.pieces)?j.pieces:[]).filter(function(i){return ["1","2","3","4","5","6"].indexOf(i)>=0;});
       S.scene=(j.scene==="quai"&&S.intro&&S.fin)?"quai":"boutique";}}catch(e){}
   function sauver(){try{localStorage.setItem(CLE,JSON.stringify(S));}catch(e){}}
@@ -284,7 +284,7 @@
       var s=document.createElement("span"),ok=S.trouves.indexOf(z.id)>=0;
       s.className="en-slot"+(ok?" ok":"");s.textContent=ok?z.nom:"?";inv.appendChild(s);
     });
-    fin.textContent="La suite de l’enquête arrive bientôt : Bzzz et Inès filent vers Legami City !";
+    fin.textContent="La suite de l’enquête sera disponible dans la case 22 du calendrier.";
     fin.hidden=!S.boite;
   }
 
@@ -328,10 +328,18 @@
     dire([["Bzzz","Une caisse fermée par un cadenas à quatre chiffres. Un pense-bête y est collé : « Code = prix d’une pastèque, d’une framboise, d’une pomme, puis nombre d’étages de la tour Eiffel. »"]],function(){
       coder("7423",function(){S.caisse=true;sauver();dire([["Bzzz","Clic ! Dans la caisse, une note : « Les abeilles paieront. – C. », signée d’une plume noire. C’est le corbeau !","indice"]]);});});
   }
+  function monter(){
+    occupe=true;scene.classList.add("bloque");
+    var f=sec.querySelector(".en-final");
+    if(!f){f=document.createElement("div");f.className="en-final";f.setAttribute("role","status");
+      f.innerHTML='<p class="en-f1">Les portes se ferment… Bzzz et Inès montent dans le métro, direction Legami City.</p><p class="en-f2">La suite de l’enquête sera disponible dans la case 22 du calendrier.</p><a class="sd-btn" href="#a-venir">Retour au calendrier</a>';scene.appendChild(f);}
+    S.parti=true;sauver();
+    requestAnimationFrame(function(){requestAnimationFrame(function(){f.classList.add("on");});});
+  }
   function boite(){
-    if(S.boite){dire([["Bzzz","Dans la boîte rouge : une carte avec Legami City entouré. La suite arrive !"]]);return;}
+    if(S.boite){dire([["Bzzz","La carte de Legami City est dans ma poche. Montons dans le train !"]],monter);return;}
     dire([["Bzzz","Une serrure à sept chiffres… Le numéro du billet !"]],function(){
-      coder("0214527",function(){dire([["Bzzz","Clac ! Une carte froissée : Legami City entouré de rouge, et ces mots : « Là où l’on garde les pots, tout recommence. »","indice"],["Bzzz","Un nouvel indice ! Inès, en route pour Legami City."]],function(){S.boite=true;sauver();maj();if(window.abeilleSucces)abeilleSucces("avent",{n:21});});});});
+      coder("0214527",function(){dire([["Bzzz","Clac ! Une carte froissée : Legami City entouré de rouge, et ces mots : « Là où l’on garde les pots, tout recommence. »","indice"],["Bzzz","Un nouvel indice ! Le train va partir : montons vite, Inès !"]],function(){S.boite=true;sauver();maj();if(window.abeilleSucces)abeilleSucces("avent",{n:21});monter();});});});
   }
   function reconstituer(){
     if(!S.ticket||S.puz||sec.querySelector(".en-puzzle"))return;
@@ -371,6 +379,7 @@
     if(z.acces){passage(z);return;}
     if(z.id==="caisses-d"){caisse();return;}
     if(z.id==="q-alarme"&&S.puz){boite();return;}
+    if(z.id==="q-train"&&S.boite){monter();return;}
     if(z.piece){morceau(z);return;}
     if(z.id==="pomme"&&S.gdem&&!S.pomme){S.pomme=true;sauver();dire([["Bzzz","Trévor, je peux emporter cette pomme entaillée ?"],["Trévor","Prends-la, elle est abîmée de toute façon !"],["Bzzz","Pomme en poche, retour sur le quai !","morceau"]]);return;}
     if(!z.indice){dire([["Bzzz",z.txt]]);return;}
@@ -413,7 +422,7 @@
       if(!o){if(actif())location.hash="#a-venir";return;}
       if(!pret&&actif()){pret=true;maj();
         if(!S.intro)dire(INTRO,function(){S.intro=true;sauver();reveler(function(){dire(INTRO2);});});
-        else if(S.scene==="quai")(function(){msg("Bzzz",S.ticket?"Le billet est presque prêt !":"On reprend l’enquête sur le quai ! Touche ce qui te paraît suspect.");reconstituer();})();
+        else if(S.scene==="quai")(function(){msg("Bzzz",S.ticket?"Le billet est presque prêt !":"On reprend l’enquête sur le quai ! Touche ce qui te paraît suspect.");reconstituer();if(S.parti)monter();})();
         else if(S.fin)msg("Bzzz","Direction le quai : touche les sièges bleus, tout à droite !");
         else msg("Bzzz","On reprend l’enquête ! Touche ce qui te paraît suspect dans la boutique.");}
     });
