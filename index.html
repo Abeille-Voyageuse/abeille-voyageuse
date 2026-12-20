@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Libre+Baskerville:ital,wght@0,400;1,400&family=Caveat:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261220b">
+<link rel="stylesheet" href="css/style.css?v=20261220c">
 <link rel="stylesheet" href="css/rami.css?v=20261219b">
 <link rel="stylesheet" href="css/enquete.css?v=20261220">
 
@@ -1644,15 +1644,19 @@
     <h2>Le primeur dévalisé</h2>
     <div class="en-scene">
       <img class="en-decor" src="img/enquete/decor-boutique.jpg" width="1400" height="788" alt="La boutique du primeur de la station Villiers : étals et caisses vides, une caisse renversée au sol.">
+      <div class="en-rideau" aria-hidden="true"></div>
       <button type="button" class="en-trevor" aria-label="Trévor, le primeur"><img src="img/enquete/trevor.png" width="370" height="620" alt=""></button>
+      <img class="en-bzzz" src="ABEILLE_TRANSPARENTE.png" width="1435" height="1096" alt="" aria-hidden="true">
+      <div class="en-flash" aria-hidden="true"><span>Indice !</span></div>
     </div>
     <div class="en-inv" role="group"></div>
-    <div class="en-dialogue" role="status" aria-live="polite">
+    <div class="en-dialogue">
       <span class="en-qui"></span>
-      <p class="en-texte">Chargement de l’enquête…</p>
+      <p class="en-texte" aria-hidden="true">Chargement de l’enquête…</p>
+      <span class="en-vh" role="status" aria-live="polite"></span>
       <button type="button" class="sd-btn en-suite" hidden>Suite</button>
     </div>
-    <div class="en-barre"><button type="button" class="sd-btn en-indice">Un indice</button></div>
+    <div class="en-barre"><button type="button" class="sd-btn en-indice">Un indice</button><button type="button" class="sd-btn en-son" aria-pressed="true">Son : oui</button></div>
     <p class="en-fin" hidden>La suite de l’enquête arrive bientôt : Bzzz file sur le quai interroger Gérard le pigeon.</p>
     <p class="sn-aide">Ta progression est gardée automatiquement sur cet appareil.</p>
     <p class="suite"><a class="back" href="#a-venir">← Retour au calendrier</a></p>
@@ -1718,7 +1722,7 @@
 <script src="js/calendrier/calendrier-musiques.js?v=20261217" defer></script>
 <script src="js/calendrier/calendrier-rami.js?v=20261219d" defer></script>
 <script src="js/calendrier/calendrier-affiche.js?v=20261220c" defer></script>
-<script src="js/calendrier/calendrier-enquete.js?v=20261220" defer></script>
+<script src="js/calendrier/calendrier-enquete.js?v=20261220b" defer></script>
 <script src="js/calendrier/calendrier-histoire.js" defer></script>
 <script src="js/calendrier/diaporama.js" defer></script>
 <script src="js/nettoyage-ancienne-pwa.js" defer></script>
