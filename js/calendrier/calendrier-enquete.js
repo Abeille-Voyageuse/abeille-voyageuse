@@ -422,7 +422,7 @@
       if(!o){if(actif())location.hash="#a-venir";return;}
       if(!pret&&actif()){pret=true;maj();
         if(!S.intro)dire(INTRO,function(){S.intro=true;sauver();reveler(function(){dire(INTRO2);});});
-        else if(S.scene==="quai")(function(){msg("Bzzz",S.ticket?"Le billet est presque prêt !":"On reprend l’enquête sur le quai ! Touche ce qui te paraît suspect.");reconstituer();if(S.parti)monter();})();
+        else if(S.scene==="quai")(function(){msg("Bzzz",S.parti?"Direction Legami City !":S.ticket?"Le billet est presque prêt !":"On reprend l’enquête sur le quai ! Touche ce qui te paraît suspect.");reconstituer();if(S.parti)monter();})();
         else if(S.fin)msg("Bzzz","Direction le quai : touche les sièges bleus, tout à droite !");
         else msg("Bzzz","On reprend l’enquête ! Touche ce qui te paraît suspect dans la boutique.");}
     });
