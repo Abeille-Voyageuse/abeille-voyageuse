@@ -12,6 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Libre+Baskerville:ital,wght@0,400;1,400&family=Caveat:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/rami.css?v=20261219b">
+<link rel="stylesheet" href="css/enquete.css?v=20261220">
 
 </head>
 <body>
@@ -1638,6 +1639,25 @@
     <p class="suite"><a class="back" href="#a-venir">← Retour au calendrier</a></p>
   </section>
 
+  <section id="enquete" class="page jeu" data-titre="Le primeur dévalisé" data-case="21">
+    <p><a class="back" href="#a-venir">← Avent</a></p>
+    <h2>Le primeur dévalisé</h2>
+    <div class="en-scene">
+      <img class="en-decor" src="img/enquete/decor-boutique.jpg" width="1400" height="788" alt="La boutique du primeur de la station Villiers : étals et caisses vides, une caisse renversée au sol.">
+      <button type="button" class="en-trevor" aria-label="Trévor, le primeur"><img src="img/enquete/trevor.png" width="370" height="620" alt=""></button>
+    </div>
+    <div class="en-inv" role="group"></div>
+    <div class="en-dialogue" role="status" aria-live="polite">
+      <span class="en-qui"></span>
+      <p class="en-texte">Chargement de l’enquête…</p>
+      <button type="button" class="sd-btn en-suite" hidden>Suite</button>
+    </div>
+    <div class="en-barre"><button type="button" class="sd-btn en-indice">Un indice</button></div>
+    <p class="en-fin" hidden>La suite de l’enquête arrive bientôt : Bzzz file sur le quai interroger Gérard le pigeon.</p>
+    <p class="sn-aide">Ta progression est gardée automatiquement sur cet appareil.</p>
+    <p class="suite"><a class="back" href="#a-venir">← Retour au calendrier</a></p>
+  </section>
+
   <section id="a-venir" class="page">
     <h2>Avent</h2>
     <p>Quelque chose se prépare ici. Bzzz a glissé une énigme pour toi.</p>
@@ -1698,6 +1718,7 @@
 <script src="js/calendrier/calendrier-musiques.js?v=20261217" defer></script>
 <script src="js/calendrier/calendrier-rami.js?v=20261219d" defer></script>
 <script src="js/calendrier/calendrier-affiche.js?v=20261220c" defer></script>
+<script src="js/calendrier/calendrier-enquete.js?v=20261220" defer></script>
 <script src="js/calendrier/calendrier-histoire.js" defer></script>
 <script src="js/calendrier/diaporama.js" defer></script>
 <script src="js/nettoyage-ancienne-pwa.js" defer></script>
