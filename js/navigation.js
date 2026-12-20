@@ -1,5 +1,5 @@
 (function(){
-  var ids=["accueil","theatre","acte-1","acte-2", "acte-3", "acte-4", "acte-5", "acte-6", "acte-7", "acte-8", "acte-9", "acte-10", "jeux", "snake", "sudoku", "juste-miel", "miel-fleche", "memory", "bzzz-en-vol", "abeille-2048", "pots-de-miel", "petales", "sapin", "tableau", "livre-audio", "livre-audio-11", "livre-audio-14", "livre-audio-19", "marche", "yahtzee", "mode-emploi", "gratter", "piste", "patinage", "souvenirs", "histoire", "diaporama", "musiques", "rami", "affiche", "archives", "a-venir"];
+  var ids=["accueil","theatre","acte-1","acte-2", "acte-3", "acte-4", "acte-5", "acte-6", "acte-7", "acte-8", "acte-9", "acte-10", "jeux", "snake", "sudoku", "juste-miel", "miel-fleche", "memory", "bzzz-en-vol", "abeille-2048", "pots-de-miel", "petales", "sapin", "tableau", "livre-audio", "livre-audio-11", "livre-audio-14", "livre-audio-19", "marche", "yahtzee", "mode-emploi", "gratter", "piste", "patinage", "souvenirs", "histoire", "diaporama", "musiques", "rami", "affiche", "enquete", "archives", "a-venir"];
   var premier=true;
   var mBtn=document.getElementById("menu-btn"),mListe=document.getElementById("menu-liste"),mLabel=document.getElementById("menu-label");
   function mFermer(){if(!mBtn)return;mListe.hidden=true;mBtn.setAttribute("aria-expanded","false");}
@@ -104,7 +104,7 @@
     prec=h;
   }
   var JEUX_NAV=["snake","sudoku","juste-miel","miel-fleche","memory","bzzz-en-vol","abeille-2048","pots-de-miel"];
-  function cleNav(h){if((h==="yahtzee"||h==="rami")&&origine==="jeux")return "jeux";return h.indexOf("acte-")===0?"theatre":(h==="petales"||h==="sapin"||h==="tableau"||h==="livre-audio"||h==="livre-audio-11"||h==="livre-audio-14"||h==="livre-audio-19"||h==="marche"||h==="yahtzee"||h==="mode-emploi"||h==="gratter"||h==="piste"||h==="patinage"||h==="souvenirs"||h==="histoire"||h==="diaporama"||h==="musiques"||h==="rami"||h==="affiche")?"a-venir":(JEUX_NAV.indexOf(h)>=0?"jeux":h);}
+  function cleNav(h){if((h==="yahtzee"||h==="rami")&&origine==="jeux")return "jeux";return h.indexOf("acte-")===0?"theatre":(h==="petales"||h==="sapin"||h==="tableau"||h==="livre-audio"||h==="livre-audio-11"||h==="livre-audio-14"||h==="livre-audio-19"||h==="marche"||h==="yahtzee"||h==="mode-emploi"||h==="gratter"||h==="piste"||h==="patinage"||h==="souvenirs"||h==="histoire"||h==="diaporama"||h==="musiques"||h==="rami"||h==="affiche"||h==="enquete")?"a-venir":(JEUX_NAV.indexOf(h)>=0?"jeux":h);}
   function show(){
     var h=(location.hash||"").replace("#","");
     if(ids.indexOf(h)<0)h="accueil";
