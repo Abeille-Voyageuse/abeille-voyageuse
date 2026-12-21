@@ -1370,3 +1370,12 @@ nav a .pastille,.menu-liste a .pastille{margin-left:.5rem}
 #parc .pc-zone{display:flex;flex-direction:column;align-items:center;gap:.5rem;max-width:40rem;margin:.9rem auto 0}
 #parc .pc-zone .sd-btn{max-width:100%}
 #parc .en-bzzz{left:42%;bottom:16%;width:14%;pointer-events:none}
+#parc .pc-come{position:absolute;left:22%;bottom:12%;width:22%;height:auto;pointer-events:none}
+#parc .pc-come[hidden]{display:none}
+#parc.rotonde .en-hs{display:none}
+#parc.rotonde .en-bzzz{left:62%;bottom:22%}
+#parc .en-scene .en-decor{transform-origin:70% 30%}
+#parc .en-scene.monte .en-decor{transform:scale(3);transition:transform 1.6s ease-in}
+#parc .pc-voile{position:absolute;inset:0;z-index:20;background:#fffaf0;opacity:0;pointer-events:none;transition:opacity 1.2s ease}
+#parc .monte .pc-voile{opacity:1;transition:opacity .7s ease .9s}
+#parc .arrive .en-decor{transition:none}

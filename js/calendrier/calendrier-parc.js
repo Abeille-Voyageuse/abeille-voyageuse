@@ -62,7 +62,7 @@
   var INDICES=["Cherche les plumes près de l’arbre, de l’eau et des fruits rouges.","Touche chaque fleur pour découvrir sa note, puis écoute l’air et rejoue-le à l’oreille.","D’abord le projet, puis le geste, puis ce qu’il découvre, enfin les excuses.","Regarde le kiosque, en haut de la colline."];
 
   function preparer(){
-    zone.innerHTML="";saisie=[];
+    zone.innerHTML="";saisie=[];lieu(S.e>=4);
     if(S.e===0)dire([["Narrateur","Le jardin de Legami City. Le corbeau n’est pas loin."],["Bzzz","Inès, fouillons le parc. S’il est passé par ici, il a laissé des plumes."]]);
     else if(S.e===1){bouton("Écouter la mélodie",jouer);dire([["Augustin","Trois plumes ! Tu cherches le petit Côme. Ton père m’a confié son carnet."],["Augustin","Je te le donne si tu rejoues son air préféré avec les fleurs."]]);}
     else if(S.e===2)carnet();
@@ -77,13 +77,35 @@
       b.disabled=true;b.textContent=(++n)+". "+PAGES[k];if(n===4){zone.innerHTML="";passer();}
     });});
   }
+  /* la rotonde : introduction à la case du lendemain */
+  var decor=q(".en-decor"),come=q(".pc-come"),voile=q(".pc-voile"),enRoute=false;
+  function lieu(rotonde){
+    sec.classList.toggle("rotonde",rotonde);come.hidden=!rotonde;
+    decor.src="img/parc/"+(rotonde?"rotonde":"parc")+".jpg";
+    decor.alt=rotonde?"Une rotonde fleurie sous une coupole de verre":"Un parc fleuri avec un grand chêne, un pont, un banc et un kiosque";
+  }
+  function monter(){
+    if(enRoute)return;
+    if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return passer();
+    enRoute=true;finTexte();suite.hidden=true;scene.classList.add("monte");carillon();
+    new Image().src="img/parc/rotonde.jpg";
+    setTimeout(function(){scene.classList.remove("monte");scene.classList.add("arrive");S.e=4;sauver();lieu(true);
+      setTimeout(function(){scene.classList.remove("arrive");enRoute=false;preparer();},1300);},1600);
+  }
   function fin(){
-    zone.innerHTML="";
-    dire([["Narrateur","Sous la coupole, un jeune corbeau pousse des framboises vers sa maman. Il n’en a presque pas mangé."],["Côme","Maman ne peut plus voler. À cause de VOTRE père !"],["Bzzz","J’ai lu son carnet, Côme."]],function(){
-      bouton("Demander pardon et reconstruire le nid",function(){zone.innerHTML="";dire([["Bzzz","Pardon, pour Papa. Reconstruisons votre nid, tous ensemble."],["Côme","…Je rendrai ses fruits à Trévor."],["La maman","Ton père est revenu, ce soir-là ? Je ne l’ai jamais su."],["Narrateur","Et si Bzzz allait chercher son père ? À suivre…"]],function(){bouton("Rejouer la scène",function(){S={e:0,p:[]};sauver();preparer();});});});
-    });
+    zone.innerHTML="";lieu(true);
+    dire([["Narrateur","En haut de la colline, sous la coupole de verre, quelqu’un attend."],
+      ["Côme","Vous avez mis le temps. Je savais qu’une abeille finirait par venir."],
+      ["Bzzz","C’est toi qui as pris les fruits de Trévor !"],
+      ["Côme","Oui. Et ce n’est qu’un début. Les abeilles vont payer."],
+      ["Bzzz","Tu es Côme, n’est-ce pas ? J’ai lu le carnet de mon père."],
+      ["Côme","Un carnet ? Il ne dit pas tout. Reviens demain, si tu oses."]],function(){
+        bouton("La suite demain : retour au calendrier",function(){location.hash="a-venir";});
+        bouton("Rejouer la scène",function(){S={e:0,p:[]};sauver();preparer();});
+      });
   }
   function clic(id){
+    if(enRoute)return;
     if(S.e===0){
       if(!PLUMES[id])return dire([["Bzzz",id==="papi"?"Ce monsieur nous observe… Cherchons d’abord des indices.":"Rien de noir ni de plumeux ici."]]);
       if(S.p.indexOf(id)<0){S.p.push(id);carillon();sauver();HS[id].classList.add("trouve");}
@@ -93,7 +115,7 @@
       if(ecoute)return;note(id);saisie.push(id);
       if(AIR[saisie.length-1]!==id){saisie=[];dire([["Augustin","Presque ! Écoute encore et recommence."]]);}
       else if(saisie.length===AIR.length){zone.innerHTML="";saisie=[];dire([["Augustin","C’est bien son air. Voici le carnet."]],passer);}
-    }else if(S.e===3&&id==="kiosque")passer();
+    }else if(S.e===3&&id==="kiosque")monter();
     else if(S.e===1&&id==="papi")dire([["Augustin","Écoute l’air, puis touche les fleurs."]]);
   }
   q(".en-indice").addEventListener("click",function(){if(S.e<4){apres=null;file=[];dire([["Indice",INDICES[S.e]]]);if(S.e===2)return;}});
