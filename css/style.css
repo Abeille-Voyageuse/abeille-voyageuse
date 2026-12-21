@@ -1345,3 +1345,11 @@ nav a .pastille,.menu-liste a .pastille{margin-left:.5rem}
 #rame .ra-sab svg{display:block;width:4.5rem;margin:0 auto}
 #rame .ra-ligne{flex-basis:100%;text-align:center}
 #rame .ra-zone[hidden]{display:none}
+
+/* Case 22 : revoir les indices de chaque énigme */
+#rame .ra-indices{max-width:62rem;margin:.8rem auto 0;padding:.8rem 1.1rem;border:2px solid var(--line);border-radius:1rem;background:var(--bm-surf,rgba(255,255,255,.55))}
+#rame .ra-indices[hidden]{display:none}
+#rame .ra-indices h3{margin:.6rem 0 .2rem;font-size:1rem;color:var(--sapin)}
+#rame .ra-indices h3:first-child{margin-top:0}
+#rame .ra-indices ol{margin:.2rem 0 .4rem;padding-left:1.4rem}
+#rame .ra-indices li,#rame .ra-indices p{margin:.2rem 0;line-height:1.45}

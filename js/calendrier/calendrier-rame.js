@@ -14,13 +14,61 @@
   }
   function majSon(){btnSon.textContent="Son : "+(son?"oui":"non");btnSon.setAttribute("aria-pressed",son);}
   btnSon.addEventListener("click",function(){son=!son;majSon();audio();try{localStorage.setItem("enquete-21-son",son?"1":"0");}catch(e){}});
-  function dire(l,cb){if(apres)return;file=l.slice();apres=cb||null;suivant();}
-  function suivant(){
-    var t=file.shift();if(t===undefined)return;
-    qui.textContent="Bzzz";txt.textContent=vh.textContent=t;audio();
-    suite.hidden=!(file.length||apres);zone.hidden=!suite.hidden;
+  /* ----- dialogues animés, comme à la case 21 : texte lettre par lettre, bip de voix, secousse, carillon de métro ----- */
+  var reduit=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches),
+      VOIX={"Bzzz":560},dia=q(".en-dialogue"),bzzz=q(".en-bzzz"),tape=false,tim=null,plein="",pos=0,quiCourant="";
+  function bip(a){
+    if(!son||!VOIX[a])return;
+    try{
+      ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();
+      var o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
+      o.type="square";o.frequency.value=VOIX[a]*(0.94+Math.random()*0.12);
+      g.gain.setValueAtTime(.035,t);g.gain.exponentialRampToValueAtTime(.0001,t+.07);
+      o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.08);
+    }catch(e){}
   }
-  suite.addEventListener("click",function(){if(file.length)return suivant();var f=apres;apres=null;suite.hidden=true;zone.hidden=false;if(f)f();});
+  function carillon(){
+    if(!son)return;
+    try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();
+      [659,523].forEach(function(fr,k){var o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+k*.45;o.frequency.value=fr;g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+.6);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.65);});}catch(e){}
+  }
+  function relancer(e,c){e.classList.remove(c);void e.offsetWidth;e.classList.add(c);}
+  function effet(fx){
+    if(!fx)return;
+    if(fx.indexOf("ding")>=0)carillon();
+    if(fx.indexOf("secoue")>=0&&!reduit)relancer(scene,"secoue");
+  }
+  function parler(on){bzzz.classList.toggle("parle",on&&quiCourant==="Bzzz");}
+  function fini(){clearTimeout(tim);tape=false;txt.textContent=plein;parler(false);}
+  function ecrire(a,t,fx){
+    audio();clearTimeout(tim);quiCourant=a;plein=t;pos=0;tape=true;
+    qui.textContent=a;dia.setAttribute("data-qui",a);vh.textContent=t;effet(fx);
+    if(reduit){fini();return;}
+    txt.textContent="";parler(true);
+    (function pas(){
+      if(pos>=plein.length){fini();return;}
+      var c=plein.charAt(pos++);
+      txt.textContent=plein.slice(0,pos);
+      if(c!==" "&&pos%2===0)bip(a);
+      tim=setTimeout(pas,/[.!?…]/.test(c)?200:/[,;:]/.test(c)?100:28);
+    })();
+  }
+  /* une réplique : ["Bzzz","texte","effets"] (effets : "ding", "secoue") ; une simple chaîne est dite par Bzzz */
+  function dire(l,cb){
+    if(!suite.hidden)return;                 /* un dialogue avec bouton « Suite » est déjà en cours */
+    file=l.map(function(x){return typeof x==="string"?["Bzzz",x]:x;});apres=cb||null;suivant();
+  }
+  function suivant(){
+    if(tape){fini();return;}                 /* un clic pendant l’écriture affiche tout le texte */
+    var l=file.shift();
+    if(!l){var f=apres;apres=null;suite.hidden=true;zone.hidden=false;if(f)f();return;}
+    var dernier=!file.length&&!apres;        /* dernière réplique sans suite : le jeu reste jouable */
+    suite.hidden=dernier;suite.textContent=file.length?"Suite":"OK";zone.hidden=!dernier;
+    ecrire(l[0],l[1],l[2]);
+    if(!dernier){try{suite.focus({preventScroll:true});}catch(e){}}
+  }
+  suite.addEventListener("click",suivant);
+  dia.addEventListener("click",function(e){if(!suite.hidden&&!e.target.closest("button"))suivant();});
 
   var E=[
    {t:"La rame ne bouge pas ! Le corbeau a verrouillé la cabine et laissé une suite de nombres. Inès, trouve le suivant : 2, 3, 5, 9, 17, ?",
@@ -38,15 +86,51 @@
     h:["Un dé a six faces, et il n’a que cinq dés. Une valeur manque.","Les six faces additionnées font 21.","Ce n’est pas une grande suite."],
     ok:"La porte s’ouvre ! Bienvenue à Legami City, Inès.",jeu:des}];
 
-  function gagner(){dire([E[S.e].ok],function(){S.e++;S.h=0;sauver();charger();});}
-  function charger(){
+  /* Dialogues d’introduction (jouées une seule fois, avant l’énoncé) et de transition (après la réussite d’une énigme). */
+  var TITRES=["La suite de nombres","Le labyrinthe de flèches","Les sabliers","Les dés du Yams"];
+  var INTRO=[
+   [["Narrateur","Station Villiers. Bzzz et Inès montent dans la rame, les portes se referment… et plus rien. Le métro ne démarre pas."],
+    ["Bzzz","Bzzz ? Pourquoi on ne bouge pas ? Inès, la cabine du conducteur est verrouillée de l’intérieur !"],
+    ["Bzzz","Et il y a une plume noire collée sur la serrure. Le corbeau est passé avant nous, et il nous a laissé un message.","secoue"]],
+   [["Bzzz","Il paraît qu’une seule route mène au drapeau vert, la sortie du tunnel. À toi de la trouver, Inès : je te guide… du bout des ailes !"]],
+   [["Bzzz","On est arrêtées juste avant la gare ! Un aiguillage bloque la voie, et le corbeau a bricolé le levier."],
+    ["Bzzz","Dans la cabine, je ne trouve que deux vieux sabliers. Un peu de patience, Inès… et beaucoup de calcul."]],
+   [["Bzzz","Il adore jouer, ce corbeau. Il a griffonné sa dernière partie de Yams sur un ticket, et ses dés sont la clé de la serrure."],
+    ["Bzzz","Allez Inès, on lui rafle la partie !"]]];
+  var TRANS=[
+   [["Narrateur","Clic. La serrure cède, et la rame file dans le tunnel. Le panneau lumineux s’allume : « Arrivée dans 10 min ».","ding secoue"],
+    ["Bzzz","Dix minutes ! On va enfin pouvoir souffler…"],
+    ["Bzzz","Oh non, regarde le plan du métro : le corbeau l’a barbouillé de flèches noires !"]],
+   [["Narrateur","La rame jaillit du tunnel. Par les fenêtres, des fleurs, des toits et un kiosque à musique : Legami City est tout près.","ding"],
+    ["Narrateur","Soudain, un grincement terrible. Les freins hurlent et la rame s’immobilise.","secoue"],
+    ["Bzzz","Bzzz ! Qu’est-ce qui se passe encore ?"]],
+   [["Narrateur","Le levier bascule. La rame glisse le long du quai de Legami City, les portes s’ouvrent… et se bloquent aussitôt.","ding"],
+    ["Bzzz","Un digicode ! Ce corbeau n’a vraiment pas fini de nous embêter.","secoue"]],
+   [["Narrateur","Un bip, un déclic : la porte coulisse.","ding secoue"],
+    ["Bzzz","Inès… regarde ! Un jardin fleuri à perte de vue. Ici, on dirait que tout recommence."],
+    ["Bzzz","Le corbeau est quelque part dans cette ville. Mais cette fois, c’est nous qui avons une longueur d’avance."]]];
+
+  function image(){decor.src="img/rame/"+(Math.min(S.e,3)+1)+".jpg";}
+  /* réussite : phrase de victoire, puis on passe à l’énigme suivante (le décor change au début de la transition) */
+  function gagner(){
+    var k=S.e;
+    dire([E[k].ok],function(){
+      S.e=k+1;S.h=0;sauver();clearInterval(cours);zone.innerHTML="";image();majIndices();
+      dire(TRANS[k],function(){charger(true);});
+    });
+  }
+  function charger(garde){
     clearInterval(cours);zone.innerHTML="";
     var f=q(".en-final");if(f)f.remove();
-    decor.src="img/rame/"+(Math.min(S.e,3)+1)+".jpg";
+    image();majIndices();
     if(S.e>=4){
       el("div","en-final on",scene,'<p class="en-f1">Les portes s’ouvrent sur un grand jardin fleuri… Bzzz et Inès arrivent à Legami City.</p><p class="en-f2">La suite de l’enquête à Legami City arrive ce soir.</p><a class="sd-btn" href="#a-venir">Retour au calendrier</a>');
-      qui.textContent="Bzzz";txt.textContent="Bienvenue à Legami City, Inès.";suite.hidden=true;bouton("Rejouer",function(){S={e:0,h:0};sauver();charger();});return;}
-    E[S.e].jeu();dire([E[S.e].t]);
+      suite.hidden=true;zone.hidden=false;
+      if(!garde){clearTimeout(tim);tape=false;qui.textContent="Bzzz";dia.setAttribute("data-qui","Bzzz");txt.textContent=vh.textContent="Bienvenue à Legami City, Inès.";}
+      bouton("Rejouer",function(){S={e:0,h:0,H:[0,0,0,0],i:0};sauver();charger();});return;}
+    E[S.e].jeu();
+    var l=[];if((S.i||0)<=S.e){l=INTRO[S.e];S.i=S.e+1;sauver();}
+    dire(l.concat([["Bzzz",E[S.e].t]]));
   }
 
   function suiteN(){
@@ -110,8 +194,32 @@
     el("div","ra-ligne");bouton("Ouvrir la porte",function(){if(v.join("")==="13456")gagner();else dire(["Bip ! Vérifie tes dés et leur ordre."]);});
   }
 
-  q(".en-indice").addEventListener("click",function(){if(S.e>=4)return;var h=E[S.e].h,n=Math.min(S.h||0,2);S.h=n+1;sauver();dire(["Indice "+(n+1)+" : "+h[n]]);});
-  var car=el("button","sd-btn en-carnet",q(".en-barre"),"Carnet");car.type="button";
+  /* Indices : on les garde par énigme (S.H) pour pouvoir les revoir à tout moment, même ceux des énigmes déjà résolues. */
+  if(!Array.isArray(S.H)){S.H=[0,0,0,0];if(S.e<4)S.H[S.e]=S.h||0;}
+  if(typeof S.i!=="number")S.i=S.e>0?S.e:0;
+  var barre=q(".en-barre"),panneau=el("div","ra-indices",null,""),btnRev=el("button","sd-btn en-revoir",barre,"Revoir les indices");
+  sec.insertBefore(panneau,barre.nextSibling);panneau.hidden=true;panneau.id="ra-indices";
+  btnRev.type="button";btnRev.setAttribute("aria-expanded","false");btnRev.setAttribute("aria-controls","ra-indices");
+  function majIndices(){
+    var h="",k,i,n,max=Math.min(S.e,3);
+    for(k=0;k<=max;k++){
+      n=S.H[k]||0;
+      h+="<h3>Énigme "+(k+1)+" : "+TITRES[k]+(k<S.e?" (résolue)":"")+"</h3>";
+      if(!n)h+="<p>Aucun indice demandé pour cette énigme.</p>";
+      else{h+="<ol>";for(i=0;i<n;i++)h+="<li>"+E[k].h[i]+"</li>";h+="</ol>";}
+    }
+    panneau.innerHTML=h;
+  }
+  btnRev.addEventListener("click",function(){
+    var ouvre=panneau.hidden;panneau.hidden=!ouvre;btnRev.setAttribute("aria-expanded",ouvre);btnRev.textContent=ouvre?"Masquer les indices":"Revoir les indices";
+    if(ouvre)majIndices();
+  });
+  q(".en-indice").addEventListener("click",function(){
+    if(S.e>=4)return;
+    var h=E[S.e].h,n=Math.min(S.H[S.e]||0,2);S.H[S.e]=Math.max(S.H[S.e]||0,n+1);sauver();majIndices();
+    dire(["Indice "+(n+1)+" : "+h[n]]);
+  });
+  var car=el("button","sd-btn en-carnet",barre,"Carnet");car.type="button";
   car.addEventListener("click",function(){if(S.e<4)dire(["Carnet. Énigmes résolues : "+S.e+" sur 4. En cours : "+E[S.e].t]);});
   function verifier(){
     if(location.hash!=="#rame"){audio();return;}
