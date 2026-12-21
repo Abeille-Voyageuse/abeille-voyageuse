@@ -5,9 +5,26 @@
   var CLE="parc-scene-4",S={e:0,p:[]},son=true,ac=null,file=[],apres=null,saisie=[],ecoute=false,h=0;
   try{S=JSON.parse(localStorage.getItem(CLE))||S;}catch(e){}
   function sauver(){try{localStorage.setItem(CLE,JSON.stringify(S));}catch(e){}}
-  function montre(){var l=file.shift();qui.textContent=l[0];txt.textContent=l[1];sec.querySelector(".en-dialogue").setAttribute("data-qui",l[0]);suite.hidden=!file.length&&!apres;}
+  var bzzz=q(".en-bzzz"),tim=null,plein="",VOIX={"Bzzz":560,"Augustin":200,"Côme":330,"La maman":260,"Narrateur":0,"Indice":0};
+  /* petit son synthétique : fréquence, durée, volume, forme d’onde, départ différé */
+  function son1(f,d,v,type,dans){
+    if(!son||location.hash!=="#parc")return;
+    try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+      var o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+(dans||0);o.type=type;o.frequency.value=f;
+      g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d);}catch(e){}
+  }
+  function carillon(){son1(659,.5,.1,"sine");son1(880,.7,.1,"sine",.18);}
+  function finTexte(){clearInterval(tim);tim=null;txt.textContent=plein;bzzz.classList.remove("parle");}
+  function ecrire(q0){
+    clearInterval(tim);var i=0;txt.textContent="";bzzz.classList.toggle("parle",q0==="Bzzz");
+    if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return finTexte();
+    tim=setInterval(function(){txt.textContent=plein.slice(0,++i);if(VOIX[q0]&&i%3===1)son1(VOIX[q0]*(.94+Math.random()*.12),.07,.035,"square");if(i>=plein.length)finTexte();},28);
+  }
+  function montre(){var l=file.shift();qui.textContent=l[0];plein=l[1];ecrire(l[0]);sec.querySelector(".en-dialogue").setAttribute("data-qui",l[0]);suite.hidden=!file.length&&!apres;}
+  /* gazouillis d’oiseaux dans le parc */
+  setInterval(function(){if(!ac||ecoute||S.e===1)return;var b=2200+Math.random()*900;son1(b,.12,.015,"sine");son1(b*1.25,.1,.015,"sine",.14);},6000);
   function dire(l,f){file=l.slice();apres=f||null;montre();}
-  suite.addEventListener("click",function(){if(file.length)montre();else{var f=apres;apres=null;suite.hidden=true;if(f)f();}});
+  suite.addEventListener("click",function(){if(tim)return finTexte();if(file.length)montre();else{var f=apres;apres=null;suite.hidden=true;if(f)f();}});
   function bouton(t,f){var b=document.createElement("button");b.type="button";b.className="sd-btn";b.textContent=t;b.addEventListener("click",f);zone.appendChild(b);return b;}
 
   /* zones cliquables, en % du décor : gauche, haut, largeur, hauteur */
@@ -27,14 +44,14 @@
   /* la mélodie : Sol, Si bémol, Ré, Sol aigu, Sol aigu, Fa, Ré */
   var NOTES={coquelicot:392,lavande:466.16,hortensia:587.33,marguerite:783.99,bleue:698.46},
       AIR=["coquelicot","lavande","hortensia","marguerite","marguerite","bleue","hortensia"];
-  function note(id){
-    var b=HS[id];b.classList.add("joue");setTimeout(function(){b.classList.remove("joue");},350);
+  function note(id,muet){
+    if(!muet){var b=HS[id];b.classList.add("joue");setTimeout(function(){b.classList.remove("joue");},350);}
     if(!son)return;
     try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
       var o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type="triangle";o.frequency.value=NOTES[id];
       g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.6);}catch(e){}
   }
-  function jouer(){ecoute=true;saisie=[];AIR.forEach(function(id,i){setTimeout(function(){note(id);if(i===AIR.length-1)ecoute=false;},i*550);});}
+  function jouer(){if(ecoute)return;if(!son)return dire([["Augustin","Active le son pour entendre l’air."]]);ecoute=true;saisie=[];AIR.forEach(function(id,i){setTimeout(function(){note(id,true);if(i===AIR.length-1)ecoute=false;},i*550);});}
 
   var PLUMES={chene:"Au pied du chêne, une plume noire. Une grosse branche a été sciée, il y a longtemps.",pont:"Coincée sous le pont : une deuxième plume noire !",framboisier:"Des framboises picorées en V, et une troisième plume."};
   var PAGES=[
@@ -42,7 +59,7 @@
     "J’ai scié la grosse branche. J’étais pressé, je n’ai pas regardé ce qu’elle portait.",
     "Ce soir, sous le chêne : un nid tombé, une maman corbeau à l’aile blessée et son petit.",
     "Je suis revenu avec du miel pour demander pardon. Ils étaient déjà partis."];
-  var INDICES=["Cherche les plumes près de l’arbre, de l’eau et des fruits rouges.","Clique sur « Écouter », puis touche les fleurs qui s’allument, dans le même ordre.","D’abord le projet, puis le geste, puis ce qu’il découvre, enfin les excuses.","Regarde le kiosque, en haut de la colline."];
+  var INDICES=["Cherche les plumes près de l’arbre, de l’eau et des fruits rouges.","Touche chaque fleur pour découvrir sa note, puis écoute l’air et rejoue-le à l’oreille.","D’abord le projet, puis le geste, puis ce qu’il découvre, enfin les excuses.","Regarde le kiosque, en haut de la colline."];
 
   function preparer(){
     zone.innerHTML="";saisie=[];
@@ -52,7 +69,7 @@
     else if(S.e===3)dire([["Bzzz","Alors c’est ça… Papa a fait tomber leur nid. Il faut trouver Côme."],["Augustin","Chaque soir, il monte au kiosque avec ses fruits."]]);
     else fin();
   }
-  function passer(){S.e++;sauver();preparer();}
+  function passer(){carillon();S.e++;sauver();preparer();}
   function carnet(){
     var n=0;dire([["Bzzz","Les pages sont mélangées. Touchons-les dans l’ordre de l’histoire."]]);
     [2,0,3,1].forEach(function(k){var b=bouton(PAGES[k],function(){
@@ -69,7 +86,7 @@
   function clic(id){
     if(S.e===0){
       if(!PLUMES[id])return dire([["Bzzz",id==="papi"?"Ce monsieur nous observe… Cherchons d’abord des indices.":"Rien de noir ni de plumeux ici."]]);
-      if(S.p.indexOf(id)<0){S.p.push(id);sauver();HS[id].classList.add("trouve");}
+      if(S.p.indexOf(id)<0){S.p.push(id);carillon();sauver();HS[id].classList.add("trouve");}
       if(S.p.length<3)dire([["Bzzz",PLUMES[id]+" ("+S.p.length+"/3)"]]);
       else dire([["Bzzz",PLUMES[id]]],function(){Object.keys(HS).forEach(function(k){HS[k].classList.remove("trouve");});passer();});
     }else if(S.e===1&&NOTES[id]){
@@ -84,4 +101,5 @@
   btnSon.addEventListener("click",function(){son=!son;majSon();});
   S.p.forEach(function(k){if(S.e===0&&HS[k])HS[k].classList.add("trouve");});
   preparer();
+  window.addEventListener("hashchange",function(){if(location.hash==="#parc")preparer();});
 })();
