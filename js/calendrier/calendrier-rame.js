@@ -124,7 +124,7 @@
     var f=q(".en-final");if(f)f.remove();
     image();majIndices();
     if(S.e>=4){
-      el("div","en-final on",scene,'<p class="en-f1">Les portes s’ouvrent sur un grand jardin fleuri… Bzzz et Inès arrivent à Legami City.</p><p class="en-f2">La suite de l’enquête à Legami City arrive ce soir.</p><a class="sd-btn" href="#a-venir">Retour au calendrier</a>');
+      el("div","en-final on",scene,'<p class="en-f1">Les portes s’ouvrent sur un grand jardin fleuri… Bzzz et Inès arrivent à Legami City.</p><p class="en-f2">La suite de l’enquête à Legami City arrive ce soir.</p><a class="sd-btn" href="#parc">Entrer dans le jardin</a>');
       suite.hidden=true;zone.hidden=false;
       if(!garde){clearTimeout(tim);tape=false;qui.textContent="Bzzz";dia.setAttribute("data-qui","Bzzz");txt.textContent=vh.textContent="Bienvenue à Legami City, Inès.";}
       bouton("Rejouer",function(){S={e:0,h:0,H:[0,0,0,0],i:0};sauver();charger();});return;}

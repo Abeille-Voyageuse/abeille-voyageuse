@@ -1,5 +1,5 @@
 (function(){
-  var ids=["accueil","theatre","acte-1","acte-2", "acte-3", "acte-4", "acte-5", "acte-6", "acte-7", "acte-8", "acte-9", "acte-10", "jeux", "snake", "sudoku", "juste-miel", "miel-fleche", "memory", "bzzz-en-vol", "abeille-2048", "pots-de-miel", "petales", "sapin", "tableau", "livre-audio", "livre-audio-11", "livre-audio-14", "livre-audio-19", "marche", "yahtzee", "mode-emploi", "gratter", "piste", "patinage", "souvenirs", "histoire", "diaporama", "musiques", "rami", "affiche", "enquete", "rame", "archives", "a-venir"];
+  var ids=["accueil","parc","theatre","acte-1","acte-2", "acte-3", "acte-4", "acte-5", "acte-6", "acte-7", "acte-8", "acte-9", "acte-10", "jeux", "snake", "sudoku", "juste-miel", "miel-fleche", "memory", "bzzz-en-vol", "abeille-2048", "pots-de-miel", "petales", "sapin", "tableau", "livre-audio", "livre-audio-11", "livre-audio-14", "livre-audio-19", "marche", "yahtzee", "mode-emploi", "gratter", "piste", "patinage", "souvenirs", "histoire", "diaporama", "musiques", "rami", "affiche", "enquete", "rame", "archives", "a-venir"];
   var premier=true;
   var mBtn=document.getElementById("menu-btn"),mListe=document.getElementById("menu-liste"),mLabel=document.getElementById("menu-label");
   function mFermer(){if(!mBtn)return;mListe.hidden=true;mBtn.setAttribute("aria-expanded","false");}
