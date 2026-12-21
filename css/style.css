@@ -1379,3 +1379,6 @@ nav a .pastille,.menu-liste a .pastille{margin-left:.5rem}
 #parc .pc-voile{position:absolute;inset:0;z-index:20;background:#fffaf0;opacity:0;pointer-events:none;transition:opacity 1.2s ease}
 #parc .monte .pc-voile{opacity:1;transition:opacity .7s ease .9s}
 #parc .arrive .en-decor{transition:none}
+#parc .en-final,#parc .en-final p{color:var(--miel)}
+#parc .en-final .sd-btn{background:var(--miel);border-color:var(--miel);color:#142b05}
+#parc.ferme .en-hs,#parc.ferme .en-bzzz,#parc.ferme .pc-zone,#parc.ferme .en-dialogue,#parc.ferme .en-barre{display:none}

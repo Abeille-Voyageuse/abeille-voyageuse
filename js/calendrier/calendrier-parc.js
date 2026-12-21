@@ -56,8 +56,15 @@
   var PLUMES={chene:"Au pied du chêne, une plume noire. Une grosse branche a été sciée, il y a longtemps.",pont:"Coincée sous le pont : une deuxième plume noire !",framboisier:"Des framboises picorées en V, et une troisième plume."};
   var INDICES=["Cherche les plumes près de l’arbre, de l’eau et des fruits rouges.","Touche chaque fleur pour découvrir sa note, puis écoute l’air et rejoue-le à l’oreille.","","Regarde la rotonde, en haut de la colline."];
 
+  var OUVRE=new Date(2026,11,22,0,0,0).getTime(),attente=null;
   function preparer(){
-    zone.innerHTML="";saisie=[];if(S.e===2)S.e=3;lieu(S.e>=4);
+    var n=q(".en-final");if(n)n.remove();
+    /* la scène reste fermée jusqu’au 22 décembre 2026 à 00 h 00 (heure de l’appareil) */
+    var ferme=Date.now()<OUVRE;sec.classList.toggle("ferme",ferme);
+    if(ferme){zone.innerHTML="";lieu(false);
+      var m=document.createElement("div");m.className="en-final on";m.setAttribute("role","status");
+      m.innerHTML='<p class="en-f2">Rendez-vous le 22 décembre à minuit.</p><a class="sd-btn" href="#a-venir">Retour au calendrier</a>';
+      scene.appendChild(m);clearTimeout(attente);attente=setTimeout(preparer,OUVRE-Date.now());return;}zone.innerHTML="";saisie=[];if(S.e===2)S.e=3;lieu(S.e>=4);
     if(S.e===0)dire([["Narrateur","Le jardin de Legami City. Le corbeau n’est pas loin."],["Bzzz","Inès, fouillons le parc. S’il est passé par ici, il a laissé des plumes."]]);
     else if(S.e===1){bouton("Écouter la mélodie",jouer);dire([["Augustin","Trois plumes ! Tu cherches le petit Côme."],["Augustin","Rejoue son air préféré avec les fleurs, et je te dirai où le trouver."]]);}
     else if(S.e===3)dire([["Augustin","Chaque soir, il monte à la rotonde avec ses fruits."],["Bzzz","Allons-y, Inès !"]]);
@@ -87,8 +94,11 @@
       ["Côme","Oui. Et ce n’est qu’un début. Les abeilles vont payer."],
       ["Bzzz","Tu es Côme, n’est-ce pas ? Pourquoi en veux-tu aux abeilles ?"],
       ["Côme","Demande donc à ton père. Et reviens demain, si tu oses."]],function(){
-        bouton("La suite demain : retour au calendrier",function(){location.hash="a-venir";});
-        bouton("Rejouer la scène",function(){S={e:0,p:[]};sauver();preparer();});
+        var n=document.createElement("div");n.className="en-final";n.setAttribute("role","status");
+        n.innerHTML='<p class="en-f1">Sous la rotonde, Côme n’a pas encore tout dit…</p><p class="en-f2">La suite de l’enquête arrive demain.</p><a class="sd-btn" href="#a-venir">Retour au calendrier</a>';
+        var r=document.createElement("button");r.type="button";r.className="sd-btn";r.textContent="Rejouer la scène";
+        r.addEventListener("click",function(){S={e:0,p:[]};sauver();preparer();});n.appendChild(r);
+        scene.appendChild(n);setTimeout(function(){n.classList.add("on");},50);
       });
   }
   function clic(id){
