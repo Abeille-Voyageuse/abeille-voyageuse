@@ -54,29 +54,16 @@
   function jouer(){if(ecoute)return;if(!son)return dire([["Augustin","Active le son pour entendre l’air."]]);ecoute=true;saisie=[];AIR.forEach(function(id,i){setTimeout(function(){note(id,true);if(i===AIR.length-1)ecoute=false;},i*550);});}
 
   var PLUMES={chene:"Au pied du chêne, une plume noire. Une grosse branche a été sciée, il y a longtemps.",pont:"Coincée sous le pont : une deuxième plume noire !",framboisier:"Des framboises picorées en V, et une troisième plume."};
-  var PAGES=[
-    "La ruche est devenue trop petite. Demain, je l’agrandis du côté du vieux chêne.",
-    "J’ai scié la grosse branche. J’étais pressé, je n’ai pas regardé ce qu’elle portait.",
-    "Ce soir, sous le chêne : un nid tombé, une maman corbeau à l’aile blessée et son petit.",
-    "Je suis revenu avec du miel pour demander pardon. Ils étaient déjà partis."];
-  var INDICES=["Cherche les plumes près de l’arbre, de l’eau et des fruits rouges.","Touche chaque fleur pour découvrir sa note, puis écoute l’air et rejoue-le à l’oreille.","D’abord le projet, puis le geste, puis ce qu’il découvre, enfin les excuses.","Regarde le kiosque, en haut de la colline."];
+  var INDICES=["Cherche les plumes près de l’arbre, de l’eau et des fruits rouges.","Touche chaque fleur pour découvrir sa note, puis écoute l’air et rejoue-le à l’oreille.","","Regarde la rotonde, en haut de la colline."];
 
   function preparer(){
-    zone.innerHTML="";saisie=[];lieu(S.e>=4);
+    zone.innerHTML="";saisie=[];if(S.e===2)S.e=3;lieu(S.e>=4);
     if(S.e===0)dire([["Narrateur","Le jardin de Legami City. Le corbeau n’est pas loin."],["Bzzz","Inès, fouillons le parc. S’il est passé par ici, il a laissé des plumes."]]);
-    else if(S.e===1){bouton("Écouter la mélodie",jouer);dire([["Augustin","Trois plumes ! Tu cherches le petit Côme. Ton père m’a confié son carnet."],["Augustin","Je te le donne si tu rejoues son air préféré avec les fleurs."]]);}
-    else if(S.e===2)carnet();
-    else if(S.e===3)dire([["Bzzz","Alors c’est ça… Papa a fait tomber leur nid. Il faut trouver Côme."],["Augustin","Chaque soir, il monte au kiosque avec ses fruits."]]);
+    else if(S.e===1){bouton("Écouter la mélodie",jouer);dire([["Augustin","Trois plumes ! Tu cherches le petit Côme."],["Augustin","Rejoue son air préféré avec les fleurs, et je te dirai où le trouver."]]);}
+    else if(S.e===3)dire([["Augustin","Chaque soir, il monte à la rotonde avec ses fruits."],["Bzzz","Allons-y, Inès !"]]);
     else fin();
   }
   function passer(){carillon();S.e++;sauver();preparer();}
-  function carnet(){
-    var n=0;dire([["Bzzz","Les pages sont mélangées. Touchons-les dans l’ordre de l’histoire."]]);
-    [2,0,3,1].forEach(function(k){var b=bouton(PAGES[k],function(){
-      if(k!==n){n=0;Array.prototype.forEach.call(zone.children,function(c){c.disabled=false;});dire([["Bzzz","Hmm, ça ne se suit pas. Reprenons au début."]]);return;}
-      b.disabled=true;b.textContent=(++n)+". "+PAGES[k];if(n===4){zone.innerHTML="";passer();}
-    });});
-  }
   /* la rotonde : introduction à la case du lendemain */
   var decor=q(".en-decor"),come=q(".pc-come"),voile=q(".pc-voile"),enRoute=false;
   function lieu(rotonde){
@@ -98,8 +85,8 @@
       ["Côme","Vous avez mis le temps. Je savais qu’une abeille finirait par venir."],
       ["Bzzz","C’est toi qui as pris les fruits de Trévor !"],
       ["Côme","Oui. Et ce n’est qu’un début. Les abeilles vont payer."],
-      ["Bzzz","Tu es Côme, n’est-ce pas ? J’ai lu le carnet de mon père."],
-      ["Côme","Un carnet ? Il ne dit pas tout. Reviens demain, si tu oses."]],function(){
+      ["Bzzz","Tu es Côme, n’est-ce pas ? Pourquoi en veux-tu aux abeilles ?"],
+      ["Côme","Demande donc à ton père. Et reviens demain, si tu oses."]],function(){
         bouton("La suite demain : retour au calendrier",function(){location.hash="a-venir";});
         bouton("Rejouer la scène",function(){S={e:0,p:[]};sauver();preparer();});
       });
@@ -114,7 +101,7 @@
     }else if(S.e===1&&NOTES[id]){
       if(ecoute)return;note(id);saisie.push(id);
       if(AIR[saisie.length-1]!==id){saisie=[];dire([["Augustin","Presque ! Écoute encore et recommence."]]);}
-      else if(saisie.length===AIR.length){zone.innerHTML="";saisie=[];dire([["Augustin","C’est bien son air. Voici le carnet."]],passer);}
+      else if(saisie.length===AIR.length){zone.innerHTML="";saisie=[];dire([["Augustin","C’est bien son air !"]],passer);}
     }else if(S.e===3&&id==="kiosque")monter();
     else if(S.e===1&&id==="papi")dire([["Augustin","Écoute l’air, puis touche les fleurs."]]);
   }
