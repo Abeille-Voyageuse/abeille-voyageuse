@@ -61,6 +61,7 @@
     {id:"avent-19",cat:"avent",ic:"🥂",nom:"Miel-lésime",desc:"Ouvre la case 19 du calendrier de l’Avent.",sd:"Se remplit en ouvrant la case 19.",sec:true},
     {id:"avent-20",cat:"avent",ic:"🎀",nom:"Ruban de cire",desc:"Ouvre la case 20 du calendrier de l’Avent.",sd:"Se remplit en ouvrant la case 20.",sec:true},
     {id:"avent-21",cat:"avent",ic:"⏳",nom:"Compte à rebzzz",desc:"Ouvre la case 21 du calendrier de l’Avent.",sd:"Se remplit en ouvrant la case 21.",sec:true},
+{id:"avent-22",cat:"avent",ic:"🚇",nom:"Terminus Legami Bzzz",desc:"Ouvre la case 22 du calendrier de l’Avent.",sd:"Se remplit en ouvrant la case 22.",sec:true},
     {id:"avent-22",cat:"avent",ic:"🪵",nom:"Bûche de cire",desc:"Ouvre la case 22 du calendrier de l’Avent.",sd:"Se remplit en ouvrant la case 22.",sec:true},
     {id:"avent-23",cat:"avent",ic:"🌙",nom:"Veillée de ruche",desc:"Ouvre la case 23 du calendrier de l’Avent.",sd:"Se remplit en ouvrant la case 23.",sec:true},
     {id:"avent-24",cat:"avent",ic:"💛",nom:"Le miel à deux",desc:"Ouvre la dernière case du calendrier de l’Avent.",sd:"Se remplit en ouvrant la case 24.",sec:true}

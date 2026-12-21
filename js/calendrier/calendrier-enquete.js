@@ -332,7 +332,7 @@
     occupe=true;scene.classList.add("bloque");
     var f=sec.querySelector(".en-final");
     if(!f){f=document.createElement("div");f.className="en-final";f.setAttribute("role","status");
-      f.innerHTML='<p class="en-f1">Les portes se ferment… Bzzz et Inès montent dans le métro, direction Legami City.</p><p class="en-f2">La suite de l’enquête sera disponible dans la case 22 du calendrier.</p><a class="sd-btn" href="#a-venir">Retour au calendrier</a>';scene.appendChild(f);}
+      f.innerHTML='<p class="en-f1">Les portes se ferment… Bzzz et Inès montent dans le métro, direction Legami City.</p><p class="en-f2">La suite de l’enquête t’attend dans la case 22.</p><a class="sd-btn" href="#a-venir">Ouvrir la case 22</a>';scene.appendChild(f);}
     S.parti=true;sauver();
     requestAnimationFrame(function(){requestAnimationFrame(function(){f.classList.add("on");});});
   }
