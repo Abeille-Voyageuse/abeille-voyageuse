@@ -159,22 +159,40 @@
     el("div","ra-ligne");bouton("Annuler",function(){if(p.length>1){p.pop();peint();}});bouton("Recommencer",function(){p=[0];peint();});peint();
   }
 
+  function dessinSablier(n){
+    var V="M18 16H62C62 38 45 50 43 62C45 74 62 86 62 108H18C18 86 35 74 37 62C35 50 18 38 18 16Z",c="ra-verre"+n;
+    return '<svg viewBox="0 0 80 124" aria-hidden="true"><defs><clipPath id="'+c+'"><path d="'+V+'"/></clipPath></defs>'+
+      '<path class="ra-fond" d="'+V+'"/>'+
+      '<g clip-path="url(#'+c+')"><path class="ra-haut ra-sable"/><path class="ra-filet" d="M40 60V108"/><path class="ra-bas ra-sable"/></g>'+
+      '<path class="ra-contour" d="'+V+'"/>'+
+      '<path class="ra-reflet" d="M24 22C25 36 30 43 34 49M24 102C25 92 29 85 33 81"/>'+
+      '<path class="ra-pied" d="M12 14V110M68 14V110"/>'+
+      '<g class="ra-bois"><rect x="6" y="4" width="68" height="12" rx="5"/><rect x="6" y="108" width="68" height="12" rx="5"/></g>'+
+      '<path class="ra-veine" d="M13 8H67M13 112H67"/></svg><span></span>';
+  }
+
   function sabliers(){
-    var cap=[40,70],r=[0,0],t=0,bs=[],vues=[],info;
-    cap.forEach(function(c,n){vues.push(el("div","ra-sab"));});
+    var cap=[40,70],r=[0,0],t=0,bs=[],vues=[],info,coule=false;
+    cap.forEach(function(c,n){vues.push(el("div","ra-sab",null,dessinSablier(n)));});
     info=el("p","ra-ligne");
     function peint(){
-      vues.forEach(function(v,n){var h=r[n]/cap[n]*30,b=30-h;
-        v.innerHTML='<svg viewBox="0 0 50 76"><path d="M5 4H45L27 38L45 72H5L23 38Z" fill="none" stroke="currentColor" stroke-width="3"/><rect x="'+(25-h/2)+'" y="'+(37-h)+'" width="'+h+'" height="'+h+'" fill="#f7c531"/><rect x="11" y="'+(70-b*.7)+'" width="28" height="'+b*.7+'" fill="#f7c531"/></svg>Sablier de '+cap[n]/10+'<br>reste '+(r[n]/10).toFixed(1)+' min';});
+      vues.forEach(function(v,n){
+        var k=r[n]/cap[n],y=60-38*k,z=108-36*(1-k);
+        v.querySelector(".ra-haut").setAttribute("d",k>0?"M0 "+y+"Q40 "+(y+7*Math.min(1,k*4))+" 80 "+y+"V62H0Z":"");
+        v.querySelector(".ra-bas").setAttribute("d",k<1?"M0 108V"+(z+5)+"Q18 "+(z+4)+" 40 "+(z-5)+"Q62 "+(z+4)+" 80 "+(z+5)+"V108Z":"");
+        v.classList.toggle("coule",coule&&r[n]>0);
+        v.querySelector("span").innerHTML="Sablier de "+cap[n]/10+"<br>reste "+(r[n]/10).toFixed(1)+" min";
+      });
       info.textContent="Depuis le signal : "+(t/10).toFixed(1)+" min";
     }
     function bloque(x){bs.forEach(function(b){b.disabled=x;});}
-    function zero(){t=0;r=[0,0];peint();}
-    [0,1].forEach(function(n){bs.push(bouton("Retourner le "+cap[n]/10,function(){r[n]=cap[n]-r[n];peint();}));});
+    function zero(){coule=false;t=0;r=[0,0];peint();}
+    [0,1].forEach(function(n){bs.push(bouton("Retourner le "+cap[n]/10,function(){r[n]=cap[n]-r[n];peint();
+      var s=vues[n].querySelector("svg");if(!reduit&&s.animate)s.animate([{transform:"rotate(-180deg)"},{transform:"none"}],{duration:500,easing:"ease-in-out"});}));});
     bs.push(bouton("Laisser couler jusqu’au prochain sablier vide",function(){
       var actifs=r.filter(function(x){return x>0;});if(!actifs.length)return dire(["Retourne d’abord un sablier !"]);
       var d=Math.min.apply(null,actifs),r0=r.slice(),t0=t,debut=Date.now();bloque(true);
-      cours=setInterval(function(){var x=Math.min(d,(Date.now()-debut)/1000);t=t0+x;r=r0.map(function(v){return Math.max(0,v-x);});
+      cours=setInterval(function(){var x=Math.min(d,(Date.now()-debut)/1000);t=t0+x;r=r0.map(function(v){return Math.max(0,v-x);});coule=x<d;
         if(x>=d){clearInterval(cours);bloque(false);t=t0+d;}
         peint();
         if(t>90){clearInterval(cours);bloque(false);zero();dire(["Trop tard ! On remet les sabliers à zéro."]);}
