@@ -70,7 +70,7 @@
   function preparer(){
     clearInterval(tim);file=[];apres=null;suite.hidden=true;zone.innerHTML="";
     Array.prototype.forEach.call(scene.querySelectorAll(".en-hs,.en-final"),function(n){n.remove();});
-    var maison=S.e>=2;sec.classList.toggle("maison",maison);bzzz.classList.remove("vu");come.classList.remove("vu");btnInd.hidden=S.e!==2;
+    var maison=S.e>=2;sec.classList.toggle("chez-come",maison);bzzz.classList.remove("vu");come.classList.remove("vu");btnInd.hidden=S.e!==2;
     decor.src=maison?"img/maison/maison-come.webp":"img/parc/rotonde.jpg";decor.alt=maison?"La maison de Côme : un bureau-bibliothèque avec une cheminée":"Une rotonde fleurie sous une coupole de verre";
     if(S.e===0)dire([["Narrateur","La rotonde, sous la coupole de verre. Des framboises sont rangées en petits tas, avec beaucoup de soin."],["Bzzz","Ce sont les framboises de Trévor. Reste près de moi, Inès."],["Côme","Vous êtes venues. Je pensais que le chocolat chaud vous retiendrait."],["Bzzz","C’était donc ta plume, sur la table !"],["Côme","Je surveille. J’ai appris à surveiller très tôt."],["Bzzz","Alors explique-moi. Qu’est-ce que mon père a fait ?"],["Côme","Pas si vite. Une histoire comme celle-là, ça se mérite."],["Côme","Je veille sur les princesses de Legami City. Elles sont treize. Si tu veux des réponses, prouve que tu peux les nommer."],["Bzzz","Treize ?! Inès, c’est à toi."]],function(){aller(1);});
     else if(S.e===1){parait(bzzz);parait(come);enigme();dire([["Côme","Treize prénoms. Je t’écoute."]]);}
