@@ -1382,3 +1382,14 @@ nav a .pastille,.menu-liste a .pastille{margin-left:.5rem}
 #parc .en-final,#parc .en-final p{color:var(--miel)}
 #parc .en-final .sd-btn{background:var(--miel);border-color:var(--miel);color:#142b05}
 #parc.ferme .en-hs,#parc.ferme .en-bzzz,#parc.ferme .pc-zone,#parc.ferme .en-dialogue,#parc.ferme .en-barre{display:none}
+
+/* ===== Page Jeux : grille façon applications ===== */
+.grille-applis{list-style:none;margin:2rem 0 0;padding:0;max-width:36rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(5.75rem,1fr));gap:1.5rem .75rem}
+.appli{position:relative;display:flex;flex-direction:column;align-items:center;gap:.4rem;text-align:center;text-decoration:none;color:var(--ink)}
+.appli img{display:block;width:100%;max-width:6rem;height:auto;transition:transform .12s}
+.appli:hover img{transform:translateY(-3px)}
+.appli:active img{transform:scale(.93)}
+.appli-nom{font-family:Poppins,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:.8rem;line-height:1.25}
+.appli .pastille{position:absolute;top:-.5rem;right:0;margin:0}
+.appli .pastille[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.appli img{transition:none}}
