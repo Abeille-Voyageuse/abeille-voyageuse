@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Libre+Baskerville:ital,wght@0,400;1,400&family=Caveat:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css?v=20261223b">
-<link rel="stylesheet" href="css/rami.css?v=20261219b">
+<link rel="stylesheet" href="css/rami.css?v=20261222">
 <link rel="stylesheet" href="css/enquete.css?v=20261220">
 
 </head>
@@ -1512,9 +1512,11 @@
       </ul>
     </details>
     <div id="rm-surprise-haut"></div>
+    <div class="sn-cols" id="rm-entree">
     <div class="yz-accueil" id="rm-accueil">
       <p class="sn-titre">Prête à t’asseoir à la table ?</p>
       <p class="sn-texte">Une manche dure une dizaine de minutes. Tu peux la quitter : elle sera là à ton retour.</p>
+      <div class="sn-pseudo"><label for="rm-pseudo">Pseudo</label><input type="text" id="rm-pseudo" maxlength="16" placeholder="Abeille" autocomplete="nickname" autocapitalize="words" spellcheck="false"></div>
       <fieldset class="rm-modes">
         <legend>Mode de jeu</legend>
         <label class="rm-option"><input type="radio" name="rm-mode" value="manche" checked> Une manche</label>
@@ -1525,6 +1527,13 @@
       <p class="rm-serie" id="rm-serie" hidden></p>
       <label class="rm-option"><input type="checkbox" id="rm-jokers" checked> Jouer avec les jokers</label>
       <button type="button" class="sn-btn" id="rm-commencer">Commencer la partie</button>
+    </div>
+    <div class="sn-tableau">
+      <h3 id="rm-tab-titre">Tableau des scores</h3>
+      <ol id="rm-liste" aria-labelledby="rm-tab-titre"></ol>
+      <p class="sn-vide" id="rm-vide" hidden>Aucun score pour l’instant. Termine une manche en mode « Sans limites » pour ouvrir le tableau.</p>
+      <p class="sn-note" id="rm-note">Chargement du classement…</p>
+    </div>
     </div>
     <div class="yz-fin" id="rm-fin" role="region" aria-label="Fin de la manche" hidden></div>
     <div class="rm-cols" id="rm-jeu" hidden>
@@ -1792,7 +1801,7 @@
 <script src="js/calendrier/calendrier-patinage.js" defer></script>
 <script src="js/calendrier/calendrier-souvenirs.js" defer></script>
 <script src="js/calendrier/calendrier-musiques.js?v=20261217" defer></script>
-<script src="js/calendrier/calendrier-rami.js?v=20261219d" defer></script>
+<script src="js/calendrier/calendrier-rami.js?v=20261222" defer></script>
 <script src="js/calendrier/calendrier-affiche.js?v=20261220c" defer></script>
 <script src="js/calendrier/calendrier-enquete.js?v=20261221" defer></script>
 <script src="js/calendrier/calendrier-rame.js?v=20261221e" defer></script>
