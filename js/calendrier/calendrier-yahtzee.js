@@ -318,6 +318,8 @@
   }
   function sonDefaite(){note(392,0,.3,"triangle",.15);note(330,.28,.3,"triangle",.15);note(262,.56,.5,"triangle",.15);}
 
+  window.YZ_SONS={roule:sonRoule,pose:sonPose,tenir:sonTenir,"case":sonCase,yahtzee:sonYahtzee,victoire:sonVictoire};
+
   /* ---------- Dés ---------- */
   var MOTIFS=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
   var boutons=[];
