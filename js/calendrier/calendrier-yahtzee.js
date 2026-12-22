@@ -185,6 +185,8 @@
   }
   function distanceCible(t){return t<CIBLE_MIN?CIBLE_MIN-t:t>CIBLE_MAX?t-CIBLE_MAX:0;}
 
+  window.YZ_REGLES={CATS:CATS,options:options,inscrire:inscrire,totaux:totaux,nouvelleFeuille:nouvelleFeuille};
+
   /* ============================================================
      INTERFACE
      ============================================================ */
@@ -695,7 +697,7 @@
     confirmer=setTimeout(function(){confirmer=0;btnNouveau.textContent="Recommencer";},3500);
   });
   document.addEventListener("keydown",function(e){
-    if(!actif()||zJeu.hidden||e.ctrlKey||e.metaKey||e.altKey)return;
+    if(!actif()||zJeu.hidden||sec.classList.contains("mode-duo")||e.ctrlKey||e.metaKey||e.altKey)return;
     var t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))return;
     if(e.key>="1"&&e.key<="5")basculerTenu(+e.key-1);
     else if(e.key==="r"||e.key==="R")lancerMoi();
