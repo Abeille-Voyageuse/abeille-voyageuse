@@ -1431,8 +1431,8 @@ nav a .pastille,.menu-liste a .pastille{margin-left:.5rem}
 #rotonde .ro-come{position:absolute;z-index:6;left:22%;bottom:12%;width:22%;height:auto;pointer-events:none;opacity:0;transform:translateX(-35%) scale(.7);transition:opacity .3s,transform .35s cubic-bezier(.2,1.4,.4,1)}
 #rotonde .ro-come.vu{opacity:1;transform:none}
 #rotonde .ro-come.parle{animation:en-parle .24s ease-in-out infinite alternate}
-#rotonde.maison .ro-come:not(.vu){display:none}
-#rotonde.maison .en-bzzz{left:56%;bottom:8%;width:12%}
+#rotonde.chez-come .ro-come:not(.vu){display:none}
+#rotonde.chez-come .en-bzzz{left:56%;bottom:8%;width:12%}
 #rotonde .ro-liste{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:.6rem;max-width:62rem;margin:1rem auto 0}
 #rotonde .ro-liste label{display:grid;grid-template-columns:1.6rem 1fr;gap:.2rem .5rem;align-items:center;padding:.6rem;border:2px solid var(--line);border-radius:.8rem}
 #rotonde .ro-liste b{font-size:1.4rem;color:var(--barbie)}
