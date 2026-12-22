@@ -214,6 +214,42 @@
   /* ---------- Partie ---------- */
   var G=null,SEL={},occupe=false,jeton=0,parole=null,dits={},vitesse=1,vols=[],drag=null,clicBloque=0,hintMeld=null,hintPile=null;
   function sauver(){ecrire(CLE_PARTIE,G);}
+  /* ---------- Tableau des scores partagé (Supabase) : total des points en mode sans limites ---------- */
+  var SB="https://tsdilkupupyrmihbaqgm.supabase.co/rest/v1/",
+      SB_CLE="sb_publishable_orPfv1AkysgjGulNNSTREQ_Q1LFCo-4",
+      CLE_PSEUDO="abeille-pseudo",inPseudo=$("rm-pseudo"),dernierEnvoi=Promise.resolve();
+  function nettoyer(v){return String(v||"").replace(/\s+/g," ").trim().slice(0,16);}
+  function pseudo(){return nettoyer(inPseudo.value)||"Abeille";}
+  function lirePseudo(){try{inPseudo.value=nettoyer(localStorage.getItem(CLE_PSEUDO));}catch(e){}}
+  inPseudo.addEventListener("input",function(){try{localStorage.setItem(CLE_PSEUDO,nettoyer(inPseudo.value));}catch(e){}});
+  function requete(suite,corps){
+    var h={apikey:SB_CLE};
+    if(corps){h["Content-Type"]="application/json";h.Prefer="return=minimal";}
+    return fetch(SB+suite,{method:corps?"POST":"GET",headers:h,body:corps}).then(function(r){
+      if(!r.ok)throw new Error("HTTP "+r.status);return corps?null:r.json();
+    });
+  }
+  function chargerClassement(){
+    var ol=$("rm-liste"),vide=$("rm-vide"),note=$("rm-note");
+    dernierEnvoi.then(function(){
+      return requete("rami_classement?select=pseudo,total,manches,victoires&order=total.desc,victoires.desc,pseudo.asc&limit=10");
+    }).then(function(a){
+      ol.textContent="";
+      a.forEach(function(x,i){
+        var li=el("li"),n=el("span","sn-nom",String(x.pseudo));
+        n.appendChild(el("small",null,pluriel(x.manches,"manche")+" · "+pluriel(x.victoires,"victoire")));
+        if(String(x.pseudo)===pseudo())li.className="moi";
+        li.appendChild(el("span","sn-rang",(i+1)+"."));li.appendChild(n);
+        li.appendChild(el("span","sn-pts",signe(x.total)+" pt"+(Math.abs(x.total)>1?"s":"")));
+        ol.appendChild(li);
+      });
+      vide.hidden=a.length>0;
+      note.textContent="Total des points en mode « Sans limites ». Les pseudos et les scores sont publics.";
+    }).catch(function(){ol.textContent="";vide.hidden=true;note.textContent="Classement en ligne indisponible pour le moment.";});
+  }
+  function envoyerManche(pts,gagne){
+    dernierEnvoi=requete("rami_manches",JSON.stringify({pseudo:pseudo(),points:pts,victoire:gagne})).catch(function(){});
+  }
   /* ---------- Modes de jeu : « manche » (une seule manche) ou « infini » (manches enchaînées, points cumulés) ---------- */
   /* En mode sans limites, le total de points d’Inès est permanent (pas de record) : il monte quand elle gagne, baisse quand elle perd. */
   function cumul(){var c=lire(CLE_CUMUL,null);return c&&typeof c.pts==="number"?c:{pts:0,manches:0,vict:0};}
@@ -791,7 +827,7 @@
     }
     var pts=pointsManche(g,sc);
     G.phase="fin";G.fin={g:g,sc:sc,pts:pts};
-    if(G.mode==="infini"){var cu=cumul();cu.pts+=pts;cu.manches+=1;if(g===0)cu.vict+=1;ecrire(CLE_CUMUL,cu);}
+    if(G.mode==="infini"){var cu=cumul();cu.pts+=pts;cu.manches+=1;if(g===0)cu.vict+=1;ecrire(CLE_CUMUL,cu);envoyerManche(pts,g===0);}
     if(g===0){if(!libre())ecrire(CLE_SURP,true);}
     else if(g!=null){ecrire(CLE_DEF,lire(CLE_DEF,0)+1);}
     sauver();
@@ -864,7 +900,7 @@
     return e;
   }
   function plein(){document.documentElement.classList.toggle("rm-plein",!!G&&actif()&&!zJeu.hidden);}
-  function afficherVue(){zAccueil.hidden=!!G;zJeu.hidden=!G;if(!G){zFin.hidden=true;majMenu();}plein();}
+  function afficherVue(){$("rm-entree").hidden=!!G;zAccueil.hidden=!!G;zJeu.hidden=!G;if(!G){zFin.hidden=true;majMenu();lirePseudo();chargerClassement();}plein();}
   function parler(i,t){
     zMsg.textContent="";
     zMsg.appendChild(el("span","n bzz",JOUEURS[i].nom.toUpperCase()));
@@ -988,6 +1024,7 @@
     jeton++;occupe=false;SEL={};parole=null;dits={};nettoyerVols();drag=null;sansIndice();
     chkJok.checked=lire(CLE_JOK,true);
     G=charger();
+    lirePseudo();
     afficherVue();rendreSurpriseHaut();
     if(!G)return;
     render();
