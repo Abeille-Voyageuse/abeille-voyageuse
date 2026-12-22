@@ -149,7 +149,7 @@
   function commencer(){S={i:0,r:null};sauver();ambiance();montrer();}
   function charger(){
     if(S.i<0)carton("Nous sommes le lendemain, un peu avant le rendez-vous que Côme a fixé.","Commencer",commencer);
-    else if(S.i>=L.length)carton("C’est l’heure d’aller écouter Côme. La suite arrive bientôt.","Revoir la scène",commencer);
+    else if(S.i>=L.length){carton("C’est l’heure d’aller écouter Côme.","Monter à la rotonde",function(){location.hash="#rotonde";});}
     else montrer();
   }
   function avancer(){
