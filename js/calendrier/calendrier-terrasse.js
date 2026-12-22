@@ -93,7 +93,7 @@
     scene.classList.toggle("sombre",fx.indexOf("sombre")>=0);
     if(fx.indexOf("ding")>=0){note(659,0,.6,.05);note(880,.2,.6,.05);}
     if(fx.indexOf("cloche")>=0)[0,1,2].forEach(function(k){note(392,k*1.1,1.8,.07);note(1175,k*1.1,.9,.02);});
-    if(fx.indexOf("air")>=0)[523,659,784,659,880,784].forEach(function(f,k){note(f,k*.28,.5,.04,"triangle");});
+    if(fx.indexOf("air")>=0)[392,466.16,587.33,783.99,783.99,698.46,587.33].forEach(function(f,k){note(f,k*.55,.6,.2,"triangle");});
     if(fx.indexOf("secoue")>=0&&!reduit){scene.classList.remove("secoue");void scene.offsetWidth;scene.classList.add("secoue");}
     if(fx.indexOf("ombre")>=0)scene.classList.add("ombre");
     if(fx.indexOf("plume")>=0)scene.classList.add("plume");
@@ -111,7 +111,7 @@
     (function pas(){
       if(pos>=plein.length){fini();return;}
       var c=plein.charAt(pos++);txt.textContent=plein.slice(0,pos);
-      if(a==="Bzzz"&&c!==" "&&pos%2===0)note(560*(.94+Math.random()*.12),0,.07,.035,"square");
+      if(a==="Bzzz"&&c!==" "&&pos%2===0&&!(L[S.i]&&L[S.i][2]==="air"))note(560*(.94+Math.random()*.12),0,.07,.035,"square");
       tim=setTimeout(pas,/[.!?…]/.test(c)?200:/[,;:]/.test(c)?100:28);
     })();
   }
@@ -149,7 +149,7 @@
   function commencer(){S={i:0,r:null};sauver();ambiance();montrer();}
   function charger(){
     if(S.i<0)carton("Nous sommes le lendemain, un peu avant le rendez-vous que Côme a fixé.","Commencer",commencer);
-    else if(S.i>=L.length){carton("C’est l’heure d’aller écouter Côme.","Monter à la rotonde",function(){location.hash="#rotonde";});}
+    else if(S.i>=L.length){carton("C’est l’heure d’aller écouter Côme.","Monter à la rotonde",function(){location.hash="#rotonde";});var r=document.createElement("button");r.type="button";r.className="sd-btn";r.textContent="Revoir la scène";r.addEventListener("click",commencer);final.appendChild(r);}
     else montrer();
   }
   function avancer(){
