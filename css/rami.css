@@ -219,3 +219,9 @@ button.rm-pose:focus-visible{outline:3px solid var(--barbie);outline-offset:2px}
   #rami .rm-actions .rm-annuler{font-size:1.2rem;padding:.2rem 0}
 }
 @media (prefers-reduced-motion:reduce){.rm-pile.indice{animation:none}}
+
+/* Accueil : menu à gauche, tableau des scores à droite (grand écran) */
+#rami #rm-entree{--sn-w:min(100%,30rem)}
+#rami #rm-entree[hidden]{display:none}
+#rami #rm-accueil .sn-pseudo{width:100%;margin-top:0}
+@media (min-width:62rem){#rami #rm-accueil{flex:none;box-sizing:border-box;width:30rem}#rami #rm-entree .sn-tableau{margin-top:1.5rem}}
