@@ -1400,6 +1400,8 @@ nav a .pastille,.menu-liste a .pastille{margin-left:.5rem}
 #terrasse .en-decor{transition:filter .8s ease}
 #terrasse .sombre .en-decor{filter:brightness(.6) saturate(.7)}
 #terrasse .te-zone{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;max-width:62rem;margin:1rem auto 0}
+#terrasse .te-zone .sd-btn.lu{opacity:.65}
+#terrasse .te-zone .sd-btn[aria-pressed="true"]{opacity:1;border-color:var(--miel);background:rgba(var(--miel-rgb),.4)}
 #terrasse .en-final[hidden]{display:none}
 #terrasse .en-final{color:var(--miel)}
 #terrasse .en-final p{max-width:30rem}

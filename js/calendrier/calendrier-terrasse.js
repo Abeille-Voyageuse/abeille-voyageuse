@@ -117,15 +117,27 @@
   }
 
   /* ----- déroulé ----- */
+  /* les réponses restent affichées : on peut toutes les essayer, puis « Suite » passe à la réplique suivante */
+  function marquer(){
+    Array.prototype.forEach.call(zone.children,function(b,k){
+      var lu=(S.vus||[]).indexOf(k)>=0;b.classList.toggle("lu",lu);b.setAttribute("aria-pressed",S.r===k);
+      b.textContent=(lu?"✓ ":"")+L[S.i][3][k][0];
+    });
+  }
+  function repondre(k){
+    S.r=k;S.vus=S.vus||[];if(S.vus.indexOf(k)<0)S.vus.push(k);sauver();
+    marquer();suite.hidden=false;scene.classList.remove("sombre");ecrire("Bzzz",L[S.i][3][k][1]);
+  }
   function montrer(){
     var l=L[S.i];zone.innerHTML="";final.classList.remove("on");final.hidden=true;
     scene.classList.toggle("plume",S.i>=L.length-2);
-    if(S.r!==null&&l[3]){suite.hidden=false;ecrire("Bzzz",l[3][S.r][1]);return;}
-    suite.hidden=!!l[3];ecrire(l[0],l[1]);effet(l[2]||"");
     if(l[3])l[3].forEach(function(o,k){
-      var b=document.createElement("button");b.type="button";b.className="sd-btn";b.textContent=o[0];
-      b.addEventListener("click",function(){S.r=k;sauver();montrer();});zone.appendChild(b);
+      var b=document.createElement("button");b.type="button";b.className="sd-btn";
+      b.addEventListener("click",function(){repondre(k);});zone.appendChild(b);
     });
+    if(l[3])marquer();
+    if(S.r!==null&&l[3]){repondre(S.r);return;}
+    suite.hidden=!!l[3];ecrire(l[0],l[1]);effet(l[2]||"");
   }
   function carton(titre,bouton,action){
     clearTimeout(tim);tape=false;zone.innerHTML="";suite.hidden=true;bzzz.classList.remove("vu","parle");scene.classList.remove("sombre","ombre","plume");
@@ -143,10 +155,10 @@
   function avancer(){
     if(tape){fini();return;}
     if(suite.hidden)return;
-    S.i++;S.r=null;sauver();charger();
+    S.i++;S.r=null;S.vus=[];sauver();charger();
   }
   suite.addEventListener("click",avancer);
-  dia.addEventListener("click",function(e){if(!e.target.closest("button")){if(tape)fini();else avancer();}});
+  dia.addEventListener("click",function(e){if(!e.target.closest("button")){if(tape)fini();else if(!zone.children.length)avancer();}});
   function majSon(){btnSon.textContent="Son : "+(son?"oui":"non");btnSon.setAttribute("aria-pressed",son);}
   btnSon.addEventListener("click",function(){son=!son;majSon();ambiance();try{localStorage.setItem("enquete-21-son",son?"1":"0");}catch(e){}});
   function verifier(){
