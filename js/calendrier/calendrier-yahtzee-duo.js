@@ -1,8 +1,9 @@
-/* Yahtzee à deux, à distance (table Supabase « parties_yahtzee »).
+/* Yahtzee à deux, à distance (Supabase), avec un chat texte.
+   Les tables sont fermées : tout passe par des fonctions qui exigent le code de la partie.
    Ne touche ni à la partie contre Bzzz, ni à la surprise, ni au bilan. */
 (function(){
   var sec=document.getElementById("yahtzee"),R=window.YZ_REGLES;if(!sec||!R)return;
-  var SB="https://tsdilkupupyrmihbaqgm.supabase.co/rest/v1/parties_yahtzee",CLE="sb_publishable_orPfv1AkysgjGulNNSTREQ_Q1LFCo-4",LOCAL="yahtzee-duo";
+  var SB="https://tsdilkupupyrmihbaqgm.supabase.co/rest/v1/rpc/",CLE="sb_publishable_orPfv1AkysgjGulNNSTREQ_Q1LFCo-4",LOCAL="yahtzee-duo";
   var P=null,moi=0,code="",version=0,tenus=[0,0,0,0,0],occupe=false,jeton=0,msg="";
   function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
   function bouton(txt,fn,cls){var b=el("button",cls||"sn-btn",txt);b.type="button";b.onclick=fn;return b;}
@@ -16,23 +17,25 @@
   var bascule=bouton("Jouer à deux à distance",function(){
     var on=zone.hidden;zone.hidden=!on;sec.classList.toggle("mode-duo",on);
     bascule.textContent=on?"← Revenir à la partie contre Bzzz":"Jouer à deux à distance";
-    if(on){var s=lire();if(s&&!P){code=s.code;moi=s.moi;charger();}else rendre();}else titre.textContent=titreSolo;
+    if(on){var s=lire();if(s&&!P){code=s.code;moi=s.moi;charger();}else rendre();}else{titre.textContent=titreSolo;majChat();}
   },"sd-btn");
   var regles=sec.querySelector(".yz-regles");
   regles.before(bascule);regles.after(zone);
 
-  function appel(suite,methode,corps){
-    var h={apikey:CLE,"Content-Type":"application/json",Prefer:"return=representation"};
-    return fetch(SB+suite,{method:methode||"GET",headers:h,body:corps?JSON.stringify(corps):undefined,cache:"no-store"})
+  function appel(fonction,args){
+    var h={apikey:CLE,"Content-Type":"application/json"};
+    return fetch(SB+fonction,{method:"POST",headers:h,body:JSON.stringify(args),cache:"no-store"})
       .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});
   }
+  function lirePartie(c){return appel("yahtzee_lire",{p_code:c});}
+  function ecrirePartie(c,v,etat){return appel("yahtzee_maj",{p_code:c,p_version:v,p_etat:etat});}
   function recevoir(l){
     if(l.version!==version||!P){P=l.etat;version=l.version;tenus=(P.g||[0,0,0,0,0]).slice();}
   }
   function erreur(){msg="Connexion impossible. Vérifie internet, puis réessaie.";occupe=false;rendre();}
   function charger(){
     var tk=jeton;
-    return appel("?code=eq."+code+"&select=etat,version").then(function(l){
+    return lirePartie(code).then(function(l){
       if(tk!==jeton)return;
       if(!l.length){quitter("Cette partie n’existe plus.");return;}
       var avant=version,avait=msg;msg="";recevoir(l[0]);
@@ -43,7 +46,7 @@
   function envoyer(etat){
     if(occupe)return;occupe=true;rendre();
     var tk=jeton;
-    appel("?code=eq."+code+"&version=eq."+version,"PATCH",{etat:etat,version:version+1}).then(function(l){
+    ecrirePartie(code,version,etat).then(function(l){
       if(tk!==jeton)return;
       occupe=false;msg="";
       if(l.length){recevoir(l[0]);rendre();}else{P=null;charger();}
@@ -57,7 +60,7 @@
     var a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",c="",i;
     for(i=0;i<6;i++)c+=a[Math.floor(Math.random()*a.length)];
     var etat={j:[nom,null],f:[R.nouvelleFeuille(),R.nouvelleFeuille()],t:0,d:null,l:3,g:[0,0,0,0,0]};
-    appel("","POST",{code:c,etat:etat}).then(function(l){occupe=false;entrerPartie(c,0,l[0]);}).catch(erreur);
+    appel("yahtzee_creer",{p_code:c,p_etat:etat}).then(function(l){occupe=false;entrerPartie(c,0,l[0]);}).catch(erreur);
   }
   function rejoindre(nom,c){
     c=c.trim().toUpperCase();
@@ -65,12 +68,12 @@
     if(!/^[A-Z0-9]{6}$/.test(c)){msg="Le code contient 6 caractères.";rendre();return;}
     occupe=true;
     function refus(t){occupe=false;msg=t;rendre();}
-    appel("?code=eq."+c+"&select=etat,version").then(function(l){
+    lirePartie(c).then(function(l){
       if(!l.length)return refus("Aucune partie avec ce code.");
       var e=l[0].etat,v=l[0].version;
       if(e.j[1])return refus("Cette partie a déjà deux joueurs.");
       e.j[1]=nom;
-      return appel("?code=eq."+c+"&version=eq."+v,"PATCH",{etat:e,version:v+1}).then(function(r){
+      return ecrirePartie(c,v,e).then(function(r){
         if(!r.length)return refus("Réessaie.");
         occupe=false;entrerPartie(c,1,r[0]);
       });
@@ -164,6 +167,74 @@
     zone.append(u.fin,u.cols,u.code);
   }
 
+  /* ---------- Chat de la partie ---------- */
+  var VU="yahtzee-chat-vu",msgs=[],chatCode="",ouvert=false,lecture=false,dernierVu=0,affiche="";
+  var chat=el("div","yz-chat"),entete=bouton("",basculerChat,"sd-btn yz-chat-titre"),corpsChat=el("div","yz-chat-corps"),
+    liste=el("div","yz-chat-liste"),ligneSaisie=el("div","yz-chat-saisie"),champ=el("input"),
+    envoi=bouton("Envoyer",ecrireMessage),etatChat=el("p","yz-chat-etat");
+  champ.type="text";champ.maxLength=300;champ.placeholder="Ton message";champ.autocomplete="off";champ.enterKeyHint="send";
+  champ.setAttribute("aria-label","Ton message");
+  champ.onkeydown=function(e){if(e.key==="Enter"&&!e.isComposing){e.preventDefault();ecrireMessage();}};
+  liste.setAttribute("role","log");etatChat.setAttribute("role","status");
+  ligneSaisie.append(champ,envoi);corpsChat.append(liste,ligneSaisie,etatChat);chat.append(entete,corpsChat);
+  chat.hidden=true;corpsChat.hidden=true;zone.after(chat);
+  style.textContent+="#yahtzee .yz-chat{width:min(100%,30rem);margin:1rem auto}#yahtzee .yz-chat [hidden],#yahtzee .yz-chat[hidden]{display:none}"+
+    "#yahtzee .yz-chat-titre{width:100%}#yahtzee .yz-chat-titre.neuf{background:var(--rose);color:#142b05}"+
+    "#yahtzee .yz-chat-liste{display:flex;flex-direction:column;gap:.4rem;max-height:14rem;overflow-y:auto;padding:.6rem 0}"+
+    "#yahtzee .yz-chat-liste p{margin:0;max-width:85%;padding:.4rem .8rem;border-radius:1rem;border:2px solid var(--line);align-self:flex-start;overflow-wrap:anywhere;text-align:left}"+
+    "#yahtzee .yz-chat-liste p.moi{align-self:flex-end;background:var(--rose);border-color:var(--rose);color:#142b05}"+
+    "#yahtzee .yz-chat-liste small{display:block;font-weight:700;font-size:.75rem}"+
+    "#yahtzee .yz-chat-saisie{display:flex;gap:.5rem}#yahtzee .yz-chat-saisie input{flex:1;min-width:0;min-height:2.75rem;padding:.3rem 1rem;font:inherit;font-size:max(16px,1rem);color:var(--ink);background:transparent;border:2px solid var(--line);border-radius:999px}"+
+    "#yahtzee .yz-chat-etat{margin:.3rem 0 0;font-size:.85rem;text-align:center}";
+
+  function lireVu(){try{var v=JSON.parse(localStorage.getItem(VU));return v&&v.code===code?v.id:0;}catch(e){return 0;}}
+  function marquerVu(){
+    if(!msgs.length)return;dernierVu=msgs[msgs.length-1].id;
+    try{localStorage.setItem(VU,JSON.stringify({code:code,id:dernierVu}));}catch(e){}
+  }
+  function basculerChat(){
+    ouvert=!ouvert;corpsChat.hidden=!ouvert;
+    if(ouvert){marquerVu();affiche="";}
+    majChat();
+    if(ouvert)liste.scrollTop=liste.scrollHeight;
+  }
+  function majChat(){
+    var visible=!zone.hidden&&!!P;chat.hidden=!visible;
+    if(chatCode!==code){chatCode=code;msgs=[];affiche="";ouvert=false;corpsChat.hidden=true;champ.value="";etatChat.textContent="";dernierVu=code?lireVu():0;if(visible)chargerMessages();}
+    var neufs=msgs.filter(function(m){return m.joueur!==moi&&m.id>dernierVu;}).length;
+    entete.textContent=ouvert?"Fermer les messages":neufs?"Messages ("+neufs+" non lu"+(neufs>1?"s":"")+")":"Messages";
+    entete.classList.toggle("neuf",!ouvert&&neufs>0);
+    entete.setAttribute("aria-expanded",ouvert?"true":"false");
+    var cle=code+":"+msgs.length+":"+(msgs.length?msgs[msgs.length-1].id:0);
+    if(!ouvert||!P||cle===affiche)return;
+    var enBas=!affiche||liste.scrollHeight-liste.scrollTop-liste.clientHeight<40;
+    affiche=cle;liste.textContent="";
+    if(!msgs.length)liste.appendChild(el("p",null,"Aucun message pour l’instant."));
+    msgs.forEach(function(m){
+      var p=el("p",m.joueur===moi?"moi":"");
+      p.append(el("small",null,P.j[m.joueur]||"Invité"),m.texte);liste.appendChild(p);
+    });
+    if(enBas)liste.scrollTop=liste.scrollHeight;
+  }
+  function chargerMessages(){
+    if(!code||lecture)return;lecture=true;
+    var c=code;
+    appel("yahtzee_messages",{p_code:c}).then(function(l){
+      lecture=false;if(c!==code)return;
+      msgs=l;if(ouvert)marquerVu();majChat();
+    }).catch(function(){lecture=false;});
+  }
+  function ecrireMessage(){
+    var t=champ.value.trim(),c=code;
+    if(!t||!c||envoi.disabled)return;
+    envoi.disabled=true;etatChat.textContent="";
+    appel("yahtzee_ecrire",{p_code:c,p_joueur:moi,p_texte:t}).then(function(ok){
+      envoi.disabled=false;if(c!==code)return;
+      if(!ok){etatChat.textContent="Message non envoyé.";return;}
+      champ.value="";lecture=false;chargerMessages();liste.scrollTop=liste.scrollHeight;
+    }).catch(function(){envoi.disabled=false;etatChat.textContent="Message non envoyé. Vérifie internet.";});
+  }
+
   function aMonTour(){return !!P&&!!P.j[1]&&P.t===moi&&!finie();}
   function finie(){return P.f.every(function(f){return f.s.every(function(x){return x!==null;});});}
   function basculer(k){
@@ -186,7 +257,8 @@
     },75);
   }
 
-  function rendre(){
+  function rendre(){rendreJeu();majChat();}
+  function rendreJeu(){
     var h=code?"Yahtzee à deux":titreSolo;titre.textContent=zone.hidden?titreSolo:h;
     if(!code){accueil();return;}
     if(!P){U=null;zone.textContent="";zone.append(el("p","yz-tour",msg||"Chargement…"),bouton("Réessayer",charger),bouton("Quitter",function(){quitter();},"sd-btn"));return;}
@@ -257,7 +329,9 @@
 
   /* Relecture régulière, seulement quand on attend l’autre et que la page est visible */
   setInterval(function(){
-    if(zone.hidden||document.hidden||location.hash!=="#yahtzee"||!P||occupe)return;
+    if(zone.hidden||document.hidden||location.hash!=="#yahtzee"||!P)return;
+    chargerMessages();
+    if(occupe)return;
     if(P.t!==moi||!P.j[1]||msg)charger();
   },3000);
 })();
