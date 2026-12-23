@@ -1490,3 +1490,9 @@ nav a .pastille,.menu-liste a .pastille{margin-left:.5rem}
 #carnet .ca-gliste h3{margin:2.6rem 0 .5rem;color:var(--miel);font-family:Poppins,"Helvetica Neue",Arial,sans-serif;font-size:1.25rem}
 #carnet .ca-gliste p{margin:.3rem auto;max-width:28rem;font-size:1.05rem}
 #carnet .ca-generique .sd-btn{margin-top:.8rem;background:var(--miel);border-color:var(--miel);color:#142b05}
+
+/* Après la case 24 : prochain rendez-vous */
+.ca-rdv{position:fixed;inset:0;z-index:10003;display:flex;align-items:center;justify-content:center;padding:1.2rem;background:rgba(10,20,5,.55)}
+.ca-rdv>div{width:min(100%,22rem);padding:1.8rem 1.4rem;text-align:center;background:#f3f4e7;color:#142b05;border:3px solid var(--miel);border-radius:1.2rem;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.ca-rdv p{margin:0 0 1.2rem;font-family:Poppins,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:1.35rem}
+.ca-rdv .sd-btn{background:var(--miel);border-color:var(--miel);color:#142b05}
