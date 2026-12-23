@@ -141,14 +141,56 @@
       else dire(VIDE,enigme);
     }else{vue("liste");S.lu=false;ecrirePages();cadre.setAttribute("data-page","2");
       dire(FIN,function(){
-        bouton("Fermer le carnet",function(){S.e=4;sauver();preparer();});
+        bouton("Fermer le carnet",function(){S.e=4;sauver();preparer();generique();});
         bouton("Relire les lignes",relire);});
       if(S.e===4){file=[];apres=null;suite.hidden=true;zone.innerHTML=choix.innerHTML="";vue("maison");fini();cloture();}
     }
   }
   function relire(){cadre.setAttribute("data-page",cadre.getAttribute("data-page")==="1"?"2":"1");}
+  /* ----- générique ----- */
+  var MUSIQUE="audio/musique-credits.mp3",ecran=null,air=null,defile=null;
+  var GENERIQUE=[
+    ["h","L’Abeille Voyageuse"],["p","L’enquête de Bzzz"],
+    ["h","La détective"],["p","Inès"],
+    ["h","Son associée à rayures"],["p","Bzzz"],
+    ["h","Le corbeau au carnet"],["p","Côme"],
+    ["h","Celui qui écoute"],["p","Le père de Bzzz"],
+    ["h","Avec la participation de"],["p","Trévor et son primeur"],["p","Gérard le pigeon"],["p","Augustin et son air préféré"],["p","Les treize princesses de Legami City"],
+    ["h","Lieux de tournage"],["p","La station Villiers"],["p","Le métro pour Legami City"],["p","Le jardin et la rotonde"],["p","La terrasse aux deux chocolats chauds"],["p","La maison de Côme"],
+    ["h","Aucune abeille"],["p","n’a été blessée pendant l’enquête."],["p","Une patte a été trempée dans du chocolat chaud."],
+    ["h","Fait avec patience,"],["p","sincérité et tendresse."],
+    ["h","Pour Inès"],["p","Joyeux Noël."]
+  ];
+  function arreter(){
+    if(air){air.pause();air=null;}
+    if(defile){defile.cancel();defile=null;}
+    if(ecran){ecran.remove();ecran=null;}
+  }
+  function generique(){
+    arreter();fini();
+    ecran=el("div","ca-generique",sec);ecran.setAttribute("role","dialog");ecran.setAttribute("aria-label","Générique");
+    var vue=el("div","ca-gvue",ecran),liste=el("div","ca-gliste",vue);
+    GENERIQUE.forEach(function(g){el(g[0]==="h"?"h3":"p","",liste,g[1]);});
+    var fermer=bouton("Passer le générique",arreter,ecran);
+    fermer.focus();
+    var calme=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function lancer(duree){
+      if(!ecran||defile)return;
+      if(calme||!liste.animate){vue.classList.add("fixe");return;}
+      defile=liste.animate([{transform:"translateY("+vue.clientHeight+"px)"},{transform:"translateY("+(vue.clientHeight*.45-liste.offsetHeight)+"px)"}],{duration:duree*1000,easing:"linear",fill:"forwards"});
+      defile.onfinish=function(){if(ecran)fermer.textContent="Fermer";};
+    }
+    if(!son)return lancer(45);
+    /* le défilement suit la durée du morceau ; sans fichier, 45 secondes en silence */
+    air=new Audio(MUSIQUE);
+    air.addEventListener("loadedmetadata",function(){lancer(Math.min(300,Math.max(30,air.duration||45)));});
+    air.addEventListener("error",function(){lancer(45);});
+    var p=air.play();if(p&&p.catch)p.catch(function(){});
+    setTimeout(function(){lancer(45);},2500);
+  }
   function cloture(){
     qui.textContent="Narrateur";dia.setAttribute("data-qui","Narrateur");plein=txt.textContent=vh.textContent="Le carnet est refermé. Le reste ne s’écrit pas sur une page.";
+    bouton("Voir le générique",generique);
     bouton("Rouvrir le carnet",function(){S.e=3;sauver();preparer();});
     bouton("Recommencer",function(){S={e:0,n:0,lu:false};sauver();preparer();});
     var a=el("a","sd-btn",zone,"Retour au calendrier");a.href="#a-venir";
@@ -163,7 +205,7 @@
   function majSon(){btnSon.textContent="Son : "+(son?"oui":"non");btnSon.setAttribute("aria-pressed",son);}
   btnSon.addEventListener("click",function(){son=!son;majSon();try{localStorage.setItem("enquete-21-son",son?"1":"0");}catch(e){}});
   function verifier(){
-    if(!ici()){clearInterval(tim);return;}
+    if(!ici()){clearInterval(tim);arreter();return;}
     if(!window.caseOuverte)return;
     window.caseOuverte(24).then(function(o){if(!o){location.hash="#a-venir";return;}pret=true;preparer();});
   }
