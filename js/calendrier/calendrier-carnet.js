@@ -209,5 +209,22 @@
     if(!window.caseOuverte)return;
     window.caseOuverte(24).then(function(o){if(!o){location.hash="#a-venir";return;}pret=true;preparer();});
   }
+  /* après la fin de l’enquête, le retour au calendrier annonce le prochain rendez-vous */
+  function annoncer(){
+    if(document.querySelector(".ca-rdv"))return;
+    var fond=el("div","ca-rdv",document.body),boite=el("div","",fond);
+    boite.setAttribute("role","dialog");boite.setAttribute("aria-modal","true");boite.setAttribute("aria-labelledby","ca-rdv-texte");
+    el("p","",boite,"Rendez-vous le 1er janvier").id="ca-rdv-texte";
+    function fermer(){fond.remove();window.removeEventListener("hashchange",fermer);document.removeEventListener("keydown",touche);}
+    function touche(e){if(e.key==="Escape")fermer();}
+    bouton("D’accord",fermer,boite).focus();
+    document.addEventListener("keydown",touche);
+    setTimeout(function(){if(fond.isConnected)window.addEventListener("hashchange",fermer);},0);
+  }
+  var venaitDuCarnet=ici();
+  window.addEventListener("hashchange",function(){
+    if(venaitDuCarnet&&location.hash==="#a-venir"&&S.e>=3)annoncer();
+    venaitDuCarnet=ici();
+  });
   majSon();window.addEventListener("hashchange",verifier);verifier();
 })();
