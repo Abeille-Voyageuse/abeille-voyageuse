@@ -177,7 +177,7 @@
   champ.onkeydown=function(e){if(e.key==="Enter"&&!e.isComposing){e.preventDefault();ecrireMessage();}};
   liste.setAttribute("role","log");etatChat.setAttribute("role","status");
   ligneSaisie.append(champ,envoi);corpsChat.append(liste,ligneSaisie,etatChat);chat.append(entete,corpsChat);
-  chat.hidden=true;corpsChat.hidden=true;zone.after(chat);
+  chat.hidden=true;corpsChat.hidden=true;zone.before(chat);
   style.textContent+="#yahtzee .yz-chat{width:min(100%,30rem);margin:1rem auto}#yahtzee .yz-chat [hidden],#yahtzee .yz-chat[hidden]{display:none}"+
     "#yahtzee .yz-chat-titre{width:100%}#yahtzee .yz-chat-titre.neuf{background:var(--rose);color:#142b05}"+
     "#yahtzee .yz-chat-liste{display:flex;flex-direction:column;gap:.4rem;max-height:14rem;overflow-y:auto;padding:.6rem 0}"+
