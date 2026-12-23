@@ -1149,7 +1149,7 @@
       if(D!==d)return;d.envoi=false;d.paquet=null;
       if(!l.length){d.version=-1;d.base=null;charger2();return;}
       d.version=l[0].version;d.depuis=Date.now();d.base=local(l[0].etat);
-      if(!occupe){G.phase=d.base.phase;sauver();render();suite();}
+      if(!occupe){G.phase=d.base.phase;sauver();render();tourSuivant();}
     }).catch(function(){if(D!==d)return;d.envoi=false;msg("Envoi impossible. Vérifie internet : nouvel essai automatique.");});
   }
   function recevoir(l){
@@ -1162,7 +1162,7 @@
       zFin.hidden=true;
       if(v.phase==="pioche"){son("toi");msg("À toi : pioche une carte ou prends la défausse.");}
       else msg(v.sieges.every(function(p){return p.r||p.nom;})?"Au tour de "+JOUEURS[v.tour].nom+".":"Envoie ce code à l’autre joueur : "+D.code);
-      suite();
+      tourSuivant();
     }
     if(!neufs.length||!G||G.manche!==v.manche){arriver();return;}
     var mon=++jeton,k=0;occupe=true;G=clone(D.base);render();
@@ -1172,7 +1172,7 @@
     })();
   }
   /* Robot : joué par le joueur humain placé juste avant lui ; l’autre prend le relais après 20 s. */
-  function suite(){
+  function tourSuivant(){
     if(!D||occupe||D.envoi||D.paquet||!G||G.fin||!actif()||document.hidden)return;
     var p=JOUEURS.length,i=G.tour,k=i;
     if(!D.base||!D.base.sieges[i].r||!D.base.sieges.every(function(q){return q.r||q.nom;}))return;
@@ -1197,7 +1197,7 @@
         var sv=d.sauve;d.sauve=null;
         if(sv&&sv.version===l[0].version&&sv.G&&sv.G.tour===0){d.version=sv.version;d.base=local(l[0].etat);G=sv.G;afficherDuo();if(G.fin)afficherFin();else msg("On reprend ta partie.");}
         else recevoir(l[0]);
-      }else suite();
+      }else tourSuivant();
     }).catch(function(){d.lecture=false;if(!G){lobbyMsg="Connexion impossible.";ouvrirLobby();}});
   }
   function afficherDuo(){
