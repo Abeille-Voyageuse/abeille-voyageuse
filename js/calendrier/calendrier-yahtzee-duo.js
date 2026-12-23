@@ -169,23 +169,54 @@
 
   /* ---------- Chat de la partie ---------- */
   var VU="yahtzee-chat-vu",msgs=[],chatCode="",ouvert=false,lecture=false,dernierVu=0,affiche="";
-  var chat=el("div","yz-chat"),entete=bouton("",basculerChat,"sd-btn yz-chat-titre"),corpsChat=el("div","yz-chat-corps"),
+  /* Bulle flottante, puis page de chat (plein écran sur téléphone, fenêtre sur ordinateur).
+     Placée dans <body> pour rester fixe à l’écran. */
+  var chat=el("div","yz-chat"),bulle=bouton("",basculerChat,"yz-chat-bulle"),pastille=el("span","yz-chat-pastille"),
+    panneau=el("div","yz-chat-page"),tete=el("div","yz-chat-tete"),fermer=bouton("×",basculerChat,"yz-chat-fermer"),
     liste=el("div","yz-chat-liste"),ligneSaisie=el("div","yz-chat-saisie"),champ=el("input"),
-    envoi=bouton("Envoyer",ecrireMessage),etatChat=el("p","yz-chat-etat");
+    envoi=bouton("Envoyer",ecrireMessage,"yz-chat-envoi"),etatChat=el("p","yz-chat-etat");
+  function abeille(){
+    var i=el("img"),src=document.querySelector("#transition .bee");
+    if(src)i.src=src.getAttribute("src");i.alt="";return i;
+  }
   champ.type="text";champ.maxLength=300;champ.placeholder="Ton message";champ.autocomplete="off";champ.enterKeyHint="send";
   champ.setAttribute("aria-label","Ton message");
   champ.onkeydown=function(e){if(e.key==="Enter"&&!e.isComposing){e.preventDefault();ecrireMessage();}};
   liste.setAttribute("role","log");etatChat.setAttribute("role","status");
-  ligneSaisie.append(champ,envoi);corpsChat.append(liste,ligneSaisie,etatChat);chat.append(entete,corpsChat);
-  chat.hidden=true;corpsChat.hidden=true;zone.before(chat);
-  style.textContent+="#yahtzee .yz-chat{width:min(100%,30rem);margin:1rem auto}#yahtzee .yz-chat [hidden],#yahtzee .yz-chat[hidden]{display:none}"+
-    "#yahtzee .yz-chat-titre{width:100%}#yahtzee .yz-chat-titre.neuf{background:var(--rose);color:#142b05}"+
-    "#yahtzee .yz-chat-liste{display:flex;flex-direction:column;gap:.4rem;max-height:14rem;overflow-y:auto;padding:.6rem 0}"+
-    "#yahtzee .yz-chat-liste p{margin:0;max-width:85%;padding:.4rem .8rem;border-radius:1rem;border:2px solid var(--line);align-self:flex-start;overflow-wrap:anywhere;text-align:left}"+
-    "#yahtzee .yz-chat-liste p.moi{align-self:flex-end;background:var(--rose);border-color:var(--rose);color:#142b05}"+
-    "#yahtzee .yz-chat-liste small{display:block;font-weight:700;font-size:.75rem}"+
-    "#yahtzee .yz-chat-saisie{display:flex;gap:.5rem}#yahtzee .yz-chat-saisie input{flex:1;min-width:0;min-height:2.75rem;padding:.3rem 1rem;font:inherit;font-size:max(16px,1rem);color:var(--ink);background:transparent;border:2px solid var(--line);border-radius:999px}"+
-    "#yahtzee .yz-chat-etat{margin:.3rem 0 0;font-size:.85rem;text-align:center}";
+  panneau.setAttribute("role","dialog");panneau.setAttribute("aria-label","Messages");fermer.setAttribute("aria-label","Fermer le chat");
+  panneau.onkeydown=function(e){if(e.key==="Escape"){basculerChat();bulle.focus();}};
+  bulle.append(abeille(),pastille);tete.append(abeille(),el("h3",null,"Messages"),fermer);
+  ligneSaisie.append(champ,envoi);panneau.append(tete,liste,etatChat,ligneSaisie);chat.append(bulle,panneau);
+  chat.hidden=true;panneau.hidden=true;document.body.appendChild(chat);
+  style.textContent+=".yz-chat[hidden],.yz-chat [hidden]{display:none!important}"+
+    "#yahtzee.mode-duo{padding-bottom:7rem}"+
+    ".yz-chat-bulle{position:fixed;z-index:900;right:calc(1rem + env(safe-area-inset-right,0px));bottom:calc(1.5rem + env(safe-area-inset-bottom,0px));width:4.5rem;height:4.5rem;padding:0;display:flex;align-items:center;justify-content:center;border:2px solid rgba(20,43,5,.42);border-radius:50%;background:#f7dc5b;box-shadow:0 .3rem 0 rgba(20,43,5,.28);cursor:pointer}"+
+    ".yz-chat-bulle img{width:3.5rem;height:auto;transform:scaleX(-1)}"+
+    ".yz-chat-bulle:focus-visible,.yz-chat-page button:focus-visible{outline:3px solid var(--barbie);outline-offset:3px}"+
+    ".yz-chat-pastille{position:absolute;top:-.3rem;right:-.3rem;min-width:1.75rem;height:1.75rem;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:2px solid #f3f4e7;border-radius:999px;background:#d16fd6;box-shadow:0 0 0 .4rem rgba(209,111,214,.35);font:700 .8rem Poppins,sans-serif;color:#142b05}"+
+    ".yz-chat-page{position:fixed;z-index:901;inset:0;box-sizing:border-box;display:flex;flex-direction:column;background:var(--bg);color:var(--ink)}"+
+    ".yz-chat-tete{display:flex;align-items:center;gap:.75rem;padding:calc(.9rem + env(safe-area-inset-top,0px)) 1rem .9rem;border-bottom:2px solid var(--sapin)}"+
+    ".yz-chat-tete img{width:3.5rem;height:auto;transform:scaleX(-1)}.yz-chat-tete h3{flex:1;margin:0;font-family:Poppins,sans-serif;color:var(--sapin)}"+
+    ".yz-chat-fermer{width:2.75rem;height:2.75rem;border:2px solid var(--line);border-radius:50%;background:transparent;color:var(--ink);font-size:1.4rem;cursor:pointer}"+
+    ".yz-chat-liste{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:.6rem;padding:1rem}"+
+    ".yz-chat-liste p{margin:0;max-width:80%;padding:.5rem .9rem;border:2px solid var(--line);border-radius:1.1rem;align-self:flex-start;overflow-wrap:anywhere;text-align:left}"+
+    ".yz-chat-liste p:first-child{margin-top:auto}"+
+    ".yz-chat-liste p.moi{align-self:flex-end;background:var(--rose);border-color:var(--rose);color:#142b05}"+
+    ".yz-chat-liste small{display:block;font:700 .72rem Poppins,sans-serif}"+
+    ".yz-chat-saisie{display:flex;gap:.5rem;padding:.75rem 1rem calc(1rem + env(safe-area-inset-bottom,0px));border-top:2px solid var(--line)}"+
+    ".yz-chat-saisie input{flex:1;min-width:0;height:3rem;box-sizing:border-box;padding:0 1rem;font:inherit;font-size:max(16px,1rem);color:var(--ink);background:transparent;border:2px solid var(--line);border-radius:999px}"+
+    ".yz-chat-envoi{height:3rem;padding:0 1.2rem;border:0;border-radius:999px;background:var(--rose);color:#142b05;font:700 1rem Poppins,sans-serif;cursor:pointer}"+
+    ".yz-chat-etat{margin:0;font-size:.85rem;text-align:center}"+
+    "@media (min-width:700px){.yz-chat-page{inset:auto 1rem 1rem auto;width:23rem;height:min(34rem,calc(100vh - 2rem));border:2px solid var(--sapin);border-radius:1.25rem;overflow:hidden;box-shadow:0 .5rem 2rem rgba(20,43,5,.25)}}";
+  /* clavier du téléphone : la page de chat suit la zone réellement visible */
+  function ajuster(){
+    var v=window.visualViewport;if(!v)return;
+    var tel=window.innerWidth<700&&ouvert;
+    panneau.style.height=tel?v.height+"px":"";panneau.style.top=tel?v.offsetTop+"px":"";panneau.style.bottom=tel?"auto":"";
+    if(tel)liste.scrollTop=liste.scrollHeight;
+  }
+  if(window.visualViewport){visualViewport.addEventListener("resize",ajuster);visualViewport.addEventListener("scroll",ajuster);}
+  window.addEventListener("hashchange",function(){majChat();});
 
   function lireVu(){try{var v=JSON.parse(localStorage.getItem(VU));return v&&v.code===code?v.id:0;}catch(e){return 0;}}
   function marquerVu(){
@@ -193,18 +224,19 @@
     try{localStorage.setItem(VU,JSON.stringify({code:code,id:dernierVu}));}catch(e){}
   }
   function basculerChat(){
-    ouvert=!ouvert;corpsChat.hidden=!ouvert;
+    ouvert=!ouvert;
     if(ouvert){marquerVu();affiche="";}
-    majChat();
-    if(ouvert)liste.scrollTop=liste.scrollHeight;
+    majChat();ajuster();
+    if(ouvert){liste.scrollTop=liste.scrollHeight;chargerMessages();}
   }
   function majChat(){
-    var visible=!zone.hidden&&!!P;chat.hidden=!visible;
-    if(chatCode!==code){chatCode=code;msgs=[];affiche="";ouvert=false;corpsChat.hidden=true;champ.value="";etatChat.textContent="";dernierVu=code?lireVu():0;if(visible)chargerMessages();}
+    var visible=!zone.hidden&&!!P&&location.hash==="#yahtzee";chat.hidden=!visible;
+    if(chatCode!==code){chatCode=code;msgs=[];affiche="";ouvert=false;champ.value="";etatChat.textContent="";dernierVu=code?lireVu():0;if(visible)chargerMessages();}
+    if(!visible)ouvert=false;
+    panneau.hidden=!ouvert;bulle.hidden=ouvert;
     var neufs=msgs.filter(function(m){return m.joueur!==moi&&m.id>dernierVu;}).length;
-    entete.textContent=ouvert?"Fermer les messages":neufs?"Messages ("+neufs+" non lu"+(neufs>1?"s":"")+")":"Messages";
-    entete.classList.toggle("neuf",!ouvert&&neufs>0);
-    entete.setAttribute("aria-expanded",ouvert?"true":"false");
+    pastille.textContent=neufs;pastille.hidden=!neufs;
+    bulle.setAttribute("aria-label","Ouvrir le chat"+(neufs?", "+neufs+" message"+(neufs>1?"s":"")+" non lu"+(neufs>1?"s":""):""));
     var cle=code+":"+msgs.length+":"+(msgs.length?msgs[msgs.length-1].id:0);
     if(!ouvert||!P||cle===affiche)return;
     var enBas=!affiche||liste.scrollHeight-liste.scrollTop-liste.clientHeight<40;
