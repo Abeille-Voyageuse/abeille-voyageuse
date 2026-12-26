@@ -1496,3 +1496,14 @@ nav a .pastille,.menu-liste a .pastille{margin-left:.5rem}
 .ca-rdv>div{width:min(100%,22rem);padding:1.8rem 1.4rem;text-align:center;background:#f3f4e7;color:#142b05;border:3px solid var(--miel);border-radius:1.2rem;box-shadow:0 12px 40px rgba(0,0,0,.3)}
 .ca-rdv p{margin:0 0 1.2rem;font-family:Poppins,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:1.35rem}
 .ca-rdv .sd-btn{background:var(--miel);border-color:var(--miel);color:#142b05}
+
+/* Onglet Avent en icône (ordinateur et menu mobile). */
+.ic-avent{display:block;flex:none}
+header nav a.tab-avent{justify-content:center;width:2.75rem;padding:0;flex:none}
+.menu-liste a.tab-avent{gap:.6rem}
+.menu-liste a.tab-avent .ic-avent{order:-1}
+/* Pollinisation en icône seule sur ordinateur (le nom reste lu par les lecteurs d’écran). */
+header nav .pollin{justify-content:center;width:2.75rem;padding:0;flex:none}
+header nav .pollin span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* « Nouveau » réduit à un point dans l’en-tête sur ordinateur. */
+header nav a .pastille:not([hidden]){width:.6rem;height:.6rem;padding:0;font-size:0;margin-left:.4rem}

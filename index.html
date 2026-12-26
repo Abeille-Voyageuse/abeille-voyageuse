@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Libre+Baskerville:ital,wght@0,400;1,400&family=Caveat:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261224d">
+<link rel="stylesheet" href="css/style.css?v=20261226">
 <link rel="stylesheet" href="css/rami.css?v=20261222">
 <link rel="stylesheet" href="css/enquete.css?v=20261220">
 
@@ -58,8 +58,9 @@
     <a href="#theatre" data-t="theatre">Pièce de théâtre</a>
     <a href="#jeux" data-t="jeux">Jeux<span class="pastille" data-nouveau-any="abeille-2048,pots-de-miel" hidden>Nouveau</span></a>
     <a href="#archives" data-t="archives">e-Miel<span class="pastille" data-pastille-mail hidden>Nouveau</span></a>
-    <a href="#a-venir" data-t="a-venir">Avent</a>
-    <button type="button" class="pollin" aria-pressed="false"><img class="pollin-ic" alt="" width="64" height="64"><span>Pollinisation</span></button>
+    <a href="#a-venir" data-t="a-venir" class="tab-avent" aria-label="Avent" title="Avent"><svg class="ic-avent" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="3" y="5" width="26" height="24" rx="5" fill="#fff" stroke="#142b05" stroke-width="2"/><path d="M4 12v-2a4 4 0 0 1 4-4h16a4 4 0 0 1 4 4v2z" style="fill:var(--rose,#f4a6b8)"/><path d="M10 3v6M22 3v6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M16 14l4.2 5h-1.8l3.8 4.6H9.8l3.8-4.6h-1.8z" fill="#1f4d3a"/><path d="M15 23.6h2v3h-2z" fill="#7a4a24"/><circle cx="16" cy="13.8" r="1.7" fill="#f7c531"/></svg></a>
+    <a href="/dashboard/">Dashboard</a>
+    <button type="button" class="pollin" title="Pollinisation" aria-pressed="false"><img class="pollin-ic" alt="" width="64" height="64"><span>Pollinisation</span></button>
   </nav>
   <div class="menu-mobile">
     <button type="button" id="menu-btn" class="menu-btn" aria-expanded="false" aria-controls="menu-liste"><span id="menu-label">Accueil</span></button>
@@ -68,7 +69,8 @@
       <li><a href="#theatre" data-t="theatre">Pièce de théâtre</a></li>
       <li><a href="#jeux" data-t="jeux">Jeux<span class="pastille" data-nouveau-any="abeille-2048,pots-de-miel" hidden>Nouveau</span></a></li>
       <li><a href="#archives" data-t="archives">e-Miel<span class="pastille" data-pastille-mail hidden>Nouveau</span></a></li>
-      <li><a href="#a-venir" data-t="a-venir">Avent</a></li>
+      <li><a href="#a-venir" data-t="a-venir" class="tab-avent">Avent<svg class="ic-avent" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="3" y="5" width="26" height="24" rx="5" fill="#fff" stroke="#142b05" stroke-width="2"/><path d="M4 12v-2a4 4 0 0 1 4-4h16a4 4 0 0 1 4 4v2z" style="fill:var(--rose,#f4a6b8)"/><path d="M10 3v6M22 3v6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M16 14l4.2 5h-1.8l3.8 4.6H9.8l3.8-4.6h-1.8z" fill="#1f4d3a"/><path d="M15 23.6h2v3h-2z" fill="#7a4a24"/><circle cx="16" cy="13.8" r="1.7" fill="#f7c531"/></svg></a></li>
+      <li><a href="/dashboard/">Dashboard</a></li>
       <li><button type="button" class="pollin" aria-pressed="false"><img class="pollin-ic" alt="" width="64" height="64"><span>Pollinisation</span></button></li>
     </ul>
   </div>
