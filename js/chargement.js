@@ -1,6 +1,7 @@
 (function(){
   var ld=document.getElementById("chargement"),im=document.getElementById("ld-bee"),src=document.querySelector("#transition .bee"),n=document.getElementById("ld-n");
   if(!ld||!im)return;
+  if(document.documentElement.classList.contains("arrive")){ld.remove();return;}   /* on revient du dashboard */
   if(src)im.src=src.src;
   var t0=performance.now(),D=1450,SORTIE=550,P={x:.5,y:.7};   /* P : centre du corps de l’abeille, point autour duquel elle grossit */
   function ease(p){return p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;}
