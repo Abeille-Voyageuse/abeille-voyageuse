@@ -95,16 +95,38 @@
   function rendre(){
     for(var i=0;i<81;i++){
       var c=cases[i],v=grille[i];
+      var saisi=!!v&&!bloque(i),bon=saisi&&v===sol[i];
+      c.classList.toggle("ok",bon);c.classList.toggle("faux",saisi&&!bon);
       c.textContent=v||"";c.classList.toggle("f",!!fixe[i]);c.classList.toggle("ind",!!aide[i]);c.classList.toggle("sel",i===sel);
-      c.setAttribute("aria-label","Ligne "+((i/9|0)+1)+", colonne "+(i%9+1)+", "+(v||"vide")+(fixe[i]?", donnée":aide[i]?", indice":""));
+      c.setAttribute("aria-label","Ligne "+((i/9|0)+1)+", colonne "+(i%9+1)+", "+(v||"vide")+(fixe[i]?", donnée":aide[i]?", indice":bon?", correct":saisi?", faux":""));
     }
     elNb.textContent=nInd;
+  }
+  /* Surbrillance d’une seconde quand une ligne ou un carré vient d’être complété sans erreur */
+  var eclats=[];
+  function zones(i){
+    var r=(i/9)|0,c=i%9,l=[],q=[],k;
+    for(k=0;k<9;k++){l.push(r*9+k);q.push((r-r%3+((k/3)|0))*9+c-c%3+k%3);}
+    return [l,q];
+  }
+  function juste(z){return z.every(function(k){return grille[k]===sol[k];});}
+  function eteindre(k){clearTimeout(eclats[k]);cases[k].classList.remove("eclat");}
+  function eclairer(z){z.forEach(function(k){
+    eteindre(k);void cases[k].offsetWidth;cases[k].classList.add("eclat");
+    eclats[k]=setTimeout(function(){eteindre(k);},1000);
+  });}
+  /* Écrit v dans la case i puis fait briller les zones que ce coup vient de compléter */
+  function ecrire(i,v){
+    var z=zones(i),avant=z.map(juste);
+    grille[i]=v;rendre();
+    z.forEach(function(x,n){if(!avant[n]&&juste(x))eclairer(x);});
   }
   function nouvelle(){
     var r=creer(CIBLE[niveau]||34),i;
     sol=r.sol;grille=r.grille;fixe=[];aide=[];
     for(i=0;i<81;i++){fixe.push(grille[i]?1:0);aide.push(0);}
     nInd=0;ecoule=0;tourne=false;fini=false;dernier=null;sel=-1;voile.hidden=true;elStatut.textContent="";
+    for(i=0;i<81;i++)eteindre(i);
     rendre();maj();if(actif())demarrer();
   }
   function choisir(i){sel=i;rendre();demarrer();}
@@ -117,7 +139,7 @@
   }
   function poser(v){
     if(sel<0||fini||bloque(sel))return;
-    grille[sel]=v;rendre();demarrer();verifier();
+    ecrire(sel,v);demarrer();verifier();
   }
   function indice(){
     if(fini)return;
@@ -126,7 +148,7 @@
       for(k=0;k<81;k++)if(!fixe[k]&&!aide[k]&&grille[k]!==sol[k])t.push(k);
       if(!t.length)return;i=t[Math.floor(Math.random()*t.length)];
     }
-    grille[i]=sol[i];aide[i]=1;nInd++;sel=i;rendre();demarrer();
+    aide[i]=1;nInd++;sel=i;ecrire(i,sol[i]);demarrer();
     elStatut.textContent="Indice : ligne "+((i/9|0)+1)+", colonne "+(i%9+1)+".";
     verifier();
   }
@@ -172,7 +194,8 @@
     vTitre.textContent="Grille terminée !";if(window.abeilleReussite)abeilleReussite();
     if(window.abeilleSucces)abeilleSucces("sudoku",{niveau:niveau,ind:nInd});
     vTexte.textContent=texteFin(total());
-    elStatut.textContent="";voile.hidden=false;vBtn.focus({preventScroll:true});
+    elStatut.textContent="";
+    setTimeout(function(){if(!fini||mon!==idFin)return;voile.hidden=false;if(actif())vBtn.focus({preventScroll:true});},1000);
     fetch(SB+"?select=id",{method:"POST",headers:{apikey:SB_CLE,"Content-Type":"application/json",Prefer:"return=representation"},body:corps})
       .then(function(r){if(!r.ok)throw 0;return r.json();})
       .then(function(a){dernier=a&&a[0]?a[0].id:null;return Promise.all([compteDistant(),sans?chargerTemps():0]);},function(){distant=null;jauge();})
