@@ -199,6 +199,16 @@ footer{max-width:62rem;margin:0 auto;padding:0 1.25rem 2rem;font-size:clamp(.85r
 .sd-c.f{color:var(--sapin);background:rgba(var(--rose-rgb),.16);cursor:default}
 .sd-c.ind{color:var(--barbie)}
 .sd-c.sel{background:rgba(var(--miel-rgb),.4)}
+/* Chiffres saisis : dorés si corrects, rouges si faux (couleurs fixes, identiques en mode coccinelle) */
+#sudoku{--sd-or:#a67700;--sd-rouge:#c62828}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #sudoku{--sd-or:#ffcc33;--sd-rouge:#ff8a80}}
+:root[data-theme="dark"] #sudoku{--sd-or:#ffcc33;--sd-rouge:#ff8a80}
+.sd-c.ok{color:var(--sd-or)}
+.sd-c.faux{color:var(--sd-rouge)}
+:root[data-mode="cocci"] .sd-c.f{color:var(--ink)}
+.sd-c.eclat{animation:sd-eclat 1s ease-out}
+@keyframes sd-eclat{0%,70%{background:rgba(255,196,0,.55)}}
+@media (prefers-reduced-motion:reduce){.sd-c.eclat{animation:none;background:rgba(255,196,0,.55)}}
 .sd-c:focus-visible{outline:3px solid var(--barbie);outline-offset:-3px}
 .sd-pave{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.4rem;width:var(--sn-w);margin-top:.75rem}
 .sd-pave .sd-btn{padding:.3rem 0}
