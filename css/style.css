@@ -1572,13 +1572,7 @@ a.tome:focus-visible,a.livre:focus-visible{outline:3px solid var(--barbie);outli
 .annees{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;max-width:36rem;margin:1.5rem 0}
 .annees button{aspect-ratio:3/2;border:2px solid var(--rose);border-radius:1rem;background:rgba(var(--miel-rgb),.25);color:var(--ink);font:700 2rem Poppins,"Helvetica Neue",Arial,sans-serif;cursor:pointer}
 .annees button[aria-expanded="true"]{background:rgba(var(--rose-rgb),.55);border-color:var(--barbie)}
-.semaines{list-style:none;margin:1rem 0;padding:0;max-width:36rem;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem}
-@media (min-width:40rem){.semaines{grid-template-columns:repeat(6,minmax(0,1fr))}}
-.semaines button{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;aspect-ratio:1;border:2px dashed var(--line);border-radius:1rem;background:rgba(var(--miel-rgb),.22);color:var(--ink);font-family:Poppins,"Helvetica Neue",Arial,sans-serif;opacity:.6}
-.semaines b{font-size:1.3rem}.semaines span{font-size:.7rem}
-.semaines .prete button{opacity:1;border:2px solid var(--barbie);background:rgba(var(--miel-rgb),.6);cursor:pointer}
-.semaines .ouverte button{opacity:1;border:2px solid var(--rose);background:rgba(var(--rose-rgb),.5);cursor:pointer}
-.devinette[hidden],#av-enigme[hidden]{display:none}
+.devinette[hidden]{display:none}
 
 /* Dames : choix du niveau et pièces prises */
 .dm-niveau{display:inline-flex;gap:.25rem;margin-left:.5rem;padding:.25rem;border:2px solid var(--rose);border-radius:999px}
@@ -1601,3 +1595,5 @@ section[id^="histoire-"] .la-recit{max-height:none;border:0;padding:0}
 #ba-liste button[aria-pressed="true"]{background:var(--rose);border-color:var(--barbie);color:#142b05}
 #ba-liste button:focus-visible{outline:3px solid var(--barbie);outline-offset:2px}
 #ba-recit h4{margin:2rem 0 .75rem;line-height:1.35}
+/* Histoires : la barre de progression ne masque pas la fin du texte */
+section[id^="livre-audio"],section[id^="histoire-"]{padding-bottom:4.5rem}

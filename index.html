@@ -16,7 +16,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Libre+Baskerville:ital,wght@0,400;1,400&family=Caveat:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261231e">
+<link rel="stylesheet" href="css/style.css?v=20261231h">
+<link rel="stylesheet" href="calendrier-2027/calendrier.css?v=20261231">
 <link rel="stylesheet" href="css/rami.css?v=20261222">
 <link rel="stylesheet" href="css/enquete.css?v=20261220">
 
@@ -120,6 +121,14 @@
     <p class="la-avenir">Livre audio à venir</p>
     <div id="ba-liste" role="group" aria-label="Chapitres"></div>
     <div id="ba-recit"></div>
+  </section>
+
+  <section id="feu-2027" class="page jeu">
+    <p><a class="back" href="#a-venir">← Avent</a></p>
+    <h2>Bonne année !</h2>
+    <p>Parce qu’il n’y a pas besoin d’être à Noël pour avoir un calendrier de l’avent.</p>
+    <div class="pt-plateau"><canvas id="fa-cv" width="180" height="240" role="img" aria-label="Feu d’artifice en pixel art au-dessus des collines, avec Bzzz et Bop"></canvas></div>
+    <div class="sd-actions"><button type="button" class="sn-btn" id="fa-lancer">Lancer le feu d’artifice</button></div>
   </section>
 
   <section id="theatre" class="page">
@@ -1874,15 +1883,16 @@
 <footer>Fait avec patience, sincérité et tendresse.
 </footer>
 <div id="pm-toast" role="status" aria-live="polite"></div>
-<script src="js/navigation.js?v=20261231b" defer></script>
+<script src="js/navigation.js?v=20261231g" defer></script>
 <script src="js/particules.js" defer></script>
 <script src="js/ruche-animee.js" defer></script>
-<script src="js/progression-lecture.js" defer></script>
+<script src="js/progression-lecture.js?v=20261231" defer></script>
 <script src="js/jeux/ruche-jeu.js" defer></script>
 <script src="js/jeux/sudoku.js?v=20261229" defer></script>
-<script src="js/calendrier/calendrier-2027.js?v=20261230c" defer></script>
+<script src="calendrier-2027/calendrier.js?v=20261231" defer></script>
 <script src="js/textes-histoires.js?v=20261231b" defer></script>
 <script src="js/bzzz-anatomy.js?v=20261231e" defer></script>
+<script src="calendrier-2027/feu.js?v=20261231" defer></script>
 <script src="js/jeux/dames.js?v=20261231" defer></script>
 <script src="js/jeux/juste-miel.js" defer></script>
 <script src="js/jeux/miel-fleche.js?v=20261224" defer></script>

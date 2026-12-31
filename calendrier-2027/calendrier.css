@@ -1,0 +1,10 @@
+/* Calendrier 2027 : grille des cases, énigme et feu d’artifice (chargé après css/style.css) */
+.semaines{list-style:none;margin:1rem 0;padding:0;max-width:36rem;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem}
+@media (min-width:40rem){.semaines{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.semaines button{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;aspect-ratio:1;border:2px dashed var(--line);border-radius:1rem;background:rgba(var(--miel-rgb),.22);color:var(--ink);font-family:Poppins,"Helvetica Neue",Arial,sans-serif;opacity:.6}
+.semaines b{font-size:1.3rem}.semaines span{font-size:.7rem}
+.semaines .prete button{opacity:1;border:2px solid var(--barbie);background:rgba(var(--miel-rgb),.6);cursor:pointer}
+.semaines .ouverte button{opacity:1;border:2px solid var(--rose);background:rgba(var(--rose-rgb),.5);cursor:pointer}
+#feu-2027{--sn-w:min(100%,24rem)}
+#feu-2027 .sd-actions{margin-top:1rem}
+#av-enigme[hidden]{display:none}
