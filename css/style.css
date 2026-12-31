@@ -1592,3 +1592,12 @@ section[id^="histoire-"] .la-recit{max-height:none;border:0;padding:0}
 @media (min-width:56rem){.la-duo{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}.la-duo .la-recit{max-height:32rem}}
 .la-avenir{font-style:italic;display:inline-block;padding:.5rem 1rem;border:2px dashed var(--rose);border-radius:999px}
 .la-duo>.la-lecteur,.la-duo>.la-recit{margin:0}
+
+/* Bzzz Anatomy : boutons de chapitres réguliers */
+#ba-liste{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.5rem;max-width:30rem;margin:1.5rem 0 2rem}
+#ba-liste button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem;min-height:4.5rem;padding:.5rem .15rem;border:2px solid var(--rose);border-radius:1rem;background:rgba(var(--miel-rgb),.25);color:var(--ink);font-family:Poppins,"Helvetica Neue",Arial,sans-serif;cursor:pointer}
+#ba-liste span{font-size:.65rem;line-height:1}
+#ba-liste b{font-size:1.5rem;line-height:1.1}
+#ba-liste button[aria-pressed="true"]{background:var(--rose);border-color:var(--barbie);color:#142b05}
+#ba-liste button:focus-visible{outline:3px solid var(--barbie);outline-offset:2px}
+#ba-recit h4{margin:2rem 0 .75rem;line-height:1.35}
