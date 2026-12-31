@@ -88,6 +88,25 @@
   function candidats(){
     return coups(E.b,E.t).filter(function(m){return prefixe.every(function(k,i){return m.p[i]===k;});});
   }
+  var avant=null;   /* damier déjà affiché, pour savoir quoi animer */
+  function caseDe(i){return cases[moi>0?i:99-i];}
+  /* Le pion glisse case par case le long de son trajet ; les pièces prises s’effacent */
+  function animer(){
+    var ancien=avant;avant=E.b.join();
+    if(!ancien||ancien===avant||!E.d||!plateau.animate||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    var a=ancien.split(",").map(Number),fin=E.d[E.d.length-1],pion=caseDe(fin).firstChild;
+    if(!pion||(E.d[0]!==fin&&!a[E.d[0]]))return;
+    var z=caseDe(fin),duree=260*(E.d.length-1);
+    z.style.zIndex=3;
+    pion.animate(E.d.map(function(i){var c=caseDe(i);return {transform:"translate("+(c.offsetLeft-z.offsetLeft)+"px,"+(c.offsetTop-z.offsetTop)+"px)"};}),{duration:duree,easing:"ease-in-out"})
+      .onfinish=function(){z.style.zIndex="";};
+    a.forEach(function(v,k){
+      if(!v||E.b[k]||k===E.d[0])return;
+      var f=document.createElement("span");f.className="dm-pion fantome "+(v>0?"jaune":"rouge");
+      var im=document.createElement("img");im.src=img(v);im.alt="";f.appendChild(im);caseDe(k).appendChild(f);
+      f.animate([{opacity:1,transform:"scale(1)"},{opacity:0,transform:"scale(.3)"}],{duration:300,delay:duree/2,fill:"both"}).onfinish=function(){f.remove();};
+    });
+  }
   function rendre(){
     if(!E){plateau.hidden=true;return;}
     plateau.hidden=false;
@@ -105,6 +124,7 @@
       c.classList.toggle("but",prefixe.length>0&&l.some(function(m){return m.p[prefixe.length]===i||m.p[m.p.length-1]===i;}));
       c.setAttribute("aria-label","Ligne "+(((i/10)|0)+1)+", colonne "+(i%10+1)+(v?", "+(v>0?"jaune":"rouge")+(Math.abs(v)===2?", dame":""):", vide"));
     });
+    animer();
     var a=E.b.filter(function(v){return v>0;}).length,b=E.b.filter(function(v){return v<0;}).length;
     $("dm-score").textContent=nom(1)+" (jaunes) : "+a+" · "+nom(-1)+" (rouges) : "+b;
     statut.textContent=msg||(E.w!==null?(E.w===0?"Partie nulle.":E.w===moi?"Gagné !":nom(E.w)+" a gagné."):
@@ -129,11 +149,11 @@
   function ordi(){
     if(E.w!==null||E.t===moi)return;
     var tk=jeton;
-    setTimeout(function(){if(tk!==jeton)return;E=suivant(E,choisir(E.b,E.t,prof));rendre();},600);
+    setTimeout(function(){if(tk!==jeton)return;E=suivant(E,choisir(E.b,E.t,prof));rendre();},350+260*(E.d?E.d.length:1));
   }
   function lancer(camp){
     jeton++;solo=true;moi=camp;code="";msg="";prefixe=[];occupe=false;
-    prof=+$("dm-niveau").value;E={j:[],b:depart(),t:1,n:0,w:null,d:null};
+    E={j:[],b:depart(),t:1,n:0,w:null,d:null};
     duo.hidden=true;rendre();ordi();
   }
 
@@ -190,6 +210,12 @@
     if(solo)return lancer(moi);
     if(E.w!==null)envoyer({j:E.j,b:depart(),t:1,n:0,w:null,d:null});
   };
+  [].forEach.call(document.querySelectorAll("#dm-niveau button"),function(b){
+    b.onclick=function(){
+      prof=+b.getAttribute("data-n");
+      [].forEach.call(b.parentNode.children,function(x){x.setAttribute("aria-pressed",x===b?"true":"false");});
+    };
+  });
   for(var n=0;n<100;n++){
     var c=document.createElement("button");c.type="button";c.className="dm-c"+((((n/10)|0)+n%10)%2?" noire":"");
     if(c.className==="dm-c")c.tabIndex=-1;
