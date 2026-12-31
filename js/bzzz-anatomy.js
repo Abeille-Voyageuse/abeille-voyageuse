@@ -105,7 +105,7 @@ Au bout de l’épisode, le silence retombe d’un coup. Dans un ascenseur irré
     try{localStorage.setItem("bzzz-anatomy-chapitre",n);}catch(e){}
   }
   CHAPITRES.forEach(function(c,i){
-    var b=document.createElement("button");b.type="button";b.className="sd-btn";b.textContent="Chapitre "+(i+1);
+    var b=document.createElement("button");b.type="button";b.setAttribute("aria-label","Chapitre "+(i+1));b.innerHTML="<span>Chapitre</span><b>"+(i+1)+"</b>";
     b.onclick=function(){ouvrir(i);};liste.appendChild(b);
   });
   var vu=0;try{vu=+localStorage.getItem("bzzz-anatomy-chapitre")||0;}catch(e){}
