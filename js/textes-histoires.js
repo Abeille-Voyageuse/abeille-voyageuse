@@ -175,7 +175,38 @@ Le voyage du retour a été plus long, parce qu'il faisait nuit et que Bzzz Tire
 Et quelqu'un sifflotait.
 La fenêtre s'est ouverte avant même qu'elles se posent. La fille a ouvert les bras. Le garçon a arrêté de siffler pour rire.
 — Vous êtes rentrées !
-Alors il y a eu des câlins. Beaucoup. Des câlins à la fille, des câlins au garçon. Chuchuque est arrivé en courant, Olaf juste derrière, et il a fallu faire de la place pour tout le monde. Bzzz et Bzzz Tiret se sont retrouvées coincées au milieu, et Bop, au centre de tout, tenait son trèfle serré contre elle.`};
+Alors il y a eu des câlins. Beaucoup. Des câlins à la fille, des câlins au garçon. Chuchuque est arrivé en courant, Olaf juste derrière, et il a fallu faire de la place pour tout le monde. Bzzz et Bzzz Tiret se sont retrouvées coincées au milieu, et Bop, au centre de tout, tenait son trèfle serré contre elle.`,
+"histoire-bruno":`Pour Inès
+Dans une grande forêt tranquille, au pied d'un vieux chêne, vivait un ours qui s'appelait Bruno. Bruno aimait beaucoup de choses : les siestes, les feuilles qui dansent, les rivières qui chantent. Mais plus que tout, Bruno aimait le miel.
+Ce soir-là, le soleil devenait tout orange, et Bruno se dit : « Avant de dormir, je vais goûter un petit peu de miel. »
+Il ouvrit son placard. Le pot était vide.
+Bruno soupira, doucement, comme un gros soupir de peluche. Puis il enfila son écharpe et sortit dans la forêt, à pas lents, pat, pat, pat.
+Il croisa d'abord un hibou.
+« Bonsoir, hibou. Aurais-tu un peu de miel ? »
+« Hou... non, Bruno. Mais les abeilles, là-haut, dans le grand tilleul, en ont toujours. »
+Bruno remercia et continua, pat, pat, pat.
+Au pied du tilleul, il trouva une petite abeille qui bâillait.
+« Bonsoir, abeille. Aurais-tu un peu de miel ? »
+« Bzzz... bien sûr, Bruno. Mais chut, les autres dorment déjà. Viens, on va y aller sans faire de bruit. »
+Alors, sur la pointe des pattes, Bruno suivit l'abeille. Il se faufila entre les branches, tout doucement, sans réveiller personne. Dans la ruche, il y avait un seul petit pot, doré comme un coucher de soleil.
+« Il est pour toi », chuchota l'abeille.
+Bruno trempa une patte, une seule. Le miel était tiède, sucré, parfumé de fleurs d'été. Il ferma les yeux. Rien que ce goût-là le rendait tout lourd et tout calme.
+« Merci, petite abeille », murmura-t-il.
+Mais pendant qu'il parlait, une autre abeille se réveilla, puis une autre, puis encore une autre. Elles sortirent de la ruche en frottant leurs yeux, toutes ensouplies de sommeil.
+« Bzzz... c'est Bruno ? »
+« Bzzz... il est venu nous voir ? »
+Bruno ouvrit ses grands bras. « Venez », dit-il tout bas.
+Alors les abeilles se posèrent sur lui, une par une, très doucement. Une sur son épaule. Une sur son ventre tout rond. Une au creux de son cou. Une petite, tout au bout de son nez. Bruno les serra contre lui, avec la plus grande des douceurs, un énorme câlin, chaud et moelleux, avec leurs petites ailes qui faisaient bzzz... bzzz... comme une berceuse.
+« Tu es tout doux, Bruno », dit la petite abeille.
+« Et vous, vous êtes tout chauds », répondit Bruno.
+Ils restèrent comme ça un long moment, tous ensemble, sans rien dire. Les grillons chantaient très bas. Le vent berçait les feuilles : chhhh... chhhh...
+Peu à peu, les bzzz devinrent plus lents. Les yeux des abeilles se fermèrent. Les yeux de Bruno aussi.
+Une inspiration... et une expiration.
+Une inspiration... et une expiration.
+Et Bruno s'endormit, entouré de toutes ses amies les abeilles, un petit sourire au coin des lèvres, en rêvant d'une immense forêt où les fleurs sentaient bon le miel.
+Bonne nuit, Bruno.
+Bonne nuit, les abeilles.
+Bonne nuit, Inès.`};
 Object.keys(T).forEach(function(id){
   var sec=document.getElementById(id);if(!sec)return;
   var boite=document.createElement("div");boite.className="la-recit";boite.tabIndex=0;
