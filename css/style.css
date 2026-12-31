@@ -1579,3 +1579,16 @@ a.tome:focus-visible,a.livre:focus-visible{outline:3px solid var(--barbie);outli
 .semaines .prete button{opacity:1;border:2px solid var(--barbie);background:rgba(var(--miel-rgb),.6);cursor:pointer}
 .semaines .ouverte button{opacity:1;border:2px solid var(--rose);background:rgba(var(--rose-rgb),.5);cursor:pointer}
 .devinette[hidden],#av-enigme[hidden]{display:none}
+
+/* Dames : choix du niveau et pièces prises */
+.dm-niveau{display:inline-flex;gap:.25rem;margin-left:.5rem;padding:.25rem;border:2px solid var(--rose);border-radius:999px}
+.dm-niveau button{border:0;border-radius:999px;padding:.4rem .8rem;background:transparent;color:var(--ink);font:600 .9rem Poppins,"Helvetica Neue",Arial,sans-serif;cursor:pointer}
+.dm-niveau button[aria-pressed="true"]{background:var(--rose);color:#142b05}
+.dm-c .dm-pion.fantome{position:absolute;inset:7%;z-index:2;pointer-events:none}
+/* Histoires : texte sous le lecteur sur téléphone, à sa droite sur ordinateur */
+.la-duo{display:grid;gap:1rem;align-items:start}
+.la-recit{position:relative;max-height:60vh;overflow-y:auto;padding:0 1rem;border:2px solid var(--line);border-radius:1rem}
+section[id^="histoire-"] .la-recit{max-height:none;border:0;padding:0}
+@media (min-width:56rem){.la-duo{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}.la-duo .la-recit{max-height:32rem}}
+.la-avenir{font-style:italic;display:inline-block;padding:.5rem 1rem;border:2px dashed var(--rose);border-radius:999px}
+.la-duo>.la-lecteur,.la-duo>.la-recit{margin:0}
