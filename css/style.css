@@ -1517,3 +1517,65 @@ header nav .pollin{justify-content:center;width:2.75rem;padding:0;flex:none}
 header nav .pollin span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* « Nouveau » réduit à un point dans l’en-tête sur ordinateur. */
 header nav a .pastille:not([hidden]){width:.6rem;height:.6rem;padding:0;font-size:0;margin-left:.4rem}
+
+/* Bibliothèque : tranches pour la pièce, couvertures pour les histoires */
+.rayon{margin:2.5rem 0 .75rem;font-family:Poppins,"Helvetica Neue",Arial,sans-serif;font-weight:700;color:var(--sapin);font-size:1.3rem}
+.etagere{list-style:none;margin:0;padding:0;display:grid;max-width:44rem}
+.etagere li{display:flex;align-items:flex-end;border-bottom:.6rem solid #8a5a32;box-shadow:0 .5rem .6rem -.4rem rgba(20,43,5,.45)}
+.tomes{grid-template-columns:repeat(5,minmax(0,1fr));row-gap:1.25rem}
+@media (min-width:40rem){.tomes{grid-template-columns:repeat(10,minmax(0,1fr))}}
+.tomes li{justify-content:center;padding:0 2px}
+.tome{display:flex;flex-direction:column;align-items:center;gap:.6rem;width:100%;max-width:3.75rem;height:14rem;padding:.75rem 0;border-radius:.5rem .5rem 0 0;background:#f4a6b8;color:#142b05;text-decoration:none;box-shadow:inset .4rem 0 0 rgba(255,255,255,.25),inset -.3rem 0 0 rgba(0,0,0,.12);transition:transform .2s}
+.tomes li:nth-child(2) .tome{background:#f7dc5b;height:13rem}
+.tomes li:nth-child(3) .tome{background:#1f4d3a;color:#f3f4e7;height:15rem}
+.tomes li:nth-child(4) .tome{background:#d16fd6;height:13.5rem}
+.tome b{font-family:Poppins,"Helvetica Neue",Arial,sans-serif}
+.tome span{writing-mode:vertical-rl;font-family:"Libre Baskerville",Georgia,serif;font-size:.82rem;white-space:nowrap}
+.tomes li .tome.vide{background:transparent;color:var(--ink);border:2px dashed var(--line);border-bottom:0;box-shadow:none;height:11rem;opacity:.65}
+.livres{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:1.5rem}
+@media (min-width:40rem){.livres{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.livres li{justify-content:center;padding:0 .4rem}
+.livre{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:.5rem;width:100%;max-width:10rem;aspect-ratio:2/3;padding:1rem .75rem .75rem 1.1rem;border-radius:.25rem .75rem .75rem .25rem;text-align:center;text-decoration:none;box-shadow:inset .55rem 0 0 rgba(0,0,0,.18);transition:transform .2s}
+.livre.fraise{background:#f4a6b8;color:#142b05}.livre.miel{background:#f7c531;color:#142b05}.livre.nuit{background:#142b4f;color:#f3f4e7}.livre.rose{background:#d16fd6;color:#142b05}
+.livre i{font-style:normal;font-size:2.2rem}
+.livre b{font-family:Poppins,"Helvetica Neue",Arial,sans-serif;font-size:.95rem;line-height:1.25}
+.livre span{font-family:"Libre Baskerville",Georgia,serif;font-style:italic;font-size:.72rem}
+a.tome:hover,a.livre:hover{transform:translateY(-.5rem)}
+a.tome:focus-visible,a.livre:focus-visible{outline:3px solid var(--barbie);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.tome,.livre{transition:none}}
+.livre b{hyphens:manual}
+
+/* Dames */
+#dm-plateau{display:grid;grid-template-columns:repeat(10,1fr);width:min(100%,32rem);margin:.75rem auto;border:.4rem solid #8a5a32;border-radius:.5rem;box-shadow:0 .5rem 1rem rgba(20,43,5,.25)}
+#dm-plateau[hidden],.dm-duo[hidden]{display:none}
+.dm-c{aspect-ratio:1;min-width:0;padding:0;border:0;background:#fbf0d4;position:relative;display:grid;place-items:center}
+.dm-c.noire{background:#4f7a55;cursor:pointer}
+.dm-c.dernier{background:#7d9a4c}
+.dm-c.pret{box-shadow:inset 0 0 0 2px #fff}
+.dm-c.sel{background:#d16fd6}
+.dm-c.but::after{content:"";position:absolute;width:34%;height:34%;border-radius:50%;background:#fff;opacity:.85}
+.dm-pion{width:86%;height:86%;border-radius:50%;display:grid;place-items:center;box-shadow:0 .15rem 0 rgba(0,0,0,.35),inset 0 0 0 2px rgba(255,255,255,.6)}
+.dm-pion.jaune{background:#f7c531}
+.dm-pion.rouge{background:#c9302c}
+.dm-pion img{width:82%;height:82%;object-fit:contain}
+.dm-pion.rouge img{background:#fff6e8;border-radius:50%}
+.dm-pion.dame{outline:3px solid #fff;outline-offset:-1px;position:relative}
+.dm-pion.dame::before{content:"👑";position:absolute;top:-.45em;font-size:.7rem;line-height:1;z-index:1}
+.dm-choix{display:flex;flex-wrap:wrap;gap:.5rem}
+.dm-duo{display:grid;gap:.5rem;max-width:22rem}
+.dm-duo input,.dm-duo select,#dm-niveau{font:inherit;padding:.5rem;border-radius:.5rem;border:1px solid var(--line)}
+.dm-pion.rouge img{width:66%;height:66%;box-shadow:0 0 0 1px #fff6e8}
+.dm-pion{position:relative}.dm-pion img{position:absolute;inset:11%;width:78%;height:78%}.dm-pion.rouge img{inset:18%;width:64%;height:64%}
+.dm-pion.rouge img{inset:8%;width:84%;height:84%;background:none;box-shadow:none;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff)}
+
+/* Avent : une case par année, puis calendrier hebdomadaire 2027 */
+.annees{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;max-width:36rem;margin:1.5rem 0}
+.annees button{aspect-ratio:3/2;border:2px solid var(--rose);border-radius:1rem;background:rgba(var(--miel-rgb),.25);color:var(--ink);font:700 2rem Poppins,"Helvetica Neue",Arial,sans-serif;cursor:pointer}
+.annees button[aria-expanded="true"]{background:rgba(var(--rose-rgb),.55);border-color:var(--barbie)}
+.semaines{list-style:none;margin:1rem 0;padding:0;max-width:36rem;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem}
+@media (min-width:40rem){.semaines{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.semaines button{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;aspect-ratio:1;border:2px dashed var(--line);border-radius:1rem;background:rgba(var(--miel-rgb),.22);color:var(--ink);font-family:Poppins,"Helvetica Neue",Arial,sans-serif;opacity:.6}
+.semaines b{font-size:1.3rem}.semaines span{font-size:.7rem}
+.semaines .prete button{opacity:1;border:2px solid var(--barbie);background:rgba(var(--miel-rgb),.6);cursor:pointer}
+.semaines .ouverte button{opacity:1;border:2px solid var(--rose);background:rgba(var(--rose-rgb),.5);cursor:pointer}
+.devinette[hidden],#av-enigme[hidden]{display:none}
