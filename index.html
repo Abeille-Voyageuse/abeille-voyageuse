@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Libre+Baskerville:ital,wght@0,400;1,400&family=Caveat:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261230c">
+<link rel="stylesheet" href="css/style.css?v=20261231">
 <link rel="stylesheet" href="css/rami.css?v=20261222">
 <link rel="stylesheet" href="css/enquete.css?v=20261220">
 
@@ -90,6 +90,24 @@
     <p class="msg">Ce site grandira doucement, au fil du temps. <br> Reviens quand tu veux : l’abeille aura peut-être déposé quelque chose de nouveau.</p>
   </section>
 
+  <section id="histoire-ruche" class="page">
+    <p><a class="back" href="#theatre">← Bibliothèque</a></p>
+    <h2>La Ruche Paresseuse</h2>
+    <p class="la-avenir">Livre audio à venir</p>
+  </section>
+
+  <section id="histoire-noel" class="page">
+    <p><a class="back" href="#theatre">← Bibliothèque</a></p>
+    <h2>La lumière de Noël</h2>
+    <p class="la-avenir">Livre audio à venir</p>
+  </section>
+
+  <section id="histoire-trefle" class="page">
+    <p><a class="back" href="#theatre">← Bibliothèque</a></p>
+    <h2>Bop et le trèfle de Galway</h2>
+    <p class="la-avenir">Livre audio à venir</p>
+  </section>
+
   <section id="theatre" class="page">
     <h2>Bibliothèque</h2>
     <p>Tout ce que je t’ai écrit, rangé au même endroit. Choisis un livre.</p>
@@ -108,9 +126,12 @@
     </ul>
     <h3 class="rayon">Les histoires</h3>
     <ul class="etagere livres">
-      <li><a class="livre fraise" href="#livre-audio"><i aria-hidden="true">🍓</i><b>Trévor et la salade de fruits</b><span>Texte et livre audio</span></a></li>
+      <li><a class="livre fraise" href="#livre-audio"><i aria-hidden="true">🍓</i><b>Trévor et la grande rupture de salade de fruits</b><span>Texte et livre audio</span></a></li>
       <li><a class="livre miel" href="#livre-audio-11"><i aria-hidden="true">🐝</i><b>Bzz et Bzztiret à Legami City</b><span>Texte et livre audio</span></a></li>
       <li><a class="livre nuit" href="#livre-audio-19"><i aria-hidden="true">✨</i><b>La lumière des lucioles</b><span>Texte et livre audio</span></a></li>
+      <li><a class="livre miel" href="#histoire-ruche"><i aria-hidden="true">🍯</i><b>La Ruche Paresseuse</b><span>Livre audio à venir</span></a></li>
+      <li><a class="livre nuit" href="#histoire-noel"><i aria-hidden="true">⭐</i><b>La lumière de Noël</b><span>Livre audio à venir</span></a></li>
+      <li><a class="livre fraise" href="#histoire-trefle"><i aria-hidden="true">🍀</i><b>Bop et le trèfle de Galway</b><span>Livre audio à venir</span></a></li>
       <li><a class="livre rose" href="#histoire"><i aria-hidden="true">✍️</i><b>Une histoire d’Inès</b><span>À toi de raconter</span></a></li>
     </ul>
   </section>
@@ -483,7 +504,7 @@
     <a class="back" href="#jeux">← Jeux</a>
     <h2>Dames</h2>
     <p class="dm-choix"><button type="button" class="sn-btn" id="dm-bzzz">Contre Bzzz</button> <button type="button" class="sn-btn" id="dm-bop">Contre Bop</button> <button type="button" class="sd-btn" id="dm-a-deux">À deux</button></p>
-    <p><label>Niveau <select id="dm-niveau"><option value="2">Facile</option><option value="4" selected>Normal</option><option value="6">Difficile</option></select></label></p>
+    <p><span>Niveau</span><span class="dm-niveau" id="dm-niveau" role="group" aria-label="Niveau"><button type="button" data-n="2" aria-pressed="false">Facile</button><button type="button" data-n="4" aria-pressed="true">Normal</button><button type="button" data-n="6" aria-pressed="false">Difficile</button></span></p>
     <div id="dm-duo" class="dm-duo" hidden>
       <input id="dm-pseudo" maxlength="20" placeholder="Ton prénom" aria-label="Ton prénom">
       <select id="dm-camp" aria-label="Ta couleur"><option value="1">Je prends les jaunes</option><option value="-1">Je prends les rouges</option></select>
@@ -986,9 +1007,9 @@
     <p class="suite"><a class="back" href="#a-venir">← Retour au calendrier</a></p>
   </section>
 
-  <section id="livre-audio" class="page jeu la-page" data-titre="Trévor et la salade de fruits">
+  <section id="livre-audio" class="page jeu la-page" data-titre="Trévor et la grande rupture de salade de fruits">
     <p><a class="back" href="#a-venir">← Avent</a></p>
-    <h2>Trévor et la salade de fruits</h2>
+    <h2>Trévor et la grande rupture de salade de fruits</h2>
     <div class="la-texte">
       <p>Chère Inès,</p>
       <p>Nous sommes le 4 décembre. Aujourd’hui, pas de jeu ni de tableau : je te raconte une histoire. C’est ma voix que tu vas entendre, pour que tu puisses l’écouter quand tu veux, tranquillement.</p>
@@ -1837,14 +1858,15 @@
 <footer>Fait avec patience, sincérité et tendresse.
 </footer>
 <div id="pm-toast" role="status" aria-live="polite"></div>
-<script src="js/navigation.js?v=20261229b" defer></script>
+<script src="js/navigation.js?v=20261231" defer></script>
 <script src="js/particules.js" defer></script>
 <script src="js/ruche-animee.js" defer></script>
 <script src="js/progression-lecture.js" defer></script>
 <script src="js/jeux/ruche-jeu.js" defer></script>
 <script src="js/jeux/sudoku.js?v=20261229" defer></script>
 <script src="js/calendrier/calendrier-2027.js?v=20261230c" defer></script>
-<script src="js/jeux/dames.js?v=20261229" defer></script>
+<script src="js/textes-histoires.js?v=20261231" defer></script>
+<script src="js/jeux/dames.js?v=20261231" defer></script>
 <script src="js/jeux/juste-miel.js" defer></script>
 <script src="js/jeux/miel-fleche.js?v=20261224" defer></script>
 <script src="js/archives-emiel.js?v=20261226" defer></script>
